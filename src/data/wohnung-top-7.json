@@ -1,0 +1,216 @@
+{
+  "id": "top-7",
+  "titel": "Top 7 · 2 Zimmer · 60 m²",
+  "grundriss": "/wohnung/top-7/grundriss.svg",
+  "grundriss_breite": 700,
+  "grundriss_hoehe": 1000,
+  "raeume": [
+    {
+      "name": "Wohnzimmer",
+      "flaeche_m2": 28.8,
+      "beschriftung": {
+        "x": 50,
+        "y": 392
+      }
+    },
+    {
+      "name": "Schlafzimmer",
+      "flaeche_m2": 13.2,
+      "beschriftung": {
+        "x": 420,
+        "y": 836
+      }
+    },
+    {
+      "name": "Küche",
+      "flaeche_m2": 7.8,
+      "beschriftung": {
+        "x": 110,
+        "y": 704
+      }
+    },
+    {
+      "name": "Flur",
+      "flaeche_m2": 5.9,
+      "beschriftung": {
+        "x": 292,
+        "y": 782
+      }
+    },
+    {
+      "name": "Bad",
+      "flaeche_m2": 4.5,
+      "beschriftung": {
+        "x": 200,
+        "y": 868
+      }
+    }
+  ],
+  "moebel": [
+    {
+      "nr": 1,
+      "id": "moebel-sofa",
+      "name": "Sofa „Lund“, dreisitzig",
+      "raum": "Wohnzimmer",
+      "platz": "an der langen Wand",
+      "breite_cm": 240,
+      "tiefe_cm": 95,
+      "hoehe_cm": 82,
+      "foto": "/wohnung/top-7/wohnzimmer-sofa.jpg",
+      "pin": {
+        "x": 210,
+        "y": 95
+      }
+    },
+    {
+      "nr": 2,
+      "id": "moebel-couchtisch",
+      "name": "Couchtisch Eiche, rund",
+      "raum": "Wohnzimmer",
+      "platz": "vor dem Sofa",
+      "breite_cm": 80,
+      "tiefe_cm": 80,
+      "hoehe_cm": 40,
+      "foto": "/wohnung/top-7/wohnzimmer-sofa.jpg",
+      "pin": {
+        "x": 210,
+        "y": 220
+      }
+    },
+    {
+      "nr": 3,
+      "id": "moebel-sessel",
+      "name": "Sessel, Bouclé",
+      "raum": "Wohnzimmer",
+      "platz": "neben dem Couchtisch",
+      "breite_cm": 75,
+      "tiefe_cm": 80,
+      "hoehe_cm": 78,
+      "foto": "/wohnung/top-7/wohnzimmer-sofa.jpg",
+      "pin": {
+        "x": 337,
+        "y": 230
+      }
+    },
+    {
+      "nr": 4,
+      "id": "moebel-stehlampe",
+      "name": "Stehlampe, Messing",
+      "raum": "Wohnzimmer",
+      "platz": "links neben dem Sofa",
+      "breite_cm": 40,
+      "tiefe_cm": 40,
+      "hoehe_cm": 160,
+      "foto": "/wohnung/top-7/wohnzimmer-sofa.jpg",
+      "pin": {
+        "x": 60,
+        "y": 62
+      }
+    },
+    {
+      "nr": 5,
+      "id": "moebel-esstisch",
+      "name": "Esstisch Eiche mit vier Stühlen",
+      "raum": "Wohnzimmer",
+      "platz": "im Essbereich",
+      "breite_cm": 140,
+      "tiefe_cm": 80,
+      "hoehe_cm": 75,
+      "foto": "/wohnung/top-7/wohnzimmer-essplatz.jpg",
+      "pin": {
+        "x": 520,
+        "y": 300
+      }
+    },
+    {
+      "nr": 6,
+      "id": "moebel-sideboard",
+      "name": "Sideboard, weiß",
+      "raum": "Wohnzimmer",
+      "platz": "an der Wand beim Essbereich",
+      "breite_cm": 180,
+      "tiefe_cm": 45,
+      "hoehe_cm": 75,
+      "foto": "/wohnung/top-7/wohnzimmer-essplatz.jpg",
+      "pin": {
+        "x": 641,
+        "y": 150
+      }
+    },
+    {
+      "nr": 7,
+      "id": "moebel-bett",
+      "name": "Doppelbett mit Kopfteil",
+      "raum": "Schlafzimmer",
+      "platz": "Kopfteil an der Außenwand",
+      "breite_cm": 160,
+      "tiefe_cm": 200,
+      "hoehe_cm": 95,
+      "foto": "/wohnung/top-7/schlafzimmer.jpg",
+      "pin": {
+        "x": 545,
+        "y": 720
+      }
+    },
+    {
+      "nr": 8,
+      "id": "moebel-nachttisch",
+      "name": "Nachttisch",
+      "raum": "Schlafzimmer",
+      "platz": "neben dem Bett, beim Fenster",
+      "breite_cm": 45,
+      "tiefe_cm": 40,
+      "hoehe_cm": 50,
+      "foto": "/wohnung/top-7/schlafzimmer.jpg",
+      "pin": {
+        "x": 644,
+        "y": 612
+      }
+    },
+    {
+      "nr": 9,
+      "id": "moebel-kleiderschrank",
+      "name": "Kleiderschrank, zwei Türen",
+      "raum": "Schlafzimmer",
+      "platz": "an der Außenwand neben dem Fenster",
+      "breite_cm": 120,
+      "tiefe_cm": 60,
+      "hoehe_cm": 220,
+      "foto": "/wohnung/top-7/schlafzimmer.jpg",
+      "pin": {
+        "x": 490,
+        "y": 934
+      }
+    },
+    {
+      "nr": 10,
+      "id": "moebel-kuechenzeile",
+      "name": "Küchenzeile mit Kühlschrank",
+      "raum": "Küche",
+      "platz": "an der Fensterwand",
+      "breite_cm": 280,
+      "tiefe_cm": 60,
+      "hoehe_cm": 90,
+      "foto": "/wohnung/top-7/kueche.jpg",
+      "pin": {
+        "x": 66,
+        "y": 630
+      }
+    },
+    {
+      "nr": 11,
+      "id": "moebel-garderobe",
+      "name": "Garderobe mit Bank",
+      "raum": "Flur",
+      "platz": "an der Wand im Flur",
+      "breite_cm": 100,
+      "tiefe_cm": 35,
+      "hoehe_cm": 180,
+      "foto": "/wohnung/top-7/flur.jpg",
+      "pin": {
+        "x": 310,
+        "y": 690
+      }
+    }
+  ]
+}

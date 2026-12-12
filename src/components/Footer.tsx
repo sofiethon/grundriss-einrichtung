@@ -1,7 +1,5 @@
+// Fuß-Balken wie im Figma-Screen „3D Space“: Background 02, oben abgerundet.
+// Links kommt später „Über mich“, rechts „Beratung buchen“ – bis es die Seiten gibt, bleibt er leer.
 export default function Footer() {
-  return (
-    <footer className="bg-surface px-4 py-6 text-center text-small text-muted">
-      Grundriss & Einrichtungsberatung · gebaut im Kurs „Programmieren mit AI“ · NDU 2026
-    </footer>
-  );
+  return <footer className="h-18 rounded-t-3xl bg-surface" />;
 }
