@@ -62,7 +62,7 @@ export default function BeratungsFormular() {
             const gewaehlt = t === termin;
             return (
               <li key={t} className="border-b border-line">
-                <label className="flex min-h-14 cursor-pointer items-center justify-between gap-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
+                <label className="flex min-h-14 cursor-pointer items-center justify-between gap-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-foreground">
                   <input
                     type="radio"
                     name="termin"

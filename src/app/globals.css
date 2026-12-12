@@ -77,9 +77,10 @@ body {
   animation: kopf-einblenden 0.3s ease-out;
 }
 
-/* Sichtbarer Rahmen für alle, die mit der Tastatur navigieren. Nicht entfernen, nur ersetzen. */
+/* Sichtbarer Rahmen für alle, die mit der Tastatur navigieren. Nicht entfernen, nur ersetzen.
+   In der Textfarbe statt im roten Akzent – ruhiger, auf Wunsch von Sofie (INN-3). */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--foreground);
   outline-offset: 2px;
 }
 
