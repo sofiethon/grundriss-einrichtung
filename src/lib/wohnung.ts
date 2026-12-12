@@ -1,7 +1,7 @@
 import top7 from "@/data/wohnung-top-7.json";
 
 // Eine Wohnung aus den Beispieldaten (beispieldaten/produkt-1/wohnung.json),
-// gekürzt auf das, was der Grundriss braucht. Koordinaten in Einheiten des Plans.
+// gekürzt auf das, was die Wohnungsseite braucht. Koordinaten in Einheiten des Plans.
 export type Punkt = { x: number; y: number };
 
 export type Raum = {
@@ -23,9 +23,28 @@ export type Moebel = {
   pin: Punkt;
 };
 
+/** Raumfoto mit festem Namen (id) – das Redesign (INN-21, INN-22) greift über diesen Namen darauf zu. */
+export type Foto = {
+  id: string;
+  datei: string;
+  raum: string;
+  zustand: "leer" | "eingerichtet";
+  /** Taugt das Foto fürs Redesign? Küche und Flur nicht – dort stehen feste Einbauten. */
+  redesign: boolean;
+  /** Erst INN-21 füllt diese beiden Felder; die Seite zeigt sie nicht an. */
+  raumtyp?: "living-room" | "dining-area" | "bedroom" | null;
+  keep?: string | null;
+};
+
 export type Wohnung = {
   id: string;
   titel: string;
+  zimmer: number;
+  flaeche_m2: number;
+  adresse: string;
+  /** Beispielwohnung mit KI-Fotos: Unter den Fotos steht dann ein Hinweis. */
+  beispiel: boolean;
+  fotos: Foto[];
   grundriss: string;
   grundriss_breite: number;
   grundriss_hoehe: number;
@@ -33,7 +52,23 @@ export type Wohnung = {
   moebel: Moebel[];
 };
 
-export const wohnungTop7: Wohnung = top7;
+export const wohnungTop7 = top7 as Wohnung;
+
+// Alle Wohnungen, die die App kennt – Schlüssel ist der letzte Teil der Adresse (/wohnung/top-7).
+// Bis INN-26 feste Dateien im Projekt, danach aus der Datenbank.
+const wohnungen: Record<string, Wohnung> = { [wohnungTop7.id]: wohnungTop7 };
+
+export const wohnungIds = Object.keys(wohnungen);
+
+export function findeWohnung(id: string): Wohnung | null {
+  return Object.hasOwn(wohnungen, id) ? wohnungen[id] : null;
+}
+
+/** „/wohnung/top-7“ → Wohnung Top 7; jede andere Adresse → null (für Kopf und Fuß) */
+export function wohnungAusPfad(pfad: string): Wohnung | null {
+  const treffer = /^\/wohnung\/([^/]+)$/.exec(pfad);
+  return treffer ? findeWohnung(decodeURIComponent(treffer[1])) : null;
+}
 
 /** 28.8 → „28,8 m²“ */
 export function flaeche(m2: number) {

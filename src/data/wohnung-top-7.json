@@ -1,6 +1,53 @@
 {
   "id": "top-7",
   "titel": "Top 7 · 2 Zimmer · 60 m²",
+  "zimmer": 2,
+  "flaeche_m2": 60,
+  "adresse": "Musterstraße 12, 1100 Wien",
+  "beispiel": true,
+  "fotos": [
+    {
+      "id": "top-7-wohnzimmer",
+      "datei": "/wohnung/top-7/wohnzimmer-sofa.jpg",
+      "raum": "Wohnzimmer",
+      "zustand": "eingerichtet",
+      "redesign": true,
+      "raumtyp": null,
+      "keep": null
+    },
+    {
+      "id": "top-7-essplatz",
+      "datei": "/wohnung/top-7/wohnzimmer-essplatz.jpg",
+      "raum": "Wohnzimmer",
+      "zustand": "eingerichtet",
+      "redesign": true,
+      "raumtyp": null,
+      "keep": null
+    },
+    {
+      "id": "top-7-schlafzimmer",
+      "datei": "/wohnung/top-7/schlafzimmer.jpg",
+      "raum": "Schlafzimmer",
+      "zustand": "eingerichtet",
+      "redesign": true,
+      "raumtyp": null,
+      "keep": null
+    },
+    {
+      "id": "top-7-kueche",
+      "datei": "/wohnung/top-7/kueche.jpg",
+      "raum": "Küche",
+      "zustand": "eingerichtet",
+      "redesign": false
+    },
+    {
+      "id": "top-7-flur",
+      "datei": "/wohnung/top-7/flur.jpg",
+      "raum": "Flur",
+      "zustand": "eingerichtet",
+      "redesign": false
+    }
+  ],
   "grundriss": "/wohnung/top-7/grundriss.svg",
   "grundriss_breite": 700,
   "grundriss_hoehe": 1000,
