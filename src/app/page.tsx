@@ -61,7 +61,7 @@ export default function Home() {
       </div>
 
       <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-24 scroll-mt-4 sm:mt-32">
-        <h2 id="dienstleistungen-titel" className="titel-buendig text-lead">
+        <h2 id="dienstleistungen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Dienstleistungen
         </h2>
         {/* Am Handy untereinander, ab Tablet-Breite als Raster 2 × 2 */}
@@ -76,7 +76,7 @@ export default function Home() {
       </section>
 
       <section id="referenzen" aria-labelledby="referenzen-titel" className="mt-16 scroll-mt-4">
-        <h2 id="referenzen-titel" className="titel-buendig text-lead">
+        <h2 id="referenzen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Referenzen
         </h2>
         <ul className="mt-6 grid gap-6 sm:grid-cols-3">
@@ -101,14 +101,14 @@ export default function Home() {
       </section>
 
       <section id="ueber-mich" aria-labelledby="ueber-mich-titel" className="mt-16 scroll-mt-4">
-        <h2 id="ueber-mich-titel" className="titel-buendig text-subtitle sm:text-title">
+        <h2 id="ueber-mich-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Über mich
         </h2>
         <div className="mt-8 grid gap-10 sm:grid-cols-[1fr_minmax(0,20rem)]">
           <div className="max-w-xl">
             {website.ueberMich.abschnitte.map((a) => (
               <div key={a.titel} className="mb-8">
-                <h3 className="titel-buendig text-lead">{a.titel}</h3>
+                <h3 className="titel-buendig text-subtitle-mobile sm:text-lead">{a.titel}</h3>
                 {a.absaetze.map((text) => (
                   <p key={text} className="mt-3 text-body leading-snug text-muted">
                     {text}
