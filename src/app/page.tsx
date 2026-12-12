@@ -33,11 +33,14 @@ export default function Home() {
         />
       </div>
 
-      <h1 className="mt-8 -ml-[0.04em] font-display text-subtitle font-medium sm:text-title">{website.headline}</h1>
-      <p className="mt-4 text-body leading-snug text-muted">{website.angebot}</p>
+      {/* Abstände in Stufen: Headline + Untertitel als Block, deutlich Luft zu Knopf/Menü, noch mehr zu den Abschnitten */}
+      <h1 className="mt-10 -ml-[0.04em] font-display text-subtitle font-medium sm:mt-14 sm:text-title">
+        {website.headline}
+      </h1>
+      <p className="mt-5 text-body leading-snug text-muted">{website.angebot}</p>
 
       {/* Knopf zum Grundriss links, Menü rechts – auf einer Ebene */}
-      <div className="mt-6 flex items-start justify-between gap-3">
+      <div className="mt-10 flex items-start justify-between gap-3 sm:mt-12">
         <Link
           href="/wohnung/top-7"
           className="inline-flex h-11 items-center leading-none gap-2 border border-foreground px-4 text-body whitespace-nowrap hover:bg-foreground hover:text-background"
@@ -51,7 +54,7 @@ export default function Home() {
         <Menue punkte={menue} />
       </div>
 
-      <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-16 scroll-mt-4">
+      <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-24 scroll-mt-4 sm:mt-32">
         <h2 id="dienstleistungen-titel" className="titel-buendig text-lead">
           Dienstleistungen
         </h2>
