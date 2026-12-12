@@ -22,7 +22,11 @@ export default function Home() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-12">
       {/* Großes Interior-Bild aus Figma; festes Seitenverhältnis wie im Entwurf (392 × 286) */}
-      <div className="relative aspect-[392/286] w-full overflow-hidden bg-surface sm:aspect-[16/7]">
+      {/* Sobald dieses Bild oben verschwunden ist, bleibt der Kopf-Balken fixiert (FixierterKopf) */}
+      <div
+        id="kopf-fixieren-ab"
+        className="relative aspect-[392/286] w-full overflow-hidden bg-surface sm:aspect-[16/7]"
+      >
         <Image
           src="/website/interior.jpg"
           alt=""
@@ -45,8 +49,8 @@ export default function Home() {
       </h1>
       <p className="mt-5 text-body leading-snug text-muted">{website.angebot}</p>
 
-      {/* Knopf zum Grundriss links, Menü rechts – auf einer Ebene. Danach bleibt der Kopf-Balken fixiert. */}
-      <div id="kopf-fixieren-ab" className="mt-10 flex items-start justify-between gap-3 sm:mt-12">
+      {/* Knopf zum Grundriss links, Menü rechts – auf einer Ebene */}
+      <div className="mt-10 flex items-start justify-between gap-3 sm:mt-12">
         <Link
           href="/wohnung/top-7"
           className="inline-flex h-11 items-center leading-none gap-2 border border-foreground px-4 text-body whitespace-nowrap hover:bg-foreground hover:text-background"

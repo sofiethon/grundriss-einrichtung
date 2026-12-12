@@ -4,7 +4,7 @@ import FixierterKopf from "@/components/FixierterKopf";
 import HeaderTitel from "@/components/HeaderTitel";
 
 // Kopf wie im Figma-Screen „3D Space“: heller Balken, unten abgerundet, Logo links, Titel rechts.
-// Auf der Website bleibt er nach der Zeile „Grundriss öffnen / menü“ beim Scrollen oben stehen (FixierterKopf).
+// Auf der Website bleibt er sobald das große Interior-Bild weggescrollt ist, oben stehen (FixierterKopf).
 export default function Header() {
   return (
     <FixierterKopf>
