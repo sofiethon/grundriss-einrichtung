@@ -1,0 +1,30 @@
+import top7 from "@/data/wohnung-top-7-3d.json";
+
+// Räumliches Arbeitsmodell einer Wohnung (INN-12), in Einheiten des Plans (1 Einheit = 1 cm).
+// Abgelesen aus dem 2D-Grundriss, damit Wände und Möbel in 3D genau dort stehen, wo sie in 2D stehen.
+
+/** Eckiger Körper: linke obere Ecke (x, y) im Plan, Breite b und Tiefe t wie gezeichnet */
+export type Quader = { form: "quader"; x: number; y: number; b: number; t: number; h?: number };
+/** Runder Körper: Mittelpunkt (x, y) und Radius r im Plan */
+export type Zylinder = { form: "zylinder"; x: number; y: number; r: number; h?: number };
+export type Teil = Quader | Zylinder;
+
+export type Wand = {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  dicke: number;
+  /** Türöffnungen als [von, bis] entlang der Wand (x bei waagrechten, y bei senkrechten Wänden) */
+  oeffnungen: number[][];
+};
+
+export type Modell3D = {
+  wandhoehe_cm: number;
+  boden: { x: number; y: number; b: number; t: number };
+  waende: Wand[];
+  /** Teile je Möbelstück, Schlüssel = id aus wohnung-top-7.json */
+  moebel: Record<string, Teil[]>;
+};
+
+export const modellTop7 = top7 as Modell3D;

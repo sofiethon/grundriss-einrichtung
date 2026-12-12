@@ -109,7 +109,8 @@ export default function Grundriss({ wohnung }: { wohnung: Wohnung }) {
   );
 }
 
-function MoebelAnzeige({ moebel, onSchliessen }: { moebel: Moebel; onSchliessen: () => void }) {
+// Auch in der 3D-Ansicht genutzt (Grundriss3D), damit beide dieselbe Anzeige zeigen.
+export function MoebelAnzeige({ moebel, onSchliessen }: { moebel: Moebel; onSchliessen: () => void }) {
   return (
     <section
       id="moebel-anzeige"
