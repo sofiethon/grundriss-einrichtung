@@ -149,8 +149,8 @@ Photorealistic, unoccupied.`;
 
 /** Antwort der Route POST /api/redesign */
 export type RedesignAntwort =
-  | { status: "fertig"; bild: string }
-  | { status: "neu"; bild: string; rest: number; grenze: number }
+  | { status: "fertig"; id: string; bild: string }
+  | { status: "neu"; id: string; bild: string; rest: number; grenze: number }
   | { status: "limit_besucher" | "limit_tag" | "pausiert" | "fehler" | "zeit" | "abgelehnt" };
 
 /** Meldungen am Platz des Ergebnisses (Wortlaut aus den Akzeptanzkriterien) */

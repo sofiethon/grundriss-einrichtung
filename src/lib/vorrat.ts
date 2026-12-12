@@ -7,9 +7,11 @@ import { istStil, type Stil } from "@/lib/redesign";
 
 const BUCKET = "designs";
 
-export type Vorrat = Partial<Record<Stil, string>>;
+/** Ein fertiges Bild: Kennung des Designs (für den Link zum Teilen, INN-23) und Adresse des Bildes */
+export type FertigesBild = { id: string; bild: string };
+export type Vorrat = Partial<Record<Stil, FertigesBild>>;
 
-/** Je Stil die Adresse des neuesten sichtbaren Bildes. Leer, wenn nichts da ist oder die Datenbank nicht antwortet. */
+/** Je Stil das neueste sichtbare Bild. Leer, wenn nichts da ist oder die Datenbank nicht antwortet. */
 export async function vorratFuerFoto(fotoId: string): Promise<Vorrat> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -18,12 +20,12 @@ export async function vorratFuerFoto(fotoId: string): Promise<Vorrat> {
   const supabase = createClient(url, publishableKey, { auth: { persistSession: false } });
   const { data, error } = await supabase
     .from("designs")
-    .select("stil, bild_pfad")
+    .select("id, stil, bild_pfad")
     .eq("foto_id", fotoId)
     .is("wunsch", null)
     .eq("sichtbar", true)
     .order("erstellt_am", { ascending: false })
-    .returns<{ stil: string; bild_pfad: string }[]>();
+    .returns<{ id: string; stil: string; bild_pfad: string }[]>();
   if (error) {
     console.error("Redesign: Vorrat nicht lesbar:", error.code, error.message);
     return {};
@@ -33,7 +35,10 @@ export async function vorratFuerFoto(fotoId: string): Promise<Vorrat> {
   for (const zeile of data) {
     // Neueste zuerst: Das erste Bild je Stil gilt
     if (istStil(zeile.stil) && !vorrat[zeile.stil]) {
-      vorrat[zeile.stil] = supabase.storage.from(BUCKET).getPublicUrl(zeile.bild_pfad).data.publicUrl;
+      vorrat[zeile.stil] = {
+        id: zeile.id,
+        bild: supabase.storage.from(BUCKET).getPublicUrl(zeile.bild_pfad).data.publicUrl,
+      };
     }
   }
   return vorrat;

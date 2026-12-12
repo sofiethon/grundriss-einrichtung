@@ -3,9 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import * as Slider from "react-compare-slider/components";
-import { useReactCompareSlider } from "react-compare-slider/hooks";
+import TeilenKnopf from "@/components/TeilenKnopf";
+import Vergleich, { BILD_GROESSE } from "@/components/Vergleich";
 import { LEEREN, MELDUNGEN, stilIds, stilName, zaehlerText, type RedesignAntwort, type Stil } from "@/lib/redesign";
 import type { Vorrat } from "@/lib/vorrat";
 
@@ -25,7 +24,6 @@ type Props = {
   zaehler: { rest: number; grenze: number; tagVoll: boolean } | null;
 };
 
-const BILD_GROESSE = "(max-width: 448px) 100vw, 416px";
 const ZWANZIG_SEKUNDEN = 20_000;
 
 export default function Redesign({
@@ -96,8 +94,8 @@ export default function Redesign({
     switch (ergebnis.status) {
       case "neu":
       case "fertig": {
-        const bild = ergebnis.bild;
-        setVorrat((bisher) => ({ ...bisher, [stil]: bild }));
+        const fertig = { id: ergebnis.id, bild: ergebnis.bild };
+        setVorrat((bisher) => ({ ...bisher, [stil]: fertig }));
         setGezeigt(stil);
         if (ergebnis.status === "neu") {
           setZaehler({ rest: ergebnis.rest, grenze: ergebnis.grenze });
@@ -124,7 +122,7 @@ export default function Redesign({
   }
 
   const kacheln: Stil[] = foto.eingerichtet ? [...stilIds, LEEREN] : stilIds;
-  const kiBild = gezeigt ? vorrat[gezeigt] : undefined;
+  const ergebnis = gezeigt ? vorrat[gezeigt] : undefined;
 
   return (
     <div className="flex flex-col">
@@ -157,8 +155,14 @@ export default function Redesign({
 
       {/* Das Bild in voller Breite im Seitenverhältnis des Fotos (3 : 2) */}
       <div className="relative aspect-[3/2] overflow-hidden bg-surface">
-        {kiBild && gezeigt ? (
-          <Vergleich key={kiBild} foto={foto} kiBild={kiBild} stil={gezeigt} />
+        {ergebnis && gezeigt ? (
+          <Vergleich
+            key={ergebnis.bild}
+            foto={foto.datei}
+            raum={foto.raum}
+            kiBild={ergebnis.bild}
+            stilName={stilName(gezeigt)}
+          />
         ) : (
           <Image src={foto.datei} alt={foto.raum} fill sizes={BILD_GROESSE} preload className="object-cover" />
         )}
@@ -187,12 +191,18 @@ export default function Redesign({
           : (meldung ?? (gezeigt ? `${stilName(gezeigt)} wird gezeigt.` : ""))}
       </p>
 
-      <p className="mt-3 text-small leading-snug text-muted">
-        KI-Visualisierung – so könnte es aussehen.{" "}
-        <Link href={`/wohnung/${wohnungId}#grundriss-titel`} className="underline underline-offset-2">
-          Verbindliche Maße stehen im Grundriss.
-        </Link>
-      </p>
+      {/* KI-Hinweis, rechts daneben „Teilen“ – nur, wenn ein Ergebnis da ist (INN-23) */}
+      <div className="mt-3 flex items-start gap-4">
+        <p className="flex-1 text-small leading-snug text-muted">
+          KI-Visualisierung – so könnte es aussehen.{" "}
+          <Link href={`/wohnung/${wohnungId}#grundriss-titel`} className="underline underline-offset-2">
+            Verbindliche Maße stehen im Grundriss.
+          </Link>
+        </p>
+        {ergebnis && gezeigt && !laedt && (
+          <TeilenKnopf designId={ergebnis.id} raum={foto.raum} stilName={stilName(gezeigt)} />
+        )}
+      </div>
 
       <section aria-labelledby="stile-titel" className="mt-6">
         <div className="flex items-baseline justify-between gap-4">
@@ -219,7 +229,7 @@ export default function Redesign({
                     gewaehlt ? "border-foreground" : "border-transparent"
                   } ${gesperrt && !gewaehlt ? "opacity-40" : ""}`}
                 >
-                  {bild && <Image src={bild} alt="" fill sizes="120px" className="object-cover" />}
+                  {bild && <Image src={bild.bild} alt="" fill sizes="120px" className="object-cover" />}
                   {gewaehlt && (
                     <span aria-hidden="true" className="absolute top-2 right-2 size-2 rounded-full bg-accent" />
                   )}
@@ -232,62 +242,6 @@ export default function Redesign({
           })}
         </ul>
       </section>
-    </div>
-  );
-}
-
-/** Vorher/Nachher-Regler: links das Foto, rechts das KI-Bild, Start in der Mitte */
-function Vergleich({ foto, kiBild, stil }: { foto: Props["foto"]; kiBild: string; stil: Stil }) {
-  const regler = useReactCompareSlider({ defaultPosition: 50 });
-
-  return (
-    <Slider.Provider {...regler}>
-      {/* Root setzt selbst position: relative – darum ein eigener Rahmen, der das Bild füllt */}
-      <div className="absolute inset-0">
-        <Slider.Root className="h-full w-full">
-          <Slider.Item item="itemOne">
-            <div className="relative aspect-[3/2] w-full">
-              <Image src={foto.datei} alt={foto.raum} fill sizes={BILD_GROESSE} preload className="object-cover" />
-            </div>
-          </Slider.Item>
-          <Slider.Item item="itemTwo">
-            <div className="relative aspect-[3/2] w-full">
-              {/* Weicht das KI-Bild leicht ab, wird es passend beschnitten (object-cover) */}
-              <Image
-                src={kiBild}
-                alt={`${foto.raum} im Stil ${stilName(stil)}, KI-Visualisierung`}
-                fill
-                sizes={BILD_GROESSE}
-                className="object-cover"
-              />
-            </div>
-          </Slider.Item>
-          <Slider.HandleRoot aria-label="Regler: links das Foto, rechts das KI-Bild. Ziehen oder mit den Pfeiltasten verschieben.">
-            <Griff />
-          </Slider.HandleRoot>
-        </Slider.Root>
-      </div>
-
-      {/* Schilder unten im Bild */}
-      <span className="pointer-events-none absolute bottom-3 left-3 z-[2] bg-background px-2 py-1 text-small text-foreground">
-        Foto
-      </span>
-      <span className="pointer-events-none absolute right-3 bottom-3 z-[2] bg-background px-2 py-1 text-small text-foreground">
-        KI
-      </span>
-    </Slider.Provider>
-  );
-}
-
-/** Senkrechte helle Linie mit rundem dunklem Griff (44 px) und zwei kleinen Pfeilen */
-function Griff() {
-  return (
-    <div className="relative flex h-full w-11 cursor-ew-resize items-center justify-center [pointer-events:auto]">
-      <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-background" />
-      <div className="relative flex size-11 items-center justify-center rounded-full bg-foreground text-background">
-        <ChevronLeft aria-hidden="true" size={14} strokeWidth={1.5} />
-        <ChevronRight aria-hidden="true" size={14} strokeWidth={1.5} />
-      </div>
     </div>
   );
 }

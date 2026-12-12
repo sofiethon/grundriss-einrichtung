@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   const lesen = createClient(supabaseUrl, publishableKey, { auth: { persistSession: false } });
   const vorrat = await vorhandenesBild(lesen, foto.id, stil);
   if (vorrat === "fehler") return antwort({ status: "fehler" }, 500);
-  if (vorrat) return antwort({ status: "fertig", bild: vorrat });
+  if (vorrat) return antwort({ status: "fertig", id: vorrat.id, bild: vorrat.bild });
 
   // 3. Schalter: Nur bei REDESIGN_AKTIV=true werden neue Bilder erzeugt
   if (process.env.REDESIGN_AKTIV !== "true") return antwort({ status: "pausiert" });
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
     const bild = await neuEinrichten(foto, stil, zeitlimit);
     const gespeichert = await speichern(server, wohnung, foto, stil, bild);
     await server.from("ki_nutzung").update({ design_id: gespeichert.id }).eq("id", buchungId);
-    return antwort({ status: "neu", bild: gespeichert.url, rest, grenze: grenzeBesucher });
+    return antwort({ status: "neu", id: gespeichert.id, bild: gespeichert.url, rest, grenze: grenzeBesucher });
   } catch (fehler) {
     const zuLange = zeitlimit.aborted;
     console.error("Redesign: Bild nicht erstellt:", zuLange ? "Zeitüberschreitung" : fehler);
@@ -113,23 +113,27 @@ export async function POST(request: Request) {
 // Ohne erzeugte Datenbank-Typen: Supabase-Client mit beliebigen Tabellen
 type Supabase = ReturnType<typeof createClient<any>>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** Öffentliche Adresse eines sichtbaren Bildes zu Foto und Stil, null wenn es keines gibt */
-async function vorhandenesBild(supabase: Supabase, fotoId: string, stil: Stil): Promise<string | null | "fehler"> {
+/** Kennung und öffentliche Adresse eines sichtbaren Bildes zu Foto und Stil, null wenn es keines gibt */
+async function vorhandenesBild(
+  supabase: Supabase,
+  fotoId: string,
+  stil: Stil,
+): Promise<{ id: string; bild: string } | null | "fehler"> {
   const { data, error } = await supabase
     .from("designs")
-    .select("bild_pfad")
+    .select("id, bild_pfad")
     .eq("foto_id", fotoId)
     .eq("stil", stil)
     .is("wunsch", null)
     .eq("sichtbar", true)
     .order("erstellt_am", { ascending: false })
     .limit(1)
-    .maybeSingle<{ bild_pfad: string }>();
+    .maybeSingle<{ id: string; bild_pfad: string }>();
   if (error) {
     console.error("Redesign: Vorrat nicht lesbar:", error.code, error.message);
     return "fehler";
   }
-  return data ? supabase.storage.from(BUCKET).getPublicUrl(data.bild_pfad).data.publicUrl : null;
+  return data ? { id: data.id, bild: supabase.storage.from(BUCKET).getPublicUrl(data.bild_pfad).data.publicUrl } : null;
 }
 
 /** Liest das Foto aus den eigenen Projektdateien (public/), verkleinert es bei Bedarf und lässt es neu einrichten. */
@@ -199,16 +203,7 @@ async function speichern(
     // 23505: Jemand anderes hat dasselbe Bild gerade gleichzeitig erzeugt – dann gilt dessen Bild
     if (error.code === "23505") {
       const vorhanden = await vorhandenesBild(server, foto.id, stil);
-      const zeile = await server
-        .from("designs")
-        .select("id")
-        .eq("foto_id", foto.id)
-        .eq("stil", stil)
-        .is("wunsch", null)
-        .eq("sichtbar", true)
-        .limit(1)
-        .maybeSingle<{ id: string }>();
-      if (typeof vorhanden === "string" && zeile.data) return { id: zeile.data.id, url: vorhanden };
+      if (vorhanden && vorhanden !== "fehler") return { id: vorhanden.id, url: vorhanden.bild };
     }
     throw error;
   }
