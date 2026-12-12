@@ -12,8 +12,8 @@
       "raum": "Wohnzimmer",
       "zustand": "eingerichtet",
       "redesign": true,
-      "raumtyp": null,
-      "keep": null
+      "raumtyp": "living-room",
+      "keep": "a large two-pane white window on the left wall with a white radiator below it, an open doorway on the right leading to a dining area and kitchen with a pendant lamp, oak plank flooring running from front to back, white walls with a white skirting board, a flat white ceiling"
     },
     {
       "id": "top-7-essplatz",
@@ -21,8 +21,8 @@
       "raum": "Wohnzimmer",
       "zustand": "eingerichtet",
       "redesign": true,
-      "raumtyp": null,
-      "keep": null
+      "raumtyp": "dining-area",
+      "keep": "a large two-pane white window in the back wall, a second two-pane window on the far left seen through the opening to the living area, a white wall pier on the left, oak plank flooring running from front to back, white walls with a white skirting board, a flat white ceiling"
     },
     {
       "id": "top-7-schlafzimmer",
@@ -30,8 +30,8 @@
       "raum": "Schlafzimmer",
       "zustand": "eingerichtet",
       "redesign": true,
-      "raumtyp": null,
-      "keep": null
+      "raumtyp": "bedroom",
+      "keep": "a two-pane white window in the back wall with a view of the building opposite, a tall white two-door built-in wardrobe on the right, oak plank flooring, white walls, a flat white ceiling"
     },
     {
       "id": "top-7-kueche",

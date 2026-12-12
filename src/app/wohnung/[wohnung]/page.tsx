@@ -26,7 +26,7 @@ export default async function WohnungSeite(props: PageProps<"/wohnung/[wohnung]"
       {/* Der Titel steht sichtbar im Kopf neben dem Logo; hier nur für Screenreader */}
       <h1 className="sr-only">Wohnung {wohnung.titel}</h1>
 
-      <FotoReihe fotos={wohnung.fotos} beispiel={wohnung.beispiel} />
+      <FotoReihe wohnungId={wohnung.id} fotos={wohnung.fotos} beispiel={wohnung.beispiel} />
 
       {/* Eckdaten als ruhige Liste mit Trennlinien */}
       <section aria-labelledby="eckdaten-titel" className="mt-8">
