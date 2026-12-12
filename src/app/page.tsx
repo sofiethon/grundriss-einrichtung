@@ -58,9 +58,10 @@ export default function Home() {
         <h2 id="dienstleistungen-titel" className="text-lead">
           Dienstleistungen
         </h2>
-        <ul className="mt-6 border-t border-line">
+        {/* Am Handy untereinander, ab Tablet-Breite als Raster 2 × 2 */}
+        <ul className="mt-6 grid border-b border-line sm:grid-cols-2 sm:gap-x-10">
           {website.dienstleistungen.map((d) => (
-            <li key={d.name} className="border-b border-line py-5">
+            <li key={d.name} className="border-t border-line py-5">
               <h3 className="text-body">{d.name}</h3>
               <p className="mt-2 text-body leading-snug text-muted">{d.satz}</p>
             </li>
