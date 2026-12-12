@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { createGateway, generateText } from "ai";
+import { gateway, generateText } from "ai";
 import sharp from "sharp";
 import { anweisungstext, istStil, type RedesignAntwort, type Stil } from "@/lib/redesign";
 import { findeRedesignFoto, type RedesignFoto, type Wohnung } from "@/lib/wohnung";
@@ -60,16 +60,19 @@ export async function POST(request: Request) {
   // 3. Schalter: Nur bei REDESIGN_AKTIV=true werden neue Bilder erzeugt
   if (process.env.REDESIGN_AKTIV !== "true") return antwort({ status: "pausiert" });
 
-  // 4. Schlüssel vorhanden? Fehlt einer, nennt das Server-Log nur den Namen, nie einen Wert.
-  const gatewayKey = process.env.AI_GATEWAY_API_KEY;
+  // 4. Werte vorhanden? Fehlt einer, nennt das Server-Log nur den Namen, nie einen Wert.
+  // Das AI Gateway meldet sich ohne Schlüssel an: auf Vercel automatisch mit dem OIDC-Token des Projekts,
+  // am eigenen Rechner mit VERCEL_OIDC_TOKEN aus `vercel env pull` (gilt 12 Stunden).
   const secretKey = process.env.SUPABASE_SECRET_KEY;
   const salt = process.env.REDESIGN_SALT;
+  const ohneGateway =
+    process.env.NODE_ENV === "development" && !process.env.VERCEL_OIDC_TOKEN && !process.env.AI_GATEWAY_API_KEY;
   const fehlend = [
-    !gatewayKey && "AI_GATEWAY_API_KEY",
     !secretKey && "SUPABASE_SECRET_KEY",
     !salt && "REDESIGN_SALT",
+    ohneGateway && "VERCEL_OIDC_TOKEN (vercel env pull)",
   ].filter(Boolean);
-  if (!gatewayKey || !secretKey || !salt) {
+  if (!secretKey || !salt || ohneGateway) {
     console.error(`Redesign: Es fehlt ${fehlend.join(", ")} (in .env.local bzw. bei Vercel eintragen).`);
     return antwort({ status: "fehler" }, 500);
   }
@@ -96,7 +99,7 @@ export async function POST(request: Request) {
   // 6. Bild erzeugen und speichern. Scheitert etwas, wird die Zählung zurückgenommen.
   const zeitlimit = AbortSignal.timeout(KI_ZEITLIMIT_MS);
   try {
-    const bild = await neuEinrichten(foto, stil, gatewayKey, zeitlimit);
+    const bild = await neuEinrichten(foto, stil, zeitlimit);
     const gespeichert = await speichern(server, wohnung, foto, stil, bild);
     await server.from("ki_nutzung").update({ design_id: gespeichert.id }).eq("id", buchungId);
     return antwort({ status: "neu", bild: gespeichert.url, rest, grenze: grenzeBesucher });
@@ -146,7 +149,7 @@ function testGrenzeTag() {
 }
 
 /** Liest das Foto aus den eigenen Projektdateien (public/), verkleinert es bei Bedarf und lässt es neu einrichten. */
-async function neuEinrichten(foto: RedesignFoto, stil: Stil, apiKey: string, signal: AbortSignal) {
+async function neuEinrichten(foto: RedesignFoto, stil: Stil, signal: AbortSignal) {
   // Nur Pfade aus den eigenen Wohnungsdaten, und nur innerhalb von public/
   const ordner = path.join(process.cwd(), "public");
   const datei = path.join(ordner, foto.datei);
@@ -157,8 +160,7 @@ async function neuEinrichten(foto: RedesignFoto, stil: Stil, apiKey: string, sig
     .jpeg({ quality: 90 })
     .toBuffer();
 
-  // Eigener Gateway-Zugang nur mit AI_GATEWAY_API_KEY (Budget-Grenze von Markus), nie über andere Zugänge
-  const gateway = createGateway({ apiKey });
+  // AI Gateway des eigenen Vercel-Teams (Budget 10 $ im Monat), angemeldet über das OIDC-Token
   const ergebnis = await generateText({
     model: gateway(MODELL),
     messages: [
