@@ -3,12 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import website from "@/data/website.json";
+import Menue from "@/components/Menue";
 
 export const metadata: Metadata = {
   title: website.angebot,
 };
 
-// Menü rechtsbündig in Kleinbuchstaben, wie im Figma-Screen „Main“
+// Menü rechtsbündig in Kleinbuchstaben, wie im Figma-Screen „Main“ – als Drop-down
 const menue = [
   { href: "#dienstleistungen", text: "dienstleistungen" },
   { href: "#referenzen", text: "referenzen" },
@@ -32,17 +33,7 @@ export default function Home() {
         />
       </div>
 
-      <nav aria-label="Abschnitte" className="mt-4">
-        <ul className="flex flex-col items-end">
-          {menue.map((punkt) => (
-            <li key={punkt.href}>
-              <a href={punkt.href} className="flex min-h-11 items-center text-body text-muted hover:text-foreground">
-                {punkt.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Menue punkte={menue} />
 
       <h1 className="titel-buendig mt-8 text-subtitle sm:text-title">{website.headline}</h1>
       <p className="mt-4 text-body leading-snug text-muted">{website.angebot}</p>
