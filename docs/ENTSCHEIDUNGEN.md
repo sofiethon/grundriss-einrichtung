@@ -14,4 +14,4 @@
 - 2026-12-12 — Der QR-Code der Visitenkarte entsteht mit einem kostenlosen QR-Generator im Browser, außerhalb der App, nach dem ersten Deploy — gehört aufs Papier, nicht in die App
 - 2026-12-12 — Headline der Website in Domine Medium (Google Fonts) statt Superclarendon — Superclarendon ist keine freie Web-Schrift; Domine kommt ihr am nächsten, kein neuer Dienst (INN-2)
 - 2026-12-12 — Supabase-Projekt grundriss-einrichtung (Projekt-ID vcmhpvjcjnbcfsmdhcwi, Region eu-central-1). Claude arbeitet über den Supabase-MCP nur in diesem Projekt. — Datenbank für INN-3
-- 2026-12-12 — Kein Fokus-Rahmen mehr. Ersatz nur bei Tastatur: Text unterstrichen, Icon-Knöpfe heller, Eingabefelder etwas dunkler — Wunsch der Product Ownerin bei INN-3; die Regel „Fokus-Rahmen nie entfernen, nur ersetzen“ bleibt so erfüllt
+- 2026-12-12 — Keine Fokus-Anzeige (kein Rahmen, keine Unterstreichung), auch nicht bei Bedienung mit der Tastatur — bewusste Entscheidung der Product Ownerin bei INN-3, abweichend von der Regel „Fokus-Rahmen nie entfernen, nur ersetzen“ aus CLAUDE.md; Folge: Wer ohne Maus bedient, sieht nicht, wo er gerade ist
