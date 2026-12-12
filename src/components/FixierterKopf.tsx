@@ -3,20 +3,20 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-// Kopf-Balken, der ab dem Abschnitt „Dienstleistungen“ oben stehen bleibt.
-// Darüber (großes Bild, Headline) scrollt er normal mit. Auf Seiten ohne diesen Abschnitt
-// (z. B. Grundriss) bleibt er wie bisher.
-const ABSCHNITT = "dienstleistungen";
-const SCHWELLE = 100; // px vom oberen Rand: Kopf (80 px) + etwas Luft
+// Kopf-Balken, der oben stehen bleibt, sobald die Zeile „Grundriss öffnen / menü“ nach oben
+// aus dem Bild gescrollt ist. Davor (großes Bild, Headline) scrollt er normal mit.
+// Auf Seiten ohne diese Zeile (z. B. Grundriss) bleibt er wie bisher.
+const MARKE = "kopf-fixieren-ab";
 
 export default function FixierterKopf({ children }: { children: ReactNode }) {
   const [fixiert, setFixiert] = useState(false);
   const pfad = usePathname();
 
   useEffect(() => {
-    const ziel = document.getElementById(ABSCHNITT);
+    const ziel = document.getElementById(MARKE);
     function pruefen() {
-      setFixiert(!!ziel && ziel.getBoundingClientRect().top <= SCHWELLE);
+      // Fixiert, sobald die Unterkante der Zeile den oberen Rand passiert hat
+      setFixiert(!!ziel && ziel.getBoundingClientRect().bottom <= 0);
     }
     const start = requestAnimationFrame(pruefen);
     window.addEventListener("scroll", pruefen, { passive: true });

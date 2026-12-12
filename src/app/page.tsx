@@ -45,8 +45,8 @@ export default function Home() {
       </h1>
       <p className="mt-5 text-body leading-snug text-muted">{website.angebot}</p>
 
-      {/* Knopf zum Grundriss links, Menü rechts – auf einer Ebene */}
-      <div className="mt-10 flex items-start justify-between gap-3 sm:mt-12">
+      {/* Knopf zum Grundriss links, Menü rechts – auf einer Ebene. Danach bleibt der Kopf-Balken fixiert. */}
+      <div id="kopf-fixieren-ab" className="mt-10 flex items-start justify-between gap-3 sm:mt-12">
         <Link
           href="/wohnung/top-7"
           className="inline-flex h-11 items-center leading-none gap-2 border border-foreground px-4 text-body whitespace-nowrap hover:bg-foreground hover:text-background"
