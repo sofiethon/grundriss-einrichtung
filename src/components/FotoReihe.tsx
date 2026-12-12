@@ -1,0 +1,90 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import type { Foto } from "@/lib/wohnung";
+
+// Raumfotos als Reihe zum Wischen (INN-20): ein Foto füllt die Breite, es rastet immer ganz ein
+// (CSS-Scroll-Snap, kein Karussell-Paket). Darunter Raumname und „1 / 5“.
+// Nur das erste Foto lädt sofort, die anderen erst beim Wischen – jeweils eines voraus,
+// damit beim Wischen kein leerer Platzhalter erscheint.
+export default function FotoReihe({ fotos, beispiel }: { fotos: Foto[]; beispiel: boolean }) {
+  const [aktuell, setAktuell] = useState(0);
+  // Bis zu welchem Foto geladen wird. Der Browser würde seitlich versteckte Fotos sonst
+  // schon beim Öffnen der Seite laden, weil sie senkrecht gesehen schon „im Bild“ sind.
+  const [geladenBis, setGeladenBis] = useState(0);
+  const reiheRef = useRef<HTMLDivElement>(null);
+
+  // Merkt, welches Foto gerade zu mindestens 60 % sichtbar ist – das ist das aktuelle.
+  useEffect(() => {
+    const reihe = reiheRef.current;
+    if (!reihe) return;
+    const beobachter = new IntersectionObserver(
+      (eintraege) => {
+        for (const e of eintraege) {
+          if (e.isIntersecting) setAktuell(Number((e.target as HTMLElement).dataset.index));
+        }
+      },
+      { root: reihe, threshold: 0.6 },
+    );
+    reihe.querySelectorAll("li").forEach((li) => beobachter.observe(li));
+
+    // Sobald gewischt wird: das Foto, zu dem es geht, und das danach laden
+    function beimWischen() {
+      if (!reihe) return;
+      const ziel = Math.ceil(reihe.scrollLeft / reihe.clientWidth);
+      setGeladenBis((bisher) => Math.max(bisher, ziel + 1));
+    }
+    reihe.addEventListener("scroll", beimWischen, { passive: true });
+    return () => {
+      beobachter.disconnect();
+      reihe.removeEventListener("scroll", beimWischen);
+    };
+  }, []);
+
+  if (fotos.length === 0) return null;
+
+  return (
+    <section aria-label="Fotos der Wohnung">
+      {/* Mit der Tastatur erreichbar, damit man auch mit den Pfeiltasten blättern kann */}
+      <div
+        ref={reiheRef}
+        role="region"
+        aria-label="Fotoreihe, seitlich wischen"
+        tabIndex={0}
+        className="snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <ul className="flex">
+          {fotos.map((foto, i) => (
+            <li key={foto.id} data-index={i} className="w-full shrink-0 snap-start snap-always">
+              {/* Fester Rahmen 4:3 mit Hintergrundfläche: Die Seite springt nicht, wenn das Foto spät lädt */}
+              <div className="relative aspect-[4/3] overflow-hidden bg-surface">
+                {i <= geladenBis && (
+                  <Image
+                    src={foto.datei}
+                    alt={foto.raum}
+                    fill
+                    sizes="(max-width: 448px) 100vw, 416px"
+                    preload={i === 0}
+                    className="object-cover"
+                  />
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-2 flex items-baseline justify-between gap-4 text-small text-muted">
+        <p>{fotos[aktuell].raum}</p>
+        <p aria-live="polite">
+          <span className="sr-only">Foto </span>
+          {aktuell + 1} / {fotos.length}
+        </p>
+      </div>
+
+      {/* Die Beispielfotos sind KI-Bilder einer erfundenen Wohnung (Entscheidung 12.12.) */}
+      {beispiel && <p className="mt-3 text-small text-muted">Beispielwohnung. Fotos zur Veranschaulichung.</p>}
+    </section>
+  );
+}
