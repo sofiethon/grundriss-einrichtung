@@ -1,0 +1,13 @@
+{
+  "termine": [
+    "Mo 11.01., 10:00",
+    "Mo 11.01., 15:00",
+    "Mi 13.01., 11:00",
+    "Fr 15.01., 16:00"
+  ],
+  "felder": [
+    "Name",
+    "Telefonnummer"
+  ],
+  "bestaetigung": "Danke! Ihre Anfrage für {termin} ist angekommen. Wir rufen Sie an, um den Termin zu bestätigen."
+}
