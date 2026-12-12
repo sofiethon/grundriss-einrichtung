@@ -15,4 +15,4 @@
 - 2026-12-12 — Headline der Website in Domine Medium (Google Fonts) statt Superclarendon — Superclarendon ist keine freie Web-Schrift; Domine kommt ihr am nächsten, kein neuer Dienst (INN-2)
 - 2026-12-12 — Supabase-Projekt grundriss-einrichtung (Projekt-ID vcmhpvjcjnbcfsmdhcwi, Region eu-central-1). Claude arbeitet über den Supabase-MCP nur in diesem Projekt. — Datenbank für INN-3
 - 2026-12-12 — Keine Fokus-Anzeige (kein Rahmen, keine Unterstreichung), auch nicht bei Bedienung mit der Tastatur — bewusste Entscheidung der Product Ownerin bei INN-3, abweichend von der Regel „Fokus-Rahmen nie entfernen, nur ersetzen“ aus CLAUDE.md; Folge: Wer ohne Maus bedient, sieht nicht, wo er gerade ist
-- 2026-12-12 — 3D-Ansicht (INN-12) mit three.js (Paket im Browser, kein externer Dienst, kein Schlüssel); es lädt erst beim Tipp auf „3D“ — Entscheidung Markus im Issue INN-12
+- 2026-12-12 — Pakete three, @react-three/fiber und @react-three/drei für die 3D-Ansicht — Entscheidung Markus, 12.12.; kein externer Dienst. Gebaut ist INN-12 nur mit three (fiber und drei sind freigegeben, aber nicht installiert) — so belassen, Entscheidung Sofie, 12.12.
