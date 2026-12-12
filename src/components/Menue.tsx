@@ -32,7 +32,7 @@ export default function Menue({ punkte }: { punkte: Punkt[] }) {
   }, [offen]);
 
   return (
-    <nav aria-label="Abschnitte" className="flex shrink-0 justify-end">
+    <nav aria-label="Abschnitte" className="flex h-11 shrink-0 items-start justify-end">
       <div ref={bereich} className="relative">
         <button
           ref={knopf}
@@ -40,7 +40,7 @@ export default function Menue({ punkte }: { punkte: Punkt[] }) {
           aria-expanded={offen}
           aria-controls="menue-liste"
           onClick={() => setOffen((o) => !o)}
-          className="flex min-h-11 items-center gap-1 text-body text-muted hover:text-foreground"
+          className="flex h-11 items-center gap-1 p-0 text-body leading-none text-muted hover:text-foreground"
         >
           menü
           <ChevronDown

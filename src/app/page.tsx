@@ -37,10 +37,10 @@ export default function Home() {
       <p className="mt-4 text-body leading-snug text-muted">{website.angebot}</p>
 
       {/* Knopf zum Grundriss links, Menü rechts – auf einer Ebene */}
-      <div className="mt-6 flex items-center justify-between gap-3">
+      <div className="mt-6 flex items-start justify-between gap-3">
         <Link
           href="/wohnung/top-7"
-          className="inline-flex min-h-11 items-center gap-2 border border-foreground px-4 text-body whitespace-nowrap hover:bg-foreground hover:text-background"
+          className="inline-flex h-11 items-center leading-none gap-2 border border-foreground px-4 text-body whitespace-nowrap hover:bg-foreground hover:text-background"
         >
           {/* Am Handy kurz „Grundriss öffnen“, damit Knopf und Menü in eine Zeile passen */}
           <span>
