@@ -69,7 +69,8 @@ export default function Home() {
         <h2 id="referenzen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Referenzen
         </h2>
-        <ul className="mt-6 grid gap-6 sm:grid-cols-3">
+        {/* Linie unten wie nach den Dienstleistungen (20 px unter dem letzten Text) */}
+        <ul className="mt-6 grid gap-6 border-b border-line pb-5 sm:grid-cols-3">
           {website.referenzen.map((r) => (
             <li key={r.foto}>
               <article>
