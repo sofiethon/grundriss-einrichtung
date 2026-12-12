@@ -77,11 +77,24 @@ body {
   animation: kopf-einblenden 0.3s ease-out;
 }
 
-/* Sichtbarer Rahmen für alle, die mit der Tastatur navigieren. Nicht entfernen, nur ersetzen.
-   In der Textfarbe statt im roten Akzent – ruhiger, auf Wunsch von Sofie (INN-3). */
+/* Fokus für alle, die mit der Tastatur navigieren – ohne Rahmen (Wunsch von Sofie, INN-3).
+   Der Rahmen ist ersetzt, nicht ersatzlos entfernt: Text wird unterstrichen, Icon-Knöpfe werden heller,
+   Eingabefelder etwas dunkler. */
 :focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 2px;
+  outline: none;
+}
+a:focus-visible,
+button:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+/* Knöpfe ohne sichtbaren Text (Pfeil, Schließen, Möbel-Pins) haben ein aria-label */
+button[aria-label]:focus-visible {
+  opacity: 0.7;
+}
+input:focus-visible {
+  background-color: color-mix(in srgb, var(--surface), var(--foreground) 8%);
 }
 
 /* Wer in den Systemeinstellungen „Bewegung reduzieren“ gewählt hat, bekommt keine Animationen. */
