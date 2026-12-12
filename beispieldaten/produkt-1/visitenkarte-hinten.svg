@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 550" font-family="system-ui, -apple-system, sans-serif">
+  <title>Visitenkarte hinten, 85 × 55 mm (Beispieldaten). Den QR-Code ersetzt ihr nach dem ersten Deploy.</title>
+  <rect width="850" height="550" fill="#ffffff"/>
+  <text x="60" y="110" font-size="30" font-weight="700" fill="#2b4c7e">Top 7 · Musterstraße 12</text>
+  <text font-size="26" fill="#2b2b2b"><tspan x="60" y="170">Ihre Wohnung, eingerichtet</tspan><tspan x="60" y="204">wie bei der Besichtigung.</tspan></text>
+  <text font-size="22" fill="#5f5f5f"><tspan x="60" y="268">Grundriss mit allen Möbeln</tspan><tspan x="60" y="298">und Maßen ansehen und</tspan><tspan x="60" y="328">Beratung buchen.</tspan></text>
+  <text x="60" y="470" font-size="20" fill="#2b2b2b">eure-app.vercel.app/wohnung/top-7</text>
+  <g id="qr-platz">
+    <rect x="560" y="150" width="240" height="240" fill="#ffffff" stroke="#9a9a9a" stroke-width="3" stroke-dasharray="10 8"/>
+    <text x="680" y="262" font-size="20" fill="#9a9a9a" text-anchor="middle">QR-Code</text>
+    <text x="680" y="290" font-size="16" fill="#9a9a9a" text-anchor="middle">nach dem 1. Deploy</text>
+  </g>
+</svg>

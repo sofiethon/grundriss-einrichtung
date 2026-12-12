@@ -1,0 +1,43 @@
+{
+  "hinweis": "Beispieldaten für den Prototyp – bis eigene Fotos da sind. Erfundener Kleiderschrank, keine echten Kleidungsstücke.",
+  "quelle": "ki-generiert (Bilder: OpenAI gpt-image-2)",
+  "ablauf": "Slice 1: der ganze Weg ohne Mechanismus – hochladen, Anlass wählen, Outfit per Zufall, Ergebnis mit Satz, „Ziehe ich an“. Keine KI, keine Vorschläge von Hand, keine automatische Erkennung: Art und Kurzname gibt die Nutzerin beim Hochladen an. Zufallsregel: (1) ein Oberteil und ein Unterteil – oder ein Kleid allein; (2) gibt es eine Jacke, kommt genau eine dazu; (3) nie ein Outfit aus „getragen“ (Vergleich der ids ohne Schuhe, Reihenfolge egal); (4) gibt es Schuhe, kommt ein Paar dazu. Satz in der Reihenfolge Jacke, Unterteil, Oberteil (oder Kleid), Schuhe. Der Anlass wird angezeigt und mit „getragen“ gespeichert, beeinflusst die Auswahl in Slice 1 aber nicht. „Ziehe ich an“ hängt das Outfit an „getragen“ an. Im Höhepunkt-Issue: festes Outfit aus „hoehepunkt“, noch kein Würfeln, nichts gespeichert.",
+  "arten": ["Jacke", "Oberteil", "Unterteil", "Kleid", "Schuhe"],
+  "teile": [
+    { "id": "blazer-blau", "name": "Blauer Blazer", "kurz": "blauer Blazer", "art": "Jacke", "bild": "bilder/blazer-blau.jpg" },
+    { "id": "blazer-kariert", "name": "Karierter Blazer", "kurz": "karierter Blazer", "art": "Jacke", "bild": "bilder/blazer-kariert.jpg" },
+    { "id": "cardigan-camel", "name": "Langer Cardigan in Camel", "kurz": "Cardigan in Camel", "art": "Jacke", "bild": "bilder/cardigan-camel.jpg" },
+    { "id": "bluse-weiss", "name": "Weiße Bluse", "kurz": "weiße Bluse", "art": "Oberteil", "bild": "bilder/bluse-weiss.jpg" },
+    { "id": "hemd-gestreift", "name": "Gestreiftes Hemd", "kurz": "gestreiftes Hemd", "art": "Oberteil", "bild": "bilder/hemd-gestreift.jpg" },
+    { "id": "bluse-gruen", "name": "Dunkelgrüne Bluse", "kurz": "dunkelgrüne Bluse", "art": "Oberteil", "bild": "bilder/bluse-gruen.jpg" },
+    { "id": "shirt-weiss", "name": "Weißes Shirt", "kurz": "weißes Shirt", "art": "Oberteil", "bild": "bilder/shirt-weiss.jpg" },
+    { "id": "pullover-grau", "name": "Grauer Feinstrickpullover", "kurz": "grauer Pullover", "art": "Oberteil", "bild": "bilder/pullover-grau.jpg" },
+    { "id": "hose-schwarz", "name": "Schwarze Hose", "kurz": "schwarze Hose", "art": "Unterteil", "bild": "bilder/hose-schwarz.jpg" },
+    { "id": "hose-beige", "name": "Beige Stoffhose", "kurz": "beige Stoffhose", "art": "Unterteil", "bild": "bilder/hose-beige.jpg" },
+    { "id": "jeans-dunkel", "name": "Dunkle Jeans", "kurz": "dunkle Jeans", "art": "Unterteil", "bild": "bilder/jeans-dunkel.jpg" },
+    { "id": "rock-grau", "name": "Grauer Bleistiftrock", "kurz": "grauer Bleistiftrock", "art": "Unterteil", "bild": "bilder/rock-grau.jpg" },
+    { "id": "kleid-blau", "name": "Dunkelblaues Etuikleid", "kurz": "dunkelblaues Etuikleid", "art": "Kleid", "bild": "bilder/kleid-blau.jpg" },
+    { "id": "pumps-schwarz", "name": "Schwarze Pumps", "kurz": "schwarze Pumps", "art": "Schuhe", "bild": "bilder/pumps-schwarz.jpg" },
+    { "id": "sneaker-weiss", "name": "Weiße Sneaker", "kurz": "weiße Sneaker", "art": "Schuhe", "bild": "bilder/sneaker-weiss.jpg" },
+    { "id": "loafer-braun", "name": "Braune Loafer", "kurz": "braune Loafer", "art": "Schuhe", "bild": "bilder/loafer-braun.jpg" }
+  ],
+  "anlaesse": ["Kundentermin", "Bürotag", "Freizeit"],
+  "hoehepunkt": {
+    "anlass": "Kundentermin",
+    "teile": ["blazer-blau", "hose-schwarz", "hemd-gestreift"]
+  },
+  "getragen": [
+    ["blazer-blau", "hose-schwarz", "shirt-weiss"],
+    ["blazer-blau", "hose-schwarz", "bluse-weiss"],
+    ["blazer-blau", "hose-beige", "bluse-weiss"],
+    ["jeans-dunkel", "pullover-grau"]
+  ],
+  "satz": "Heute: {kurz der Teile, mit Komma}. So hast du das noch nie getragen.",
+  "hoehepunkt_text": "Heute: blauer Blazer, schwarze Hose, gestreiftes Hemd. So hast du das noch nie getragen.",
+  "texte": {
+    "keine_teile": "Lade zuerst deine Teile hoch.",
+    "kein_outfit": "Für ein Outfit brauchst du ein Oberteil und ein Unterteil – oder ein Kleid.",
+    "alles_getragen": "Du hast alle Kombinationen aus deinen Teilen schon getragen. Lade ein weiteres Teil hoch."
+  },
+  "nicht_in_slice_1": ["Vorschläge von Hand oder per KI", "automatische Erkennung von Art oder Farbe", "Anlass wirkt auf die Auswahl", "Login", "Wochenplan", "Accessoires"]
+}

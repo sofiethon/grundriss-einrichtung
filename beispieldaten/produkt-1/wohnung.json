@@ -1,0 +1,269 @@
+{
+  "hinweis": "Beispieldaten für den Prototyp – erfunden, keine echte Wohnung, keine echten Personen. Bilder in bilder/ sind KI-generiert.",
+  "anbieterin": {
+    "name": "Lena Muster",
+    "taetigkeit": "Home Staging & Einrichtungsberatung",
+    "ort": "Wien",
+    "telefon": "0660 000 00 00 (Beispiel)"
+  },
+  "dienstleistungen": [
+    {
+      "name": "Home Staging",
+      "satz": "Ich richte die Wohnung für die Besichtigung ein, damit ihr sie euch nicht leer vorstellen müsst."
+    },
+    {
+      "name": "Einrichtungsberatung",
+      "satz": "Nach dem Kauf beraten wir gemeinsam, wie ihr die Wohnung selbst einrichtet."
+    },
+    {
+      "name": "Konzeptverkauf",
+      "satz": "Das Einrichtungskonzept der Besichtigung gibt euch eine Vorlage, damit ihr nichts Unpassendes kauft."
+    },
+    {
+      "name": "2D-Grundrissplanung",
+      "satz": "Ihr seht euren Grundriss mit allen Möbeln und Maßen – so wie bei der Besichtigung."
+    }
+  ],
+  "referenzen": [
+    {
+      "foto": "bilder/wohnzimmer-sofa.jpg",
+      "text": "Top 7 · Wohnzimmer, eingerichtet für die Besichtigung"
+    },
+    {
+      "foto": "bilder/wohnzimmer-essplatz.jpg",
+      "text": "Top 7 · Essplatz im Wohnzimmer"
+    },
+    {
+      "foto": "bilder/schlafzimmer.jpg",
+      "text": "Top 7 · Schlafzimmer"
+    }
+  ],
+  "wohnung": {
+    "id": "top-7",
+    "titel": "Top 7 · 2 Zimmer · 60 m²",
+    "adresse": "Musterstraße 12, 1100 Wien (erfunden)",
+    "link": "/wohnung/top-7",
+    "grundriss": "grundriss.svg",
+    "grundriss_breite": 700,
+    "grundriss_hoehe": 1000,
+    "pins_hinweis": "pin.x und pin.y in Einheiten des Plans (Breite 700, Höhe 1000). Die App rechnet sie in Prozent um und legt die Pins über das Bild – egal ob SVG oder exportiertes PNG. Tippfläche je Pin mindestens 44 px.",
+    "raeume": [
+      {
+        "name": "Wohnzimmer",
+        "flaeche_m2": 28.8,
+        "foto": "bilder/wohnzimmer-sofa.jpg"
+      },
+      {
+        "name": "Schlafzimmer",
+        "flaeche_m2": 13.2,
+        "foto": "bilder/schlafzimmer.jpg"
+      },
+      {
+        "name": "Küche",
+        "flaeche_m2": 7.8,
+        "foto": null
+      },
+      {
+        "name": "Flur",
+        "flaeche_m2": 5.9,
+        "foto": "bilder/flur.jpg"
+      },
+      {
+        "name": "Bad",
+        "flaeche_m2": 4.5,
+        "foto": null
+      }
+    ],
+    "moebel": [
+      {
+        "nr": 1,
+        "id": "moebel-sofa",
+        "name": "Sofa „Lund“, dreisitzig",
+        "raum": "Wohnzimmer",
+        "platz": "an der langen Wand",
+        "breite_cm": 240,
+        "tiefe_cm": 95,
+        "hoehe_cm": 82,
+        "foto": "bilder/wohnzimmer-sofa.jpg",
+        "pin": {
+          "x": 210,
+          "y": 95
+        }
+      },
+      {
+        "nr": 2,
+        "id": "moebel-couchtisch",
+        "name": "Couchtisch Eiche, rund",
+        "raum": "Wohnzimmer",
+        "platz": "vor dem Sofa",
+        "breite_cm": 80,
+        "tiefe_cm": 80,
+        "hoehe_cm": 40,
+        "foto": "bilder/wohnzimmer-sofa.jpg",
+        "pin": {
+          "x": 210,
+          "y": 220
+        }
+      },
+      {
+        "nr": 3,
+        "id": "moebel-sessel",
+        "name": "Sessel, Bouclé",
+        "raum": "Wohnzimmer",
+        "platz": "neben dem Couchtisch",
+        "breite_cm": 75,
+        "tiefe_cm": 80,
+        "hoehe_cm": 78,
+        "foto": "bilder/wohnzimmer-sofa.jpg",
+        "pin": {
+          "x": 337,
+          "y": 230
+        }
+      },
+      {
+        "nr": 4,
+        "id": "moebel-stehlampe",
+        "name": "Stehlampe, Messing",
+        "raum": "Wohnzimmer",
+        "platz": "links neben dem Sofa",
+        "breite_cm": 40,
+        "tiefe_cm": 40,
+        "hoehe_cm": 160,
+        "foto": "bilder/wohnzimmer-sofa.jpg",
+        "pin": {
+          "x": 60,
+          "y": 62
+        }
+      },
+      {
+        "nr": 5,
+        "id": "moebel-esstisch",
+        "name": "Esstisch Eiche mit vier Stühlen",
+        "raum": "Wohnzimmer",
+        "platz": "im Essbereich",
+        "breite_cm": 140,
+        "tiefe_cm": 80,
+        "hoehe_cm": 75,
+        "foto": "bilder/wohnzimmer-essplatz.jpg",
+        "pin": {
+          "x": 520,
+          "y": 300
+        }
+      },
+      {
+        "nr": 6,
+        "id": "moebel-sideboard",
+        "name": "Sideboard, weiß",
+        "raum": "Wohnzimmer",
+        "platz": "an der Wand beim Essbereich",
+        "breite_cm": 180,
+        "tiefe_cm": 45,
+        "hoehe_cm": 75,
+        "foto": "bilder/wohnzimmer-essplatz.jpg",
+        "pin": {
+          "x": 641,
+          "y": 150
+        }
+      },
+      {
+        "nr": 7,
+        "id": "moebel-bett",
+        "name": "Doppelbett mit Kopfteil",
+        "raum": "Schlafzimmer",
+        "platz": "Kopfteil an der Außenwand",
+        "breite_cm": 160,
+        "tiefe_cm": 200,
+        "hoehe_cm": 95,
+        "foto": "bilder/schlafzimmer.jpg",
+        "pin": {
+          "x": 545,
+          "y": 720
+        }
+      },
+      {
+        "nr": 8,
+        "id": "moebel-nachttisch",
+        "name": "Nachttisch",
+        "raum": "Schlafzimmer",
+        "platz": "neben dem Bett, beim Fenster",
+        "breite_cm": 45,
+        "tiefe_cm": 40,
+        "hoehe_cm": 50,
+        "foto": "bilder/schlafzimmer.jpg",
+        "pin": {
+          "x": 644,
+          "y": 612
+        }
+      },
+      {
+        "nr": 9,
+        "id": "moebel-kleiderschrank",
+        "name": "Kleiderschrank, zwei Türen",
+        "raum": "Schlafzimmer",
+        "platz": "an der Außenwand neben dem Fenster",
+        "breite_cm": 120,
+        "tiefe_cm": 60,
+        "hoehe_cm": 220,
+        "foto": "bilder/schlafzimmer.jpg",
+        "pin": {
+          "x": 490,
+          "y": 934
+        }
+      },
+      {
+        "nr": 10,
+        "id": "moebel-kuechenzeile",
+        "name": "Küchenzeile mit Kühlschrank",
+        "raum": "Küche",
+        "platz": "an der Fensterwand",
+        "breite_cm": 280,
+        "tiefe_cm": 60,
+        "hoehe_cm": 90,
+        "foto": null,
+        "pin": {
+          "x": 66,
+          "y": 630
+        }
+      },
+      {
+        "nr": 11,
+        "id": "moebel-garderobe",
+        "name": "Garderobe mit Bank",
+        "raum": "Flur",
+        "platz": "an der Wand im Flur",
+        "breite_cm": 100,
+        "tiefe_cm": 35,
+        "hoehe_cm": 180,
+        "foto": "bilder/flur.jpg",
+        "pin": {
+          "x": 310,
+          "y": 690
+        }
+      }
+    ]
+  },
+  "beratung": {
+    "termine": [
+      "Mo 11.01., 10:00",
+      "Mo 11.01., 15:00",
+      "Mi 13.01., 11:00",
+      "Fr 15.01., 16:00"
+    ],
+    "felder": [
+      "Name",
+      "Telefonnummer"
+    ],
+    "bestaetigung": "Danke! Ihre Anfrage für {termin} ist angekommen. Wir rufen Sie an, um den Termin zu bestätigen."
+  },
+  "nicht_in_slice_1": [
+    "Preise",
+    "Kauf-Links",
+    "Merkliste",
+    "Login",
+    "Möbel verschieben",
+    "AR",
+    "mehrere Wohnungen",
+    "Admin-Bildschirm",
+    "E-Mail- oder Kalender-Versand"
+  ]
+}
