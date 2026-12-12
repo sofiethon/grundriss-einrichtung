@@ -61,6 +61,14 @@ export default function Grundriss({ wohnung }: { wohnung: Wohnung }) {
           ))}
         </ul>
 
+        {/* Beschriftung der Maßstabsleiste im Plan: der Strich unten links ist genau 1 m lang */}
+        <p
+          className="pointer-events-none absolute -translate-y-1/2 text-small leading-none text-muted"
+          style={{ left: links(150), top: oben(990) }}
+        >
+          1 m
+        </p>
+
         <ul aria-label="Möbel">
           {wohnung.moebel.map((m) => {
             const istAktiv = m.nr === aktivNr;
