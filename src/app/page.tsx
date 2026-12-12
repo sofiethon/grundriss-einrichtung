@@ -108,7 +108,8 @@ export default function Home() {
           <div className="max-w-xl">
             {website.ueberMich.abschnitte.map((a) => (
               <div key={a.titel} className="mb-8">
-                <h3 className="titel-buendig text-subtitle-mobile sm:text-lead">{a.titel}</h3>
+                {/* Gleiche Größe und Farbe wie die Namen der Dienstleistungen */}
+                <h3 className="text-body text-foreground">{a.titel}</h3>
                 {a.absaetze.map((text) => (
                   <p key={text} className="mt-3 text-body leading-snug text-muted">
                     {text}
