@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 
 type Punkt = { href: string; text: string };
 
-// Drop-down-Menü rechtsbündig unter dem großen Bild (Aufbau wie Figma „Main“).
+// Drop-down-Menü rechtsbündig, auf einer Ebene mit dem Knopf zum Grundriss.
 // Schließt beim Wählen eines Punkts, beim Tippen daneben und mit Escape.
 export default function Menue({ punkte }: { punkte: Punkt[] }) {
   const [offen, setOffen] = useState(false);
@@ -32,7 +32,7 @@ export default function Menue({ punkte }: { punkte: Punkt[] }) {
   }, [offen]);
 
   return (
-    <nav aria-label="Abschnitte" className="mt-4 flex justify-end">
+    <nav aria-label="Abschnitte" className="flex shrink-0 justify-end">
       <div ref={bereich} className="relative">
         <button
           ref={knopf}

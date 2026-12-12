@@ -33,17 +33,23 @@ export default function Home() {
         />
       </div>
 
-      <Menue punkte={menue} />
-
       <h1 className="titel-buendig mt-8 text-subtitle sm:text-title">{website.headline}</h1>
       <p className="mt-4 text-body leading-snug text-muted">{website.angebot}</p>
-      <Link
-        href="/wohnung/top-7"
-        className="mt-6 inline-flex min-h-11 items-center gap-2 border border-foreground px-5 text-body hover:bg-foreground hover:text-background"
-      >
-        Grundriss von Top 7 öffnen
-        <ArrowRight size={18} strokeWidth={1.25} />
-      </Link>
+
+      {/* Knopf zum Grundriss links, Menü rechts – auf einer Ebene */}
+      <div className="mt-6 flex items-center justify-between gap-3">
+        <Link
+          href="/wohnung/top-7"
+          className="inline-flex min-h-11 items-center gap-2 border border-foreground px-4 text-body whitespace-nowrap hover:bg-foreground hover:text-background"
+        >
+          {/* Am Handy kurz „Grundriss öffnen“, damit Knopf und Menü in eine Zeile passen */}
+          <span>
+            Grundriss<span className="hidden sm:inline"> von Top 7</span> öffnen
+          </span>
+          <ArrowRight size={18} strokeWidth={1.25} />
+        </Link>
+        <Menue punkte={menue} />
+      </div>
 
       <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-16 scroll-mt-4">
         <h2 id="dienstleistungen-titel" className="titel-buendig text-lead">
