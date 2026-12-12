@@ -63,6 +63,15 @@ export default function Home() {
             </li>
           ))}
         </ul>
+
+        {/* Zur Beratung (INN-3) – gleicher Knopf wie „Grundriss von Top 7 öffnen“ */}
+        <Link
+          href="/beratung"
+          className="mt-8 inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background"
+        >
+          Beratung buchen
+          <ArrowRight size={18} strokeWidth={1.25} />
+        </Link>
       </section>
 
       <section id="referenzen" aria-labelledby="referenzen-titel" className="mt-16 scroll-mt-24">
