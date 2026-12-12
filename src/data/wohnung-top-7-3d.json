@@ -1,0 +1,34 @@
+{
+  "hinweis": "3D-Modell von Top 7, abgelesen aus public/wohnung/top-7/grundriss.svg (1 Einheit im Plan = 1 cm). Wände als Mittellinie mit Dicke und Türöffnungen (von–bis entlang der Wand). Möbel: Grundfläche und Ausrichtung wie im Plan, Höhe aus wohnung-top-7.json (hoehe_cm), außer wo ein Teil eine eigene Höhe hat.",
+  "wandhoehe_cm": 100,
+  "boden": { "x": 30, "y": 30, "b": 640, "t": 940 },
+  "waende": [
+    { "x1": 30, "y1": 30, "x2": 670, "y2": 30, "dicke": 12, "oeffnungen": [] },
+    { "x1": 670, "y1": 30, "x2": 670, "y2": 970, "dicke": 12, "oeffnungen": [] },
+    { "x1": 30, "y1": 970, "x2": 670, "y2": 970, "dicke": 12, "oeffnungen": [[295, 385]] },
+    { "x1": 30, "y1": 30, "x2": 30, "y2": 970, "dicke": 12, "oeffnungen": [] },
+    { "x1": 30, "y1": 480, "x2": 670, "y2": 480, "dicke": 8, "oeffnungen": [[150, 230], [300, 380]] },
+    { "x1": 280, "y1": 480, "x2": 280, "y2": 970, "dicke": 8, "oeffnungen": [[820, 900]] },
+    { "x1": 400, "y1": 480, "x2": 400, "y2": 970, "dicke": 8, "oeffnungen": [[520, 600]] },
+    { "x1": 30, "y1": 790, "x2": 280, "y2": 790, "dicke": 8, "oeffnungen": [] }
+  ],
+  "moebel": {
+    "moebel-sofa": [{ "form": "quader", "x": 90, "y": 38, "b": 240, "t": 95 }],
+    "moebel-couchtisch": [{ "form": "zylinder", "x": 210, "y": 220, "r": 40 }],
+    "moebel-sessel": [{ "form": "quader", "x": 300, "y": 190, "b": 75, "t": 80 }],
+    "moebel-stehlampe": [{ "form": "quader", "x": 40, "y": 42, "b": 40, "t": 40 }],
+    "moebel-esstisch": [
+      { "form": "quader", "x": 450, "y": 260, "b": 140, "t": 80 },
+      { "form": "quader", "x": 470, "y": 210, "b": 45, "t": 45, "h": 45 },
+      { "form": "quader", "x": 525, "y": 210, "b": 45, "t": 45, "h": 45 },
+      { "form": "quader", "x": 470, "y": 345, "b": 45, "t": 45, "h": 45 },
+      { "form": "quader", "x": 525, "y": 345, "b": 45, "t": 45, "h": 45 }
+    ],
+    "moebel-sideboard": [{ "form": "quader", "x": 619, "y": 60, "b": 45, "t": 180 }],
+    "moebel-bett": [{ "form": "quader", "x": 464, "y": 640, "b": 200, "t": 160 }],
+    "moebel-nachttisch": [{ "form": "quader", "x": 624, "y": 590, "b": 40, "t": 45 }],
+    "moebel-kleiderschrank": [{ "form": "quader", "x": 430, "y": 904, "b": 120, "t": 60 }],
+    "moebel-kuechenzeile": [{ "form": "quader", "x": 36, "y": 490, "b": 60, "t": 280 }],
+    "moebel-garderobe": [{ "form": "quader", "x": 284, "y": 640, "b": 35, "t": 100 }]
+  }
+}
