@@ -23,6 +23,8 @@
 
   /* Schrift: Montserrat Light (300), geladen in layout.tsx */
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  /* Headline der Website: Domine Medium (500), freie Alternative zu Superclarendon (INN-2) */
+  --font-display: var(--font-domine), ui-serif, Georgia, serif;
 
   /* Schriftgrößen aus Figma, Zeilenhöhe 100 % */
   --text-heading: 90px; /* Heading01 – nur Desktop */
@@ -52,6 +54,27 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   font-weight: 300;
+}
+
+/*
+  Große Titel links bündig mit dem Fließtext: Montserrat hat links vor jedem Buchstaben
+  einen kleinen Leerraum, der mit der Schriftgröße wächst. Gemessen ca. 0,1 em – den ziehen wir ab.
+*/
+.titel-buendig {
+  margin-left: -0.1em;
+}
+
+/* Fixierter Kopf gleitet von oben herein (0,3 s, nur transform) */
+@keyframes kopf-einblenden {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.kopf-einblenden {
+  animation: kopf-einblenden 0.3s ease-out;
 }
 
 /* Sichtbarer Rahmen für alle, die mit der Tastatur navigieren. Nicht entfernen, nur ersetzen. */

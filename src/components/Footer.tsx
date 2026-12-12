@@ -1,5 +1,26 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 // Fuß-Balken wie im Figma-Screen „3D Space“: Background 02, oben abgerundet.
-// Links kommt später „Über mich“, rechts „Beratung buchen“ – bis es die Seiten gibt, bleibt er leer.
+// Links: auf dem Grundriss „Über mich“ (zur Website), auf der Website „Ihr Grundriss“ (zurück zu Top 7).
+// Rechts kommt mit INN-3 „Beratung buchen“.
 export default function Footer() {
-  return <footer className="h-18 rounded-t-3xl bg-surface" />;
+  const aufWebsite = usePathname() === "/";
+  return (
+    <footer className="rounded-t-3xl bg-surface">
+      <div className="mx-auto flex h-18 max-w-5xl items-center px-4">
+        {aufWebsite ? (
+          <Link href="/wohnung/top-7" className="flex min-h-11 items-center text-body">
+            Ihr Grundriss
+          </Link>
+        ) : (
+          <Link href="/" className="flex min-h-11 items-center text-body">
+            Über mich
+          </Link>
+        )}
+      </div>
+    </footer>
+  );
 }
