@@ -111,7 +111,8 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <figure>
+          {/* Ab Tablet-Breite bleibt das Porträt beim Scrollen stehen, der Text links läuft weiter */}
+          <figure className="sm:sticky sm:top-6 sm:self-start">
             <div className="relative aspect-[342/429] overflow-hidden bg-surface">
               <Image
                 src={website.ueberMich.portrait}
