@@ -77,10 +77,10 @@ body {
   animation: kopf-einblenden 0.3s ease-out;
 }
 
-/* Sichtbarer Rahmen für alle, die mit der Tastatur navigieren. Nicht entfernen, nur ersetzen. */
+/* Keine Fokus-Anzeige, auch nicht bei Tastatur – bewusste Entscheidung von Sofie (INN-3),
+   abweichend von der Kursregel, siehe docs/ENTSCHEIDUNGEN.md. */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: none;
 }
 
 /* Wer in den Systemeinstellungen „Bewegung reduzieren“ gewählt hat, bekommt keine Animationen. */
