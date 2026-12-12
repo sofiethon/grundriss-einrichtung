@@ -60,7 +60,7 @@ export default function Home() {
         <Menue punkte={menue} />
       </div>
 
-      <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-24 scroll-mt-4 sm:mt-32">
+      <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-24 scroll-mt-24 sm:mt-32">
         <h2 id="dienstleistungen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Dienstleistungen
         </h2>
@@ -75,7 +75,7 @@ export default function Home() {
         </ul>
       </section>
 
-      <section id="referenzen" aria-labelledby="referenzen-titel" className="mt-16 scroll-mt-4">
+      <section id="referenzen" aria-labelledby="referenzen-titel" className="mt-16 scroll-mt-24">
         <h2 id="referenzen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Referenzen
         </h2>
@@ -100,7 +100,7 @@ export default function Home() {
         </ul>
       </section>
 
-      <section id="ueber-mich" aria-labelledby="ueber-mich-titel" className="mt-16 scroll-mt-4">
+      <section id="ueber-mich" aria-labelledby="ueber-mich-titel" className="mt-16 scroll-mt-24">
         <h2 id="ueber-mich-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Über mich
         </h2>

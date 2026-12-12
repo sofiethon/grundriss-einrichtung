@@ -64,6 +64,19 @@ body {
   margin-left: -0.1em;
 }
 
+/* Fixierter Kopf gleitet von oben herein (0,3 s, nur transform) */
+@keyframes kopf-einblenden {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.kopf-einblenden {
+  animation: kopf-einblenden 0.3s ease-out;
+}
+
 /* Sichtbarer Rahmen für alle, die mit der Tastatur navigieren. Nicht entfernen, nur ersetzen. */
 :focus-visible {
   outline: 2px solid var(--accent);
