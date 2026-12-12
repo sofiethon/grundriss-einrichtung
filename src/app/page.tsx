@@ -35,7 +35,13 @@ export default function Home() {
 
       {/* Abstände in Stufen: Headline + Untertitel als Block, deutlich Luft zu Knopf/Menü, noch mehr zu den Abschnitten */}
       <h1 className="mt-10 -ml-[0.04em] font-display text-subtitle font-medium sm:mt-14 sm:text-title">
-        {website.headline}
+        {/* Jede Zeile der Headline beginnt neu: „Leere Räume,“ / „virtuell eingerichtet.“ */}
+        {website.headline.map((zeile) => (
+          // Leerzeichen am Zeilenende: unsichtbar, aber Screenreader lesen „Räume, virtuell“ getrennt
+          <span key={zeile} className="block">
+            {zeile}{" "}
+          </span>
+        ))}
       </h1>
       <p className="mt-5 text-body leading-snug text-muted">{website.angebot}</p>
 

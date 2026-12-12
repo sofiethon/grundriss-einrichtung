@@ -1,7 +1,7 @@
 {
   "hinweis": "Texte der Website. Dienstleistungen und Referenzen aus beispieldaten/produkt-1/wohnung.json, angepasst nach INN-2: virtuelles Staging statt Home Staging, Anrede Sie. Über mich aus Figma „Main-About“, ins Deutsche übertragen.",
   "angebot": "Virtuelles Staging & Einrichtungsberatung, Wien",
-  "headline": "Leere Räume, virtuell eingerichtet.",
+  "headline": ["Leere Räume,", "virtuell eingerichtet."],
   "dienstleistungen": [
     {
       "name": "Virtuelles Staging",
