@@ -1,9 +1,131 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import website from "@/data/website.json";
+
+export const metadata: Metadata = {
+  title: website.angebot,
+};
+
+// Menü rechtsbündig in Kleinbuchstaben, wie im Figma-Screen „Main“
+const menue = [
+  { href: "#dienstleistungen", text: "dienstleistungen" },
+  { href: "#referenzen", text: "referenzen" },
+  { href: "#ueber-mich", text: "über mich" },
+];
+
+// Meine Website: Aufbau wie Figma „Main“ (Bild, Menü, Headline), darunter Dienstleistungen,
+// Referenzen und „Über mich“ wie Figma „Main-About“.
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-12">
-      <h1 className="mb-6 text-title-mobile sm:text-title">Grundriss & Einrichtungsberatung</h1>
-      {/* Fließtext mit etwas mehr Zeilenabstand als in Figma (100 %), damit mehrzeiliger Text lesbar bleibt */}
-      <p className="max-w-xl text-body leading-snug">Hier entsteht Grundriss & Einrichtungsberatung.</p>
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-12">
+      {/* Großes Interior-Bild aus Figma; festes Seitenverhältnis wie im Entwurf (392 × 286) */}
+      <div className="relative aspect-[392/286] w-full overflow-hidden bg-surface sm:aspect-[16/7]">
+        <Image
+          src="/website/interior.jpg"
+          alt=""
+          fill
+          preload
+          sizes="(min-width: 1024px) 992px, 100vw"
+          className="object-cover"
+        />
+      </div>
+
+      <nav aria-label="Abschnitte" className="mt-4">
+        <ul className="flex flex-col items-end">
+          {menue.map((punkt) => (
+            <li key={punkt.href}>
+              <a href={punkt.href} className="flex min-h-11 items-center text-body text-muted hover:text-foreground">
+                {punkt.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <h1 className="mt-8 text-subtitle sm:text-title">{website.headline}</h1>
+      <p className="mt-4 text-body leading-snug text-muted">{website.angebot}</p>
+      <Link
+        href="/wohnung/top-7"
+        className="mt-6 inline-flex min-h-11 items-center gap-2 border border-foreground px-5 text-body hover:bg-foreground hover:text-background"
+      >
+        Grundriss von Top 7 öffnen
+        <ArrowRight size={18} strokeWidth={1.25} />
+      </Link>
+
+      <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-16 scroll-mt-4">
+        <h2 id="dienstleistungen-titel" className="text-lead">
+          Dienstleistungen
+        </h2>
+        <ul className="mt-6 border-t border-line">
+          {website.dienstleistungen.map((d) => (
+            <li key={d.name} className="border-b border-line py-5">
+              <h3 className="text-body">{d.name}</h3>
+              <p className="mt-2 text-body leading-snug text-muted">{d.satz}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="referenzen" aria-labelledby="referenzen-titel" className="mt-16 scroll-mt-4">
+        <h2 id="referenzen-titel" className="text-lead">
+          Referenzen
+        </h2>
+        <ul className="mt-6 grid gap-6 sm:grid-cols-3">
+          {website.referenzen.map((r) => (
+            <li key={r.foto}>
+              <article>
+                {/* Fester Rahmen 3:2 mit Hintergrundfläche: Die Seite springt nicht, wenn das Foto spät lädt */}
+                <div className="relative aspect-[3/2] overflow-hidden bg-surface">
+                  <Image
+                    src={r.foto}
+                    alt=""
+                    fill
+                    sizes="(min-width: 640px) 320px, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+                <h3 className="mt-3 text-body leading-snug">{r.text}</h3>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="ueber-mich" aria-labelledby="ueber-mich-titel" className="mt-16 scroll-mt-4">
+        <h2 id="ueber-mich-titel" className="text-subtitle sm:text-title">
+          Über mich
+        </h2>
+        <div className="mt-8 grid gap-10 sm:grid-cols-[1fr_minmax(0,20rem)]">
+          <div className="max-w-xl">
+            {website.ueberMich.abschnitte.map((a) => (
+              <div key={a.titel} className="mb-8">
+                <h3 className="text-lead">{a.titel}</h3>
+                {a.absaetze.map((text) => (
+                  <p key={text} className="mt-3 text-body leading-snug text-muted">
+                    {text}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </div>
+          <figure>
+            <div className="relative aspect-[342/429] overflow-hidden bg-surface">
+              <Image
+                src={website.ueberMich.portrait}
+                alt={website.ueberMich.name}
+                fill
+                sizes="(min-width: 640px) 320px, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <figcaption className="mt-2 text-small text-muted">
+              {website.ueberMich.name}, {website.ueberMich.rolle}
+            </figcaption>
+          </figure>
+        </div>
+      </section>
     </main>
   );
 }

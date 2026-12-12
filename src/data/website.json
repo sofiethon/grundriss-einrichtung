@@ -1,0 +1,61 @@
+{
+  "hinweis": "Texte der Website. Dienstleistungen und Referenzen aus beispieldaten/produkt-1/wohnung.json, angepasst nach INN-2: virtuelles Staging statt Home Staging, Anrede Sie. Über mich aus Figma „Main-About“, ins Deutsche übertragen.",
+  "angebot": "Virtuelles Staging & Einrichtungsberatung, Wien",
+  "headline": "Leere Räume, virtuell eingerichtet.",
+  "dienstleistungen": [
+    {
+      "name": "Virtuelles Staging",
+      "satz": "Ich richte Ihre leere Wohnung virtuell ein, damit Sie sie sich nicht leer vorstellen müssen."
+    },
+    {
+      "name": "Einrichtungsberatung",
+      "satz": "Nach dem Kauf beraten wir gemeinsam, wie Sie die Wohnung selbst einrichten."
+    },
+    {
+      "name": "Konzeptverkauf",
+      "satz": "Das Einrichtungskonzept Ihrer Wohnung gibt Ihnen eine Vorlage, damit Sie nichts Unpassendes kaufen."
+    },
+    {
+      "name": "2D-Grundrissplanung",
+      "satz": "Sie sehen Ihren Grundriss mit allen Möbeln und Maßen – virtuell eingerichtet."
+    }
+  ],
+  "referenzen": [
+    {
+      "foto": "/wohnung/top-7/wohnzimmer-sofa.jpg",
+      "text": "Top 7 · Wohnzimmer, virtuell eingerichtet"
+    },
+    {
+      "foto": "/wohnung/top-7/wohnzimmer-essplatz.jpg",
+      "text": "Top 7 · Essplatz im Wohnzimmer"
+    },
+    {
+      "foto": "/wohnung/top-7/schlafzimmer.jpg",
+      "text": "Top 7 · Schlafzimmer"
+    }
+  ],
+  "ueberMich": {
+    "abschnitte": [
+      {
+        "titel": "Raum, verstanden.",
+        "absaetze": [
+          "so.tho ist ein Studio für Interior Design in Österreich, spezialisiert auf Wohnräume und virtuelles Staging. Am Anfang jedes Projekts steht dieselbe Frage: Wie funktioniert ein Raum, und wie soll er sich anfühlen?",
+          "Gutes Design beginnt für mich damit, den Raum selbst zu verstehen – und die Menschen, die darin leben werden. Das Ziel sind Räume, die durchdacht, ausgewogen und natürlich wirken statt überladen."
+        ]
+      },
+      {
+        "titel": "Weniger ist mehr.",
+        "absaetze": [
+          "Für mich ist das mehr als ein Gestaltungsprinzip. Ich glaube wirklich daran, und es ist eine Regel, zu der ich im Design wie im Alltag immer wieder zurückkomme.",
+          "Ich komme aus Österreich, bin aber in New York City aufgewachsen. Das hat meinen Blick auf Raum, Architektur und Bewegung geprägt: klare Linien, moderne Gebäude, Kontraste, Energie und ein selbstbewusster Sinn für Einfachheit. Das beeinflusst meine Entwürfe bis heute.",
+          "Mies van der Rohe ist einer meiner größten Einflüsse. Sein Umgang mit Proportion, Struktur und Reduktion hat mich gelehrt, dass ein Raum nicht mehr braucht, um vollständig zu wirken – sondern die richtigen Elemente im richtigen Verhältnis zueinander.",
+          "Mein Studium in Interior Design habe ich an der Parsons School of Design der New School in New York begonnen und nach meiner Rückkehr nach Österreich an der New Design University abgeschlossen. Diese Mischung prägt meine Arbeit bis heute: die Energie und architektonische Klarheit der Stadt, verbunden mit einer geerdeten, bedachten Art zu wohnen.",
+          "Wenn ich einen Raum gestalte, soll er klar, ruhig und natürlich bewohnbar sein. Ich schaue, wie sich Menschen durch einen Raum bewegen, wie Licht ihn verändert, wie Materialien zusammenspielen und wie jedes Element zum nächsten steht. Ich glaube nicht an Dekoration, nur um einen Raum zu füllen. Ich glaube an die richtige Balance."
+        ]
+      }
+    ],
+    "portrait": "/website/portrait.jpg",
+    "name": "Sofie Thonhauser",
+    "rolle": "Gründerin & Designerin"
+  }
+}
