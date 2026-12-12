@@ -33,7 +33,7 @@ export default function Home() {
         />
       </div>
 
-      <h1 className="titel-buendig mt-8 text-subtitle sm:text-title">{website.headline}</h1>
+      <h1 className="mt-8 -ml-[0.04em] font-display text-subtitle font-medium sm:text-title">{website.headline}</h1>
       <p className="mt-4 text-body leading-snug text-muted">{website.angebot}</p>
 
       {/* Knopf zum Grundriss links, Menü rechts – auf einer Ebene */}

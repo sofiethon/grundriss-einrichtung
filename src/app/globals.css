@@ -23,6 +23,8 @@
 
   /* Schrift: Montserrat Light (300), geladen in layout.tsx */
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  /* Headline der Website: Domine Medium (500), freie Alternative zu Superclarendon (INN-2) */
+  --font-display: var(--font-domine), ui-serif, Georgia, serif;
 
   /* Schriftgrößen aus Figma, Zeilenhöhe 100 % */
   --text-heading: 90px; /* Heading01 – nur Desktop */
