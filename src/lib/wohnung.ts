@@ -64,10 +64,26 @@ export function findeWohnung(id: string): Wohnung | null {
   return Object.hasOwn(wohnungen, id) ? wohnungen[id] : null;
 }
 
-/** „/wohnung/top-7“ → Wohnung Top 7; jede andere Adresse → null (für Kopf und Fuß) */
+/** „/wohnung/top-7“ (auch „/wohnung/top-7/redesign“) → Wohnung Top 7; jede andere Adresse → null (für Kopf und Fuß) */
 export function wohnungAusPfad(pfad: string): Wohnung | null {
-  const treffer = /^\/wohnung\/([^/]+)$/.exec(pfad);
+  const treffer = /^\/wohnung\/([^/]+)(\/redesign)?$/.exec(pfad);
   return treffer ? findeWohnung(decodeURIComponent(treffer[1])) : null;
+}
+
+/** Ein Foto, das fürs Redesign taugt und alles hat, was die KI braucht (INN-21) */
+export type RedesignFoto = Foto & { raumtyp: NonNullable<Foto["raumtyp"]>; keep: string };
+
+export function istRedesignFoto(foto: Foto): foto is RedesignFoto {
+  return foto.redesign && !!foto.raumtyp && !!foto.keep;
+}
+
+/** Sucht ein Redesign-Foto über seinen Namen in allen Wohnungen – nur Fotos aus den eigenen Daten. */
+export function findeRedesignFoto(fotoId: string): { wohnung: Wohnung; foto: RedesignFoto } | null {
+  for (const wohnung of Object.values(wohnungen)) {
+    const foto = wohnung.fotos.find((f) => f.id === fotoId);
+    if (foto) return istRedesignFoto(foto) ? { wohnung, foto } : null;
+  }
+  return null;
 }
 
 /** 28.8 → „28,8 m²“ */

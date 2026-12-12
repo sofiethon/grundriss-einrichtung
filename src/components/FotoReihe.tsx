@@ -1,14 +1,23 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Foto } from "@/lib/wohnung";
+import { istRedesignFoto, type Foto } from "@/lib/wohnung";
 
 // Raumfotos als Reihe zum Wischen (INN-20): ein Foto füllt die Breite, es rastet immer ganz ein
 // (CSS-Scroll-Snap, kein Karussell-Paket). Darunter Raumname und „1 / 5“.
 // Nur das erste Foto lädt sofort, die anderen erst beim Wischen – jeweils eines voraus,
 // damit beim Wischen kein leerer Platzhalter erscheint.
-export default function FotoReihe({ fotos, beispiel }: { fotos: Foto[]; beispiel: boolean }) {
+export default function FotoReihe({
+  wohnungId,
+  fotos,
+  beispiel,
+}: {
+  wohnungId: string;
+  fotos: Foto[];
+  beispiel: boolean;
+}) {
   const [aktuell, setAktuell] = useState(0);
   // Bis zu welchem Foto geladen wird. Der Browser würde seitlich versteckte Fotos sonst
   // schon beim Öffnen der Seite laden, weil sie senkrecht gesehen schon „im Bild“ sind.
@@ -82,6 +91,16 @@ export default function FotoReihe({ fotos, beispiel }: { fotos: Foto[]; beispiel
           {aktuell + 1} / {fotos.length}
         </p>
       </div>
+
+      {/* Redesign (INN-21): nur unter Fotos, die dafür taugen – Küche und Flur nicht */}
+      {istRedesignFoto(fotos[aktuell]) && (
+        <Link
+          href={`/wohnung/${wohnungId}/redesign?foto=${fotos[aktuell].id}`}
+          className="mt-2 flex min-h-11 items-center text-body underline underline-offset-4"
+        >
+          Diesen Raum neu einrichten
+        </Link>
+      )}
 
       {/* Die Beispielfotos sind KI-Bilder einer erfundenen Wohnung (Entscheidung 12.12.) */}
       {beispiel && <p className="mt-3 text-small text-muted">Beispielwohnung. Fotos zur Veranschaulichung.</p>}
