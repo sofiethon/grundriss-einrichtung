@@ -8,3 +8,7 @@
 - 2026-12-12 — Produktname Grundriss & Einrichtungsberatung — aus dem Produkt-Brief
 - 2026-12-12 — Issues liegen in Linear, Team INN, Projekt Produkt 1 · Grundriss & Einrichtungsberatung; es gilt docs/INNOLAB.md
 - 2026-12-12 — Die Oberfläche siezt die Besucher*innen („Ihre Anfrage …“, „Bitte tragen Sie …“); das gilt statt des Duzens aus CLAUDE.md — Entscheidung der Product Ownerin bei den Akzeptanzkriterien von INN-3
+- 2026-12-12 — Kein externer Dienst in Slice 1, nur Next.js, Supabase und Vercel — kein Issue (INN-1 bis INN-3) braucht mehr
+- 2026-12-12 — Anfragen aus „Beratung ausmachen“ (INN-3) liegen in einer Supabase-Tabelle; Sofie sieht sie im Supabase-Dashboard, kein eigener Admin-Bildschirm — einfachste Lösung, kostenlos, nichts Neues
+- 2026-12-12 — Wohnung, Fotos und Grundriss sind feste Dateien im Projekt (aus beispieldaten/produkt-1), nicht in Supabase Storage — wenige feste Dateien, Möbelmarkierungen bleiben unverändert
+- 2026-12-12 — Der QR-Code der Visitenkarte entsteht mit einem kostenlosen QR-Generator im Browser, außerhalb der App, nach dem ersten Deploy — gehört aufs Papier, nicht in die App
