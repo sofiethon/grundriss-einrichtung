@@ -109,8 +109,8 @@ export default function Home() {
             ))}
           </div>
           {/* Ab Tablet-Breite bleibt das Porträt beim Scrollen stehen, der Text links läuft weiter.
-              Der Rahmen ist so hoch wie der Bildschirm unter dem Kopf-Balken (80 px), das Bild steht darin mittig. */}
-          <div className="sm:sticky sm:top-20 sm:flex sm:h-[calc(100dvh-5rem)] sm:items-center sm:self-start">
+              Fester Abstand zum Kopf-Balken: 80 px Balken + 36 px Luft = 116 px vom oberen Rand. */}
+          <div className="sm:sticky sm:top-29 sm:self-start">
             <figure className="w-full">
               <div className="relative aspect-[342/429] overflow-hidden bg-surface">
                 <Image
