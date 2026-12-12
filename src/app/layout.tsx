@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: { default: "Mein Projekt", template: "%s – Mein Projekt" },
+  title: { default: "Grundriss und Einrichtungsberatung", template: "%s – Grundriss und Einrichtungsberatung" },
   description: "Ein Produkt aus dem Kurs „Programmieren mit AI“ an der NDU.",
 };
 

@@ -1,4 +1,4 @@
-# Mein Projekt — NDU Innolab 2026
+# Grundriss & Einrichtungsberatung — NDU Innolab 2026
 
 Die Vorlage für euer **Produkt aus dem Innolab** (MSc Management by Innovation, NDU). Wie die Projekt-Vorlage aus dem Coding-Kurs, dazu die Regeln für das Bauen mit Linear: [`docs/INNOLAB.md`](docs/INNOLAB.md) (ein Issue pro Gespräch, Plan zuerst, Pull Request, Merge nach eurem „Passt, merge“). Anleitung: [Innolab Tag 5](https://ndu.datamonkeys.ai/innolab/tag-5#repo).
 Du arbeitest lokal auf deinem Laptop – eingerichtet wie unter [Setup → Lokal](https://ndu.datamonkeys.ai/setup#lokal).

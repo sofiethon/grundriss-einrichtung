@@ -1,4 +1,4 @@
-# Mein Projekt — NDU Innolab 2026
+# Grundriss & Einrichtungsberatung — NDU Innolab 2026
 
 In diesem Repo gilt docs/INNOLAB.md; wo sie CLAUDE.md oder docs/LINEAR.md widerspricht, gilt docs/INNOLAB.md.
 
@@ -18,7 +18,6 @@ Dieses Projekt gehört einer/einem Studierenden der NDU (Master Management by In
 - **Ein Issue umsetzen:** Zu Beginn setzt du es auf in Arbeit (in `docs/BACKLOG.md` 🔧, in Linear In Progress). Danach schlägst du kein nächstes Issue vor und beginnst keines. Der Durchgang endet mit den Belegen und dem Satz: „Prüf die Kriterien im Browser. Stimmen alle, sag „fertig“ – dann setze ich das Issue auf fertig (im Team mit Pull Request: siehe `docs/LINEAR.md`), und du machst `/ndu-check`, `/ndu-commit` und `/clear`.“ Hat das Issue Login, Datenbank oder ein Formular berührt, heißt der Satz stattdessen: „… und du machst `/ndu-review`, danach `/ndu-check`, `/ndu-commit` und `/clear`.“ Führ diese Befehle nie selbst aus. Was als Nächstes dran ist, entscheidet die Person – außer sie fragt dich ausdrücklich danach oder ein Befehl wie `/ndu-brainstorm` sieht es vor.
 - **Erst verstehen, dann bauen.** Ist ein Issue unklar oder fehlt eine Entscheidung, frag zuerst nach. Ist es klar, setz es direkt um – ohne separaten Plan.
 - **Neues Produkt oder neue Idee:** erst Rückfragen, Dateien erst nach Okay – Produkt-Brief mit `/ndu-idee`, Funktionen und Backlog mit `/ndu-brainstorm`. Backlog nach Linear umziehen: `/ndu-linear`.
-- **Platzhalter „Mein Projekt“:** So heißt das Produkt, bis der Produkt-Brief steht. `/ndu-idee` ersetzt den Namen danach überall.
 - **Festgefahren?** Hat die Person zweimal korrigiert und es klappt immer noch nicht, versuch es nicht ein drittes Mal gleich: Schlag `/ndu-beratung` vor (Zweitmeinung von Opus) oder einen Neustart mit `/clear` und präziserem Auftrag.
 - Nach jeder Umsetzung: `npm run lint` ausführen und sicherstellen, dass `npm run dev` ohne Fehler läuft. Fehler sofort beheben, nicht der Person überlassen.
 - **Datenbank nur nach Okay.** Bevor du Tabellen, Regeln (Row Level Security) oder Daten in Supabase anlegst oder änderst – auch über den Supabase-MCP –, beschreib in 2–3 Sätzen, was du vorhast, und warte auf ein Okay. Das gilt auch in Auto Mode. Nach dem Okay setzt du das ganze Issue um, nicht nur die Datenbank. Jede neue Tabelle bekommt Row Level Security in derselben Migration; nach jeder Migration prüfst du mit `get_advisors` die Sicherheit und behebst Funde nach Okay. Du arbeitest nur im Supabase-Projekt dieses Repos (`docs/ENTSCHEIDUNGEN.md`); bis es angelegt ist, gilt der Prompt „Supabase einrichten“. Andere Projekte fasst du nie an, pausierst eins nur auf ausdrücklichen Wunsch und löschst nie eins.
@@ -41,7 +40,7 @@ Dieses Projekt gehört einer/einem Studierenden der NDU (Master Management by In
 
 - **Mobil zuerst:** jede Seite auch bei 375 px prüfen – nichts ragt über den Rand, der Header bleibt einzeilig.
 - Antippbare Elemente (Buttons, Links außerhalb von Fließtext, Filter) sind mindestens 44 px hoch (`min-h-11`). Die wichtigste Aktion einer Seite ist am Handy ohne Scrollen erreichbar.
-- Header und Footer liegen in `src/app/layout.tsx`, nicht in den einzelnen Seiten. Seitentitel über `metadata`/`generateMetadata` – die Vorlage „%s – Mein Projekt“ ist gesetzt.
+- Header und Footer liegen in `src/app/layout.tsx`, nicht in den einzelnen Seiten. Seitentitel über `metadata`/`generateMetadata` – die Vorlage „%s – Grundriss & Einrichtungsberatung“ ist gesetzt.
 - Bilder nur mit `next/image`, immer mit `sizes` und festem Seitenverhältnis; das erste sichtbare Bild bekommt `priority`. Alt-Text in Listen `""` (der Titel steht daneben), auf der Detailseite der Titel.
 - Saubere Struktur: Listen als `<ul>`/`<li>`, Karten als `<article>`, genau ein `<h1>` pro Seite, Überschriften ohne Lücke.
 - Jede Liste hat einen leeren Zustand: ein Satz und ein Link weiter. Meldungen sind ganze deutsche Sätze, die Oberfläche duzt.

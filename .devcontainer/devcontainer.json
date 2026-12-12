@@ -14,7 +14,7 @@
   "forwardPorts": [3000],
   "portsAttributes": {
     "3000": {
-      "label": "Mein Projekt (npm run dev)",
+      "label": "Grundriss und Einrichtungsberatung (npm run dev)",
       "onAutoForward": "openPreview"
     }
   },
