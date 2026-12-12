@@ -1,10 +1,11 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { gateway, generateText } from "ai";
 import sharp from "sharp";
-import { anweisungstext, istStil, type RedesignAntwort, type Stil } from "@/lib/redesign";
+import { anweisungstext, istStil, LEEREN, type RedesignAntwort, type Stil } from "@/lib/redesign";
+import { besucherKuerzel, grenzen } from "@/lib/kostenbremse";
 import { findeRedesignFoto, type RedesignFoto, type Wohnung } from "@/lib/wohnung";
 
 // POST /api/redesign (INN-21): ein Raumfoto in einem Stil neu einrichten.
@@ -17,8 +18,6 @@ export const maxDuration = 60;
 const MODELL = "google/gemini-nano-banana-3";
 const ERSATZ_MODELL = "google/gemini-3-pro-image";
 const KI_ZEITLIMIT_MS = 50_000;
-const GRENZE_BESUCHER = 5;
-const GRENZE_TAG = 30;
 const EINGANG_MAX_PX = 1536;
 const ERGEBNIS_MAX_PX = 1024;
 const BUCKET = "designs";
@@ -44,6 +43,8 @@ export async function POST(request: Request) {
   const treffer = findeRedesignFoto(fotoId);
   if (!treffer) return antwort({ status: "abgelehnt" }, 400);
   const { wohnung, foto } = treffer;
+  // „Raum leeren“ nur bei eingerichteten Fotos (INN-22) – ein leeres Foto lässt sich nicht leeren
+  if (stil === LEEREN && foto.zustand !== "eingerichtet") return antwort({ status: "abgelehnt" }, 400);
 
   // 2. Vorrat: Gibt es das Bild schon, sofort zeigen – kostet nichts, zählt nicht
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -79,12 +80,9 @@ export async function POST(request: Request) {
   const server = createClient(supabaseUrl, secretKey, { auth: { persistSession: false } });
 
   // 5. Kostenbremse: Die Datenbank zählt und entscheidet in einem Schritt
-  const entwicklung = process.env.NODE_ENV === "development";
-  const grenzeTag = entwicklung ? testGrenzeTag() : GRENZE_TAG;
-  // Am eigenen Rechner gilt nur die Tagesgrenze (Vorrat selbst füllen), sonst beide.
-  const grenzeBesucher = entwicklung ? grenzeTag : GRENZE_BESUCHER;
+  const { besucher: grenzeBesucher, tag: grenzeTag } = grenzen();
   const { data: buchung, error: buchungsFehler } = await server.rpc("ki_kontingent_buchen", {
-    besucher_hash: besucherKuerzel(request, salt),
+    besucher_hash: besucherKuerzel(request.headers, salt),
     grenze_besucher: grenzeBesucher,
     grenze_tag: grenzeTag,
   });
@@ -132,20 +130,6 @@ async function vorhandenesBild(supabase: Supabase, fotoId: string, stil: Stil): 
     return "fehler";
   }
   return data ? supabase.storage.from(BUCKET).getPublicUrl(data.bild_pfad).data.publicUrl : null;
-}
-
-/** Kürzel für die Kostenbremse: SHA-256 aus Internet-Adresse, Datum (Wien) und REDESIGN_SALT. Die Adresse selbst wird nicht gespeichert. */
-function besucherKuerzel(request: Request, salt: string) {
-  const ip =
-    request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unbekannt";
-  const heute = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna" }).format(new Date());
-  return createHash("sha256").update(`${ip}|${heute}|${salt}`).digest("hex");
-}
-
-/** Nur am eigenen Rechner: REDESIGN_TEST_GRENZE_TAG setzt die Tagesgrenze zum Testen herab (z. B. 2). */
-function testGrenzeTag() {
-  const wert = Number(process.env.REDESIGN_TEST_GRENZE_TAG);
-  return Number.isInteger(wert) && wert > 0 && wert < GRENZE_TAG ? wert : GRENZE_TAG;
 }
 
 /** Liest das Foto aus den eigenen Projektdateien (public/), verkleinert es bei Bedarf und lässt es neu einrichten. */
