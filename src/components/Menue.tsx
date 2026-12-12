@@ -3,11 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
-type Punkt = { href: string; text: string };
+// Menüpunkte in Kleinbuchstaben, wie im Figma-Screen „Main“ – Sprünge zu den Abschnitten der Website
+const punkte = [
+  { href: "#dienstleistungen", text: "dienstleistungen" },
+  { href: "#referenzen", text: "referenzen" },
+  { href: "#ueber-mich", text: "über mich" },
+];
 
-// Drop-down-Menü rechtsbündig, auf einer Ebene mit dem Knopf zum Grundriss.
+// Drop-down-Menü rechts im Kopf-Balken (nur auf der Website).
 // Schließt beim Wählen eines Punkts, beim Tippen daneben und mit Escape.
-export default function Menue({ punkte }: { punkte: Punkt[] }) {
+export default function Menue() {
   const [offen, setOffen] = useState(false);
   const bereich = useRef<HTMLDivElement>(null);
   const knopf = useRef<HTMLButtonElement>(null);

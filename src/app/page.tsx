@@ -3,18 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import website from "@/data/website.json";
-import Menue from "@/components/Menue";
 
 export const metadata: Metadata = {
   title: website.angebot,
 };
-
-// Menü rechtsbündig in Kleinbuchstaben, wie im Figma-Screen „Main“ – als Drop-down
-const menue = [
-  { href: "#dienstleistungen", text: "dienstleistungen" },
-  { href: "#referenzen", text: "referenzen" },
-  { href: "#ueber-mich", text: "über mich" },
-];
 
 // Meine Website: Aufbau wie Figma „Main“ (Bild, Menü, Headline), darunter Dienstleistungen,
 // Referenzen und „Über mich“ wie Figma „Main-About“.
@@ -49,20 +41,14 @@ export default function Home() {
       </h1>
       <p className="mt-5 text-body leading-snug text-muted">{website.angebot}</p>
 
-      {/* Knopf zum Grundriss links, Menü rechts – auf einer Ebene */}
-      <div className="mt-10 flex items-start justify-between gap-3 sm:mt-12">
-        <Link
-          href="/wohnung/top-7"
-          className="inline-flex h-11 items-center leading-none gap-2 border border-foreground px-4 text-body whitespace-nowrap hover:bg-foreground hover:text-background"
-        >
-          {/* Am Handy kurz „Grundriss öffnen“, damit Knopf und Menü in eine Zeile passen */}
-          <span>
-            Grundriss<span className="hidden sm:inline"> von Top 7</span> öffnen
-          </span>
-          <ArrowRight size={18} strokeWidth={1.25} />
-        </Link>
-        <Menue punkte={menue} />
-      </div>
+      {/* Knopf zum Grundriss – das Menü sitzt im Kopf-Balken */}
+      <Link
+        href="/wohnung/top-7"
+        className="mt-10 inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background sm:mt-12"
+      >
+        Grundriss von Top 7 öffnen
+        <ArrowRight size={18} strokeWidth={1.25} />
+      </Link>
 
       <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-24 scroll-mt-24 sm:mt-32">
         <h2 id="dienstleistungen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
