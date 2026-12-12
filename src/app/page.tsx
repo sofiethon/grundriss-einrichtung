@@ -55,7 +55,7 @@ export default function Home() {
           Dienstleistungen
         </h2>
         {/* Am Handy untereinander, ab Tablet-Breite als Raster 2 × 2 */}
-        <ul className="mt-6 grid border-b border-line sm:grid-cols-2 sm:gap-x-10">
+        <ul className="mt-6 grid sm:grid-cols-2 sm:gap-x-10">
           {website.dienstleistungen.map((d) => (
             <li key={d.name} className="border-t border-line py-5">
               <h3 className="text-body">{d.name}</h3>
@@ -64,14 +64,17 @@ export default function Home() {
           ))}
         </ul>
 
-        {/* Zur Beratung (INN-3) – gleicher Knopf wie „Grundriss von Top 7 öffnen“ */}
-        <Link
-          href="/beratung"
-          className="mt-8 inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background"
-        >
-          Beratung buchen
-          <ArrowRight size={18} strokeWidth={1.25} />
-        </Link>
+        {/* Zur Beratung (INN-3) – gleicher Knopf wie „Grundriss von Top 7 öffnen“.
+            Die Abschlusslinie des Abschnitts liegt unter dem Knopf (20 px Luft wie bei den Referenzen). */}
+        <div className="border-b border-line pt-3 pb-5">
+          <Link
+            href="/beratung"
+            className="inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background"
+          >
+            Beratung buchen
+            <ArrowRight size={18} strokeWidth={1.25} />
+          </Link>
+        </div>
       </section>
 
       <section id="referenzen" aria-labelledby="referenzen-titel" className="mt-16 scroll-mt-24">
