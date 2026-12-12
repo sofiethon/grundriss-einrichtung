@@ -108,21 +108,24 @@ export default function Home() {
               </div>
             ))}
           </div>
-          {/* Ab Tablet-Breite bleibt das Porträt beim Scrollen stehen, der Text links läuft weiter */}
-          <figure className="sm:sticky sm:top-6 sm:self-start">
-            <div className="relative aspect-[342/429] overflow-hidden bg-surface">
-              <Image
-                src={website.ueberMich.portrait}
-                alt={website.ueberMich.name}
-                fill
-                sizes="(min-width: 640px) 320px, 100vw"
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="mt-2 text-small text-muted">
-              {website.ueberMich.name}, {website.ueberMich.rolle}
-            </figcaption>
-          </figure>
+          {/* Ab Tablet-Breite bleibt das Porträt beim Scrollen stehen, der Text links läuft weiter.
+              Der Rahmen ist so hoch wie der Bildschirm unter dem Kopf-Balken (80 px), das Bild steht darin mittig. */}
+          <div className="sm:sticky sm:top-20 sm:flex sm:h-[calc(100dvh-5rem)] sm:items-center sm:self-start">
+            <figure className="w-full">
+              <div className="relative aspect-[342/429] overflow-hidden bg-surface">
+                <Image
+                  src={website.ueberMich.portrait}
+                  alt={website.ueberMich.name}
+                  fill
+                  sizes="(min-width: 640px) 320px, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-2 text-small text-muted">
+                {website.ueberMich.name}, {website.ueberMich.rolle}
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
     </main>
