@@ -12,3 +12,4 @@
 - 2026-12-12 — Anfragen aus „Beratung ausmachen“ (INN-3) liegen in einer Supabase-Tabelle; Sofie sieht sie im Supabase-Dashboard, kein eigener Admin-Bildschirm — einfachste Lösung, kostenlos, nichts Neues
 - 2026-12-12 — Wohnung, Fotos und Grundriss sind feste Dateien im Projekt (aus beispieldaten/produkt-1), nicht in Supabase Storage — wenige feste Dateien, Möbelmarkierungen bleiben unverändert
 - 2026-12-12 — Der QR-Code der Visitenkarte entsteht mit einem kostenlosen QR-Generator im Browser, außerhalb der App, nach dem ersten Deploy — gehört aufs Papier, nicht in die App
+- 2026-12-12 — Supabase-Projekt grundriss-einrichtung (Projekt-ID vcmhpvjcjnbcfsmdhcwi, Region eu-central-1). Claude arbeitet über den Supabase-MCP nur in diesem Projekt. — Datenbank für INN-3
