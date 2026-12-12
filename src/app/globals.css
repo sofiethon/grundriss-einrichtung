@@ -1,30 +1,57 @@
 @import "tailwindcss";
 
+/*
+  Design-Tokens aus Figma (Datei „SoTho“, Frame „Style“, Variablen).
+  Farben nur hier festlegen – Komponenten nutzen die Namen (bg-background, text-muted …).
+*/
 :root {
-  --background: #fafaf7;
-  --foreground: #16161a;
-  --accent: #d6401f;
-  --accent-soft: #fde8e3;
-  --muted: #6b6b76;
-  --card: #ffffff;
-  --border: #e6e4de;
+  --background: #fbf9f6; /* Figma: Background 01 – Seitenhintergrund, Kopf */
+  --surface: #eae7e2; /* Figma: Background 02 – Flächen, Fuß, Karten */
+  --foreground: #171717; /* Figma: Text – Text und Überschriften */
+  --muted: #777671; /* Figma: Text 02 – Nebentext, Beschriftungen */
+  --line: #b8b5ac; /* Figma: Accent01 – Linien, Rahmen */
+  --accent: #a63b2b; /* Figma: Accent02 – Akzent, sparsam */
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
   --color-muted: var(--muted);
-  --color-card: var(--card);
-  --color-border: var(--border);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+
+  /* Schrift: Montserrat Light (300), geladen in layout.tsx */
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+
+  /* Schriftgrößen aus Figma, Zeilenhöhe 100 % */
+  --text-heading: 90px; /* Heading01 – nur Desktop */
+  --text-heading--line-height: 1;
+  --text-title: 60px; /* Title – Desktop */
+  --text-title--line-height: 1;
+  --text-subtitle: 40px; /* Subtitle – Desktop */
+  --text-subtitle--line-height: 1;
+  --text-lead: 27px; /* Text00 – Zwischentitel */
+  --text-lead--line-height: 1;
+  --text-body: 18px; /* Text01 – Fließtext */
+  --text-body--line-height: 1;
+  --text-small: 12px; /* Text02 – kleine Beschriftungen, kleinste Schrift am Handy */
+  --text-small--line-height: 1;
+  --text-caption: 8px; /* Text03 – nur Desktop */
+  --text-caption--line-height: 1;
+
+  /* Am Handy (375 px), festgelegt in INN-9 */
+  --text-title-mobile: 30px;
+  --text-title-mobile--line-height: 1;
+  --text-subtitle-mobile: 20px;
+  --text-subtitle-mobile--line-height: 1;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-weight: 300;
 }
 
 /* Sichtbarer Rahmen für alle, die mit der Tastatur navigieren. Nicht entfernen, nur ersetzen. */
