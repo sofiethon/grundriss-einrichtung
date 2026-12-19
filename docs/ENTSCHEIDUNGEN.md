@@ -23,3 +23,4 @@
 - 2026-12-12 — Nur meine eigenen Wohnungsfotos gehen an die KI; Käufer*innen laden nichts hoch. — Entscheidung Markus, 12.12.
 - 2026-12-12 — Die Redesign-Route liest das Foto direkt aus den Projektdateien (public/), nicht über die Website-Adresse — sonst blockiert der Vercel-Login der Vorschau den Abruf, und eine gefälschte Adresse im Aufruf könnte ein fremdes Bild unterschieben; gilt weiter: nur Fotos aus den eigenen Wohnungsdaten (INN-21)
 - 2026-12-12 — Paket react-compare-slider für den Vorher/Nachher-Regler — Entscheidung Markus, 12.12.; kein externer Dienst
+- 2026-12-19 — AI Gateway mit eigenem Schlüssel aus meinem Vercel-Team (AI_GATEWAY_API_KEY, nur bei Vercel als Secret und in .env.local), Budget 10 $ im Monat am Schlüssel; ersetzt die Anmeldung über das OIDC-Token und den Schlüssel von Markus (18.12.) — Entscheidung Sofie, 19.12.
