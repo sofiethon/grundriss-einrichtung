@@ -73,11 +73,12 @@ export default async function DesignSeite(props: Props) {
           Diese Wohnung ansehen
           <ArrowRight aria-hidden="true" size={18} strokeWidth={1.25} />
         </Link>
+        {/* Mit Stil: Beratung zu diesem Stil (INN-24). Nach „Raum leeren“ bleibt die Beratung ohne Design. */}
         <Link
-          href="/beratung"
+          href={design.stil === "leer" ? "/beratung" : `/beratung?design=${design.id}`}
           className="inline-flex min-h-11 items-center justify-center rounded-full bg-foreground px-5 text-body leading-none text-background"
         >
-          Beratung buchen
+          {design.stil === "leer" ? "Beratung buchen" : "Beratung zu diesem Stil buchen"}
         </Link>
       </div>
     </main>

@@ -59,3 +59,18 @@ export const findeDesign = cache(async (id: string): Promise<GeteiltesDesign | n
     stilName: stilName(data.stil),
   };
 });
+
+/** Kurzer Name der Wohnung: „Top 7 · 2 Zimmer · 60 m²“ → „Top 7“ */
+export function wohnungName(wohnung: Wohnung) {
+  return wohnung.titel.split(" · ")[0];
+}
+
+/**
+ * Design für eine Beratungsanfrage (INN-24): nur sichtbare Designs mit einem Einrichtungsstil.
+ * „Raum leeren“ zählt nicht als Stil – dann gibt es keine Karte, die Anfrage geht ohne Design.
+ */
+export async function designFuerBeratung(id: string) {
+  const design = await findeDesign(id);
+  if (!design || design.stil === "leer") return null;
+  return design;
+}

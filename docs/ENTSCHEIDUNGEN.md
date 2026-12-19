@@ -26,3 +26,4 @@
 - 2026-12-12 — Rundblick: Rundum-Bilder je Raum aus Rhino als feste Dateien in public/, angezeigt mit three; Tipp-Punkte berechnet aus Standpunkt und Möbeldaten — Entscheidung Markus, 12.12.; kein neues Paket, kein externer Dienst
 - 2026-12-19 — Rundblick: Ich rendere mit Enscape (ein Rundum-Bild 8192 × 4096, keine Würfelbilder); nach 10 Sekunden ohne Bild kommt das einfache Modell — Entscheidung Sofie beim Start von INN-13
 - 2026-12-19 — AI Gateway mit eigenem Schlüssel aus meinem Vercel-Team (AI_GATEWAY_API_KEY, nur bei Vercel als Secret und in .env.local), Budget 10 $ im Monat am Schlüssel; ersetzt die Anmeldung über das OIDC-Token und den Schlüssel von Markus (18.12.) — Entscheidung Sofie, 19.12.
+- 2026-12-12 — Paket zod für die Prüfung von Eingaben — Entscheidung Markus, 12.12.; kein externer Dienst
