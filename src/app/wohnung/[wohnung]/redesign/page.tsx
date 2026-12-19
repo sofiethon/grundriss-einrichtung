@@ -7,10 +7,12 @@ import Redesign from "@/components/Redesign";
 import { verbrauchHeute } from "@/lib/kostenbremse";
 import { istStil, LEEREN, RAUM_NAMEN } from "@/lib/redesign";
 import { vorratFuerFoto } from "@/lib/vorrat";
-import { findeWohnung, istRedesignFoto } from "@/lib/wohnung";
+import { WohnungMelden } from "@/lib/aktuelle-wohnung";
+import { istRedesignFoto } from "@/lib/wohnung";
+import { findeWohnung } from "@/lib/wohnung-daten";
 
 // Redesign-Bildschirm (INN-22): /wohnung/top-7/redesign?foto=top-7-wohnzimmer&stil=japandi
-// Nur Fotos aus den eigenen Wohnungsdaten, die fürs Redesign taugen. Der Stil in der Adresse sorgt dafür,
+// Nur Fotos veröffentlichter Wohnungen aus der Datenbank (INN-26), die fürs Redesign taugen. Der Stil in der Adresse sorgt dafür,
 // dass „Zurück“ und Neuladen dasselbe Bild zeigen.
 
 type Props = PageProps<"/wohnung/[wohnung]/redesign">;
@@ -18,7 +20,7 @@ type Props = PageProps<"/wohnung/[wohnung]/redesign">;
 async function finde(props: Props) {
   const { wohnung: id } = await props.params;
   const { foto: fotoId, stil } = await props.searchParams;
-  const wohnung = findeWohnung(id);
+  const wohnung = await findeWohnung(id);
   const foto = wohnung?.fotos.find((f) => f.id === fotoId);
   return { wohnung, foto: foto && istRedesignFoto(foto) ? foto : null, stil };
 }
@@ -35,6 +37,7 @@ export default async function RedesignSeite(props: Props) {
   if (!foto) {
     return (
       <main className="mx-auto w-full max-w-md flex-1 px-4 pt-10 pb-12">
+        <WohnungMelden slug={wohnung.id} titel={wohnung.titel} />
         <h1 className="text-subtitle-mobile leading-snug">Für dieses Foto gibt es kein Redesign.</h1>
         <Link
           href={`/wohnung/${wohnung.id}`}
@@ -57,6 +60,7 @@ export default async function RedesignSeite(props: Props) {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-4 pb-8">
+      <WohnungMelden slug={wohnung.id} titel={wohnung.titel} />
       <h1 className="sr-only">{RAUM_NAMEN[foto.raumtyp]} neu einrichten</h1>
       <Redesign
         key={foto.id}

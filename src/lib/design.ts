@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { istStil, RAUM_NAMEN, stilName, type Stil } from "@/lib/redesign";
-import { findeWohnung, istRedesignFoto, type RedesignFoto, type Wohnung } from "@/lib/wohnung";
+import { istRedesignFoto, type RedesignFoto, type Wohnung } from "@/lib/wohnung";
+import { findeWohnung } from "@/lib/wohnung-daten";
 
 // Geteiltes Design (INN-23): /design/[id] zeigt ein einzelnes Design.
 // Liest mit dem Publishable Key – die Regel „Sichtbare Designs lesen“ lässt nur sichtbare Designs durch.
@@ -44,8 +45,8 @@ export const findeDesign = cache(async (id: string): Promise<GeteiltesDesign | n
   }
   if (!data || !istStil(data.stil)) return null;
 
-  // Wohnung und Foto nur aus den eigenen Daten
-  const wohnung = findeWohnung(data.wohnung_slug);
+  // Wohnung und Foto nur aus der Datenbank, nur veröffentlichte Wohnungen (INN-26)
+  const wohnung = await findeWohnung(data.wohnung_slug);
   const foto = wohnung?.fotos.find((f) => f.id === data.foto_id);
   if (!wohnung || !foto || !istRedesignFoto(foto)) return null;
 
@@ -61,7 +62,7 @@ export const findeDesign = cache(async (id: string): Promise<GeteiltesDesign | n
 });
 
 /** Kurzer Name der Wohnung: „Top 7 · 2 Zimmer · 60 m²“ → „Top 7“ */
-export function wohnungName(wohnung: Wohnung) {
+export function wohnungName(wohnung: Pick<Wohnung, "titel">) {
   return wohnung.titel.split(" · ")[0];
 }
 

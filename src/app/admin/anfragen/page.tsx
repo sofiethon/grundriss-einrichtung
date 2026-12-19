@@ -4,7 +4,6 @@ import Link from "next/link";
 import { pruefeAdmin } from "@/lib/admin";
 import { wohnungName } from "@/lib/design";
 import { istStil, stilName } from "@/lib/redesign";
-import { findeWohnung } from "@/lib/wohnung";
 import { alsErledigtMarkieren } from "./actions";
 
 // /admin/anfragen (INN-25): alle Beratungsanfragen, offene oben, erledigte blasser darunter – jeweils neueste zuerst.
@@ -29,11 +28,16 @@ type Zeile = {
 export default async function AnfragenSeite() {
   const supabase = await pruefeAdmin();
 
-  const { data, error } = await supabase
-    .from("beratungsanfragen")
-    .select("id, termin, name, telefon, wohnung, raum, stil, erledigt, designs(id, bild_pfad)")
-    .order("erstellt_am", { ascending: false })
-    .returns<Zeile[]>();
+  const [{ data, error }, { data: wohnungen }] = await Promise.all([
+    supabase
+      .from("beratungsanfragen")
+      .select("id, termin, name, telefon, wohnung, raum, stil, erledigt, designs(id, bild_pfad)")
+      .order("erstellt_am", { ascending: false })
+      .returns<Zeile[]>(),
+    // Titel der Wohnungen aus der Datenbank (INN-26) – als Admin auch unveröffentlichte
+    supabase.from("wohnungen").select("slug, titel").returns<{ slug: string; titel: string }[]>(),
+  ]);
+  const titel = new Map((wohnungen ?? []).map((w) => [w.slug, w.titel]));
 
   if (error) console.error("Anfragen nicht lesbar:", error.code, error.message);
   const anfragen = data ?? [];
@@ -59,7 +63,7 @@ export default async function AnfragenSeite() {
           <ul className="mt-6 space-y-3">
             {offen.map((a) => (
               <li key={a.id}>
-                <AnfrageKarte anfrage={a} bildUrl={bildUrl} ebene="h2" />
+                <AnfrageKarte anfrage={a} bildUrl={bildUrl} wohnungTitel={titel.get(a.wohnung)} ebene="h2" />
               </li>
             ))}
           </ul>
@@ -70,7 +74,7 @@ export default async function AnfragenSeite() {
               <ul className="mt-3 space-y-3 opacity-50">
                 {erledigt.map((a) => (
                   <li key={a.id}>
-                    <AnfrageKarte anfrage={a} bildUrl={bildUrl} ebene="h3" />
+                    <AnfrageKarte anfrage={a} bildUrl={bildUrl} wohnungTitel={titel.get(a.wohnung)} ebene="h3" />
                   </li>
                 ))}
               </ul>
@@ -85,18 +89,19 @@ export default async function AnfragenSeite() {
 function AnfrageKarte({
   anfrage: a,
   bildUrl,
+  wohnungTitel,
   ebene: Titel,
 }: {
   anfrage: Zeile;
   bildUrl: (pfad: string) => string;
+  wohnungTitel: string | undefined;
   /** Überschrift ohne Lücke: offene Karten unter „Anfragen“ (h1) → h2, erledigte unter „Erledigt“ (h2) → h3 */
   ebene: "h2" | "h3";
 }) {
   // „Wohnzimmer · Japandi · Top 7“ – nur bei Anfragen aus einem Design
-  const wohnung = findeWohnung(a.wohnung);
   const designZeile =
     a.raum && a.stil && istStil(a.stil)
-      ? [a.raum, stilName(a.stil), wohnung ? wohnungName(wohnung) : null].filter(Boolean).join(" · ")
+      ? [a.raum, stilName(a.stil), wohnungTitel ? wohnungName({ titel: wohnungTitel }) : null].filter(Boolean).join(" · ")
       : null;
 
   return (

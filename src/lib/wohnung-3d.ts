@@ -25,7 +25,7 @@ export type Wand = {
  */
 export type Rundblick = {
   id: string;
-  /** Raumname wie in wohnung-top-7.json – nur dessen Möbel bekommen eine Nummer */
+  /** Raumname wie in der Tabelle raeume – nur dessen Möbel bekommen eine Nummer */
   raum: string;
   /** Kleine Fassung, die das Handy lädt (4096 × 2048, höchstens 1,5 MB) */
   bild: string;
@@ -44,8 +44,13 @@ export type Modell3D = {
   rundblicke: Rundblick[];
   boden: { x: number; y: number; b: number; t: number };
   waende: Wand[];
-  /** Teile je Möbelstück, Schlüssel = id aus wohnung-top-7.json */
+  /** Teile je Möbelstück, Schlüssel = id aus der Tabelle moebel (z. B. „moebel-sofa“) */
   moebel: Record<string, Teil[]>;
 };
 
 export const modellTop7 = top7 as Modell3D;
+
+/** Das 3D-Modell bleibt eine feste Datei und gilt nur für Top 7 (INN-26). Andere Wohnungen zeigen keinen Umschalter „2D / 3D“. */
+export function hatModell3D(slug: string) {
+  return slug === "top-7";
+}

@@ -1,17 +1,19 @@
-import top7 from "@/data/wohnung-top-7.json";
-
-// Eine Wohnung aus den Beispieldaten (beispieldaten/produkt-1/wohnung.json),
-// gekürzt auf das, was die Wohnungsseite braucht. Koordinaten in Einheiten des Plans.
+// Eine Wohnung, wie die Seiten sie brauchen. Seit INN-26 kommt sie aus der Datenbank (src/lib/wohnung-daten.ts);
+// diese Datei enthält nur Typen und kleine Helfer – Browser und Server dürfen sie beide lesen.
+// Koordinaten in Einheiten des Plans.
 export type Punkt = { x: number; y: number };
 
 export type Raum = {
   name: string;
-  flaeche_m2: number;
-  beschriftung: Punkt;
+  /** Darf fehlen – dann steht nur der Name da */
+  flaeche_m2: number | null;
+  /** Position der Beschriftung im Plan; ohne Position steht der Raum nicht im Plan */
+  beschriftung: Punkt | null;
 };
 
 export type Moebel = {
   nr: number;
+  /** Fester Name (z. B. „moebel-sofa“) – das 3D-Modell von Top 7 findet die Möbel darüber */
   id: string;
   name: string;
   raum: string;
@@ -19,6 +21,7 @@ export type Moebel = {
   breite_cm: number;
   tiefe_cm: number;
   hoehe_cm: number;
+  /** Adresse des Fotos im Dateispeicher „wohnungen“ */
   foto: string | null;
   pin: Punkt;
 };
@@ -26,49 +29,34 @@ export type Moebel = {
 /** Raumfoto mit festem Namen (id) – das Redesign (INN-21, INN-22) greift über diesen Namen darauf zu. */
 export type Foto = {
   id: string;
+  /** Öffentliche Adresse im Dateispeicher „wohnungen“ */
   datei: string;
+  /** Pfad im Dateispeicher (z. B. „top-7/wohnzimmer-sofa.jpg“) – nur der Server liest damit das Original */
+  pfad: string;
   raum: string;
   zustand: "leer" | "eingerichtet";
   /** Taugt das Foto fürs Redesign? Küche und Flur nicht – dort stehen feste Einbauten. */
   redesign: boolean;
-  /** Erst INN-21 füllt diese beiden Felder; die Seite zeigt sie nicht an. */
-  raumtyp?: "living-room" | "dining-area" | "bedroom" | null;
-  keep?: string | null;
+  raumtyp: "living-room" | "dining-area" | "bedroom" | null;
+  keep: string | null;
 };
 
 export type Wohnung = {
+  /** slug aus der Adresse: /wohnung/top-7 */
   id: string;
   titel: string;
   zimmer: number;
   flaeche_m2: number;
-  adresse: string;
+  adresse: string | null;
   /** Beispielwohnung mit KI-Fotos: Unter den Fotos steht dann ein Hinweis. */
   beispiel: boolean;
   fotos: Foto[];
-  grundriss: string;
+  grundriss: string | null;
   grundriss_breite: number;
   grundriss_hoehe: number;
   raeume: Raum[];
   moebel: Moebel[];
 };
-
-export const wohnungTop7 = top7 as Wohnung;
-
-// Alle Wohnungen, die die App kennt – Schlüssel ist der letzte Teil der Adresse (/wohnung/top-7).
-// Bis INN-26 feste Dateien im Projekt, danach aus der Datenbank.
-const wohnungen: Record<string, Wohnung> = { [wohnungTop7.id]: wohnungTop7 };
-
-export const wohnungIds = Object.keys(wohnungen);
-
-export function findeWohnung(id: string): Wohnung | null {
-  return Object.hasOwn(wohnungen, id) ? wohnungen[id] : null;
-}
-
-/** „/wohnung/top-7“ (auch „/wohnung/top-7/redesign“) → Wohnung Top 7; jede andere Adresse → null (für Kopf und Fuß) */
-export function wohnungAusPfad(pfad: string): Wohnung | null {
-  const treffer = /^\/wohnung\/([^/]+)(\/redesign)?$/.exec(pfad);
-  return treffer ? findeWohnung(decodeURIComponent(treffer[1])) : null;
-}
 
 /** Ein Foto, das fürs Redesign taugt und alles hat, was die KI braucht (INN-21) */
 export type RedesignFoto = Foto & { raumtyp: NonNullable<Foto["raumtyp"]>; keep: string };
@@ -77,13 +65,10 @@ export function istRedesignFoto(foto: Foto): foto is RedesignFoto {
   return foto.redesign && !!foto.raumtyp && !!foto.keep;
 }
 
-/** Sucht ein Redesign-Foto über seinen Namen in allen Wohnungen – nur Fotos aus den eigenen Daten. */
-export function findeRedesignFoto(fotoId: string): { wohnung: Wohnung; foto: RedesignFoto } | null {
-  for (const wohnung of Object.values(wohnungen)) {
-    const foto = wohnung.fotos.find((f) => f.id === fotoId);
-    if (foto) return istRedesignFoto(foto) ? { wohnung, foto } : null;
-  }
-  return null;
+/** „/wohnung/top-7“ (auch „/wohnung/top-7/redesign“) → „top-7“; jede andere Adresse → null (für Kopf und Fuß) */
+export function slugAusPfad(pfad: string): string | null {
+  const treffer = /^\/wohnung\/([^/]+)(\/redesign)?$/.exec(pfad);
+  return treffer ? decodeURIComponent(treffer[1]) : null;
 }
 
 /** 28.8 → „28,8 m²“ */
