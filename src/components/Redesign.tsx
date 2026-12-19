@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import TeilenKnopf from "@/components/TeilenKnopf";
+import { setzeGezeigtesDesign } from "@/lib/gezeigtes-design";
 import Vergleich, { BILD_GROESSE } from "@/components/Vergleich";
 import { LEEREN, MELDUNGEN, stilIds, stilName, zaehlerText, type RedesignAntwort, type Stil } from "@/lib/redesign";
 import type { Vorrat } from "@/lib/vorrat";
@@ -123,6 +124,14 @@ export default function Redesign({
 
   const kacheln: Stil[] = foto.eingerichtet ? [...stilIds, LEEREN] : stilIds;
   const ergebnis = gezeigt ? vorrat[gezeigt] : undefined;
+
+  // Für den Fuß-Balken (INN-24): „Beratung zu diesem Stil buchen“, sobald ein Ergebnis zu sehen ist –
+  // nicht während ein neues Bild entsteht und nicht bei „Raum leeren“.
+  const designFuerBeratung = ergebnis && gezeigt && gezeigt !== LEEREN && !laedt ? ergebnis.id : null;
+  useEffect(() => {
+    setzeGezeigtesDesign(designFuerBeratung);
+  }, [designFuerBeratung]);
+  useEffect(() => () => setzeGezeigtesDesign(null), []);
 
   return (
     <div className="flex flex-col">

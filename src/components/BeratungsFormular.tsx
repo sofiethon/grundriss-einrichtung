@@ -1,16 +1,18 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { anfrageSenden, type Ergebnis } from "@/app/beratung/actions";
-import { ausFormular, bestaetigung, NAME_MAX, pruefen, TELEFON_MAX, termine, type Fehler } from "@/lib/beratung";
+import { bestaetigung, NAME_MAX, pruefen, TELEFON_MAX, termine, type DesignKarte, type Fehler } from "@/lib/beratung";
 
 const start: Ergebnis = { status: "offen", fehler: {} };
 
 // Beratung buchen: Termin wählen, Name und Telefonnummer eintragen, abschicken – danach die Bestätigung.
 // Muster aus Figma: Termine als Zeilen mit Trennlinie („My Projects“), Pill-Felder mit rundem Pfeil-Knopf („Login“).
-export default function BeratungsFormular() {
+// Aus einem Design heraus (INN-24): oben eine Karte mit dem KI-Bild; mitgeschickt wird nur die Kennung des Designs.
+export default function BeratungsFormular({ design }: { design: DesignKarte | null }) {
   const [ergebnis, senden, sendet] = useActionState(anfrageSenden, start);
   const [termin, setTermin] = useState("");
   const [fehlerHier, setFehlerHier] = useState<Fehler>({});
@@ -23,14 +25,14 @@ export default function BeratungsFormular() {
     unterwegs.current = false;
   }, [ergebnis]);
 
-  if (ergebnis.status === "gesendet") return <Bestaetigung termin={ergebnis.termin} />;
+  if (ergebnis.status === "gesendet") return <Bestaetigung termin={ergebnis.termin} design={ergebnis.design} />;
 
   function abschicken(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (sendet || unterwegs.current) return;
 
     const formData = new FormData(e.currentTarget);
-    const fehler = pruefen(ausFormular(formData));
+    const fehler = pruefen(formData).fehler ?? {};
     setFehlerHier(fehler);
     if (Object.keys(fehler).length > 0) {
       // Fokus auf das erste Feld, an dem etwas fehlt
@@ -50,10 +52,12 @@ export default function BeratungsFormular() {
 
   return (
     <>
+    {design && <Karte design={design} />}
     <p className="mt-3 text-base text-muted">
       Wählen Sie einen Termin und hinterlassen Sie Ihre Telefonnummer. Wir rufen Sie an, um den Termin zu bestätigen.
     </p>
     <form onSubmit={abschicken} noValidate className="mt-6">
+      {design && <input type="hidden" name="design" value={design.id} />}
       <fieldset aria-describedby={fehler.termin ? "fehler-termin" : undefined}>
         <legend className="text-small text-muted">Termin</legend>
         {fehler.termin && <Meldung id="fehler-termin">{fehler.termin}</Meldung>}
@@ -152,7 +156,27 @@ function Meldung({ id, children }: { id: string; children: string }) {
   );
 }
 
-function Bestaetigung({ termin }: { termin: string }) {
+// Kleine Karte über dem Formular: KI-Bild (96 px breit), daneben Raum · Stil und die Wohnung
+function Karte({ design }: { design: DesignKarte }) {
+  return (
+    <article className="mt-4 flex items-center gap-4 bg-surface p-3">
+      <div className="relative aspect-[3/2] w-24 shrink-0 overflow-hidden">
+        <Image src={design.bild} alt="" fill sizes="96px" className="object-cover" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <h2 className="text-body leading-snug">
+          {design.raum} · {design.stilName}
+        </h2>
+        <p className="mt-1.5 text-small text-muted">{design.wohnungName}</p>
+        <Link href="/beratung" className="mt-1 inline-flex min-h-11 items-center text-small underline underline-offset-2">
+          Ohne Design anfragen
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function Bestaetigung({ termin, design }: { termin: string; design: DesignKarte | null }) {
   const text = useRef<HTMLParagraphElement>(null);
   // Fokus auf die Bestätigung, damit auch Screenreader sie sofort vorlesen
   useEffect(() => text.current?.focus(), []);
@@ -160,9 +184,14 @@ function Bestaetigung({ termin }: { termin: string }) {
   return (
     <div className="mt-6">
       <p ref={text} tabIndex={-1} role="status" className="text-body leading-snug">
-        {bestaetigung(termin)}
+        {bestaetigung(termin, design)}
       </p>
-      <Link href="/wohnung/top-7" className="mt-6 inline-flex min-h-11 items-center gap-2 text-body">
+      {design && (
+        <div className="relative mt-6 aspect-[3/2] w-40 overflow-hidden bg-surface">
+          <Image src={design.bild} alt={`${design.raum} im Stil ${design.stilName}`} fill sizes="160px" className="object-cover" />
+        </div>
+      )}
+      <Link href={`/wohnung/${design?.wohnungId ?? "top-7"}`} className="mt-6 inline-flex min-h-11 items-center gap-2 text-body">
         <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.5} />
         Zurück zur Wohnung
       </Link>
