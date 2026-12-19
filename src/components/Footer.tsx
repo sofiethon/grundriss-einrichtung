@@ -18,6 +18,9 @@ export default function Footer() {
   const aufRedesign = aufWohnung && pfad.endsWith("/redesign");
   const gezeigtesDesign = useGezeigtesDesign();
   const designId = aufRedesign ? gezeigtesDesign : null;
+  // Unter /admin und auf /anmelden (INN-25) bleibt der Fuß-Balken leer
+  const intern = pfad.startsWith("/admin") || pfad === "/anmelden";
+  if (intern) return <footer className="h-18 rounded-t-3xl bg-surface" />;
   return (
     <footer className="rounded-t-3xl bg-surface">
       <div className="mx-auto flex h-18 max-w-5xl items-center justify-between gap-4 px-4">
