@@ -104,3 +104,41 @@ export const fotoSchema = z
 export type FotoEingabe = z.input<typeof fotoSchema>;
 
 export const LAENGSTE_SEITE = 1536;
+
+// ── Grundriss & Möbel (INN-28) ──────────────────────────────────────────────
+
+export const MOEBEL_MELDUNG = {
+  name: "Bitte geben Sie einen Namen ein (höchstens 80 Zeichen).",
+  platz: "Der Platz darf höchstens 80 Zeichen haben.",
+  mass: "Bitte tragen Sie ein Maß zwischen 1 und 999 cm ein.",
+  foto: "Bitte wählen Sie ein Foto dieser Wohnung oder „Kein Foto“.",
+  pin: "Bitte tippen Sie die Stelle im Plan noch einmal an.",
+  voll: "Es sind schon 99 Möbel eingetragen – mehr geht nicht.",
+  grundrissTyp: "Bitte wählen Sie ein Bild als PNG, JPG oder SVG.",
+  grundrissGross: "Der Grundriss darf höchstens 5 MB groß sein.",
+  grundrissGroesse: "Die Größe des Bildes ist nicht lesbar. Bitte speichern Sie es neu und versuchen Sie es noch einmal.",
+} as const;
+
+/** Breite, Tiefe, Höhe: ganze Zentimeter von 1 bis 999 */
+const mass = z
+  .string()
+  .trim()
+  .regex(/^\d{1,4}$/, MOEBEL_MELDUNG.mass)
+  .transform(Number)
+  .pipe(z.number().int().min(1, MOEBEL_MELDUNG.mass).max(999, MOEBEL_MELDUNG.mass));
+
+/** Ein Möbelstück, wie es das Formular schickt (alles als Text) */
+export const moebelSchema = z.object({
+  name: z.string().trim().min(1, MOEBEL_MELDUNG.name).max(80, MOEBEL_MELDUNG.name),
+  raum: z.string().trim().min(1, MELDUNG.raum).max(40, MELDUNG.raum),
+  platz: optionalerText(80, MOEBEL_MELDUNG.platz),
+  breite_cm: mass,
+  tiefe_cm: mass,
+  hoehe_cm: mass,
+  foto: z.union([z.literal(""), z.string().regex(/^[a-z0-9-]{1,60}$/, MOEBEL_MELDUNG.foto)]),
+  pin_x: z.coerce.number<string>(MOEBEL_MELDUNG.pin).min(0, MOEBEL_MELDUNG.pin),
+  pin_y: z.coerce.number<string>(MOEBEL_MELDUNG.pin).min(0, MOEBEL_MELDUNG.pin),
+});
+
+export const GRUNDRISS_TYPEN = { "image/png": "png", "image/jpeg": "jpg", "image/svg+xml": "svg" } as const;
+export const GRUNDRISS_MAX_BYTES = 5 * 1024 * 1024;

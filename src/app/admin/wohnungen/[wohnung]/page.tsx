@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import EckdatenFormular from "@/components/verwaltung/EckdatenFormular";
 import FotosVerwaltung, { type GespeichertesFoto } from "@/components/verwaltung/FotosVerwaltung";
+import GrundrissVerwaltung from "@/components/verwaltung/GrundrissVerwaltung";
 import RaeumeFormular from "@/components/verwaltung/RaeumeFormular";
 import VeroeffentlichenFormular from "@/components/verwaltung/VeroeffentlichenFormular";
 import { pruefeAdmin } from "@/lib/admin";
 import { SLUG_MUSTER } from "@/lib/slug";
 
 // /admin/wohnungen/[wohnung] (INN-27): Abschnitte untereinander mit Trennlinien –
-// „Eckdaten“, „Räume“, „Fotos“, „Veröffentlichen“, jeder mit eigenem „Speichern“.
+// „Eckdaten“, „Räume“, „Fotos“, „Grundriss & Möbel“ (INN-28), „Veröffentlichen“, jeder mit eigenem „Speichern“.
 export const metadata: Metadata = {
   title: "Wohnung bearbeiten",
   robots: { index: false, follow: false },
@@ -24,6 +25,22 @@ type Zeile = {
   flaeche_m2: number;
   veroeffentlicht: boolean;
   fotos_freigabe: boolean;
+  grundriss_pfad: string | null;
+  grundriss_breite: number;
+  grundriss_hoehe: number;
+  moebel: {
+    id: string;
+    nr: number;
+    name: string;
+    raum: string;
+    platz: string | null;
+    breite_cm: number;
+    tiefe_cm: number;
+    hoehe_cm: number;
+    foto_pfad: string | null;
+    pin_x: number;
+    pin_y: number;
+  }[];
   raeume: { id: string; name: string; reihenfolge: number }[];
   fotos: (Omit<GespeichertesFoto, "datei"> & { pfad: string; reihenfolge: number })[];
 };
@@ -36,12 +53,14 @@ export default async function WohnungBearbeitenSeite(props: PageProps<"/admin/wo
   const { data: w, error } = await supabase
     .from("wohnungen")
     .select(
-      `slug, titel, adresse, zimmer, flaeche_m2, veroeffentlicht, fotos_freigabe,
-       raeume (id, name, reihenfolge), fotos (id, raum, pfad, zustand, redesign, raumtyp, keep, reihenfolge)`,
+      `slug, titel, adresse, zimmer, flaeche_m2, veroeffentlicht, fotos_freigabe, grundriss_pfad, grundriss_breite, grundriss_hoehe,
+       raeume (id, name, reihenfolge), fotos (id, raum, pfad, zustand, redesign, raumtyp, keep, reihenfolge),
+       moebel (id, nr, name, raum, platz, breite_cm, tiefe_cm, hoehe_cm, foto_pfad, pin_x, pin_y)`,
     )
     .eq("slug", slug)
     .order("reihenfolge", { referencedTable: "raeume" })
     .order("reihenfolge", { referencedTable: "fotos" })
+    .order("nr", { referencedTable: "moebel" })
     .maybeSingle<Zeile>();
   if (error) console.error("Wohnung nicht lesbar:", error.code, error.message);
   if (!w) notFound();
@@ -93,6 +112,31 @@ export default async function WohnungBearbeitenSeite(props: PageProps<"/admin/wo
             keep: f.keep,
           }))}
           naechsteNummer={naechsteNummer}
+        />
+      </Abschnitt>
+
+      <Abschnitt id="grundriss" titel="Grundriss & Möbel">
+        <GrundrissVerwaltung
+          slug={w.slug}
+          plan={
+            w.grundriss_pfad
+              ? { datei: datei(w.grundriss_pfad), breite: Number(w.grundriss_breite), hoehe: Number(w.grundriss_hoehe) }
+              : null
+          }
+          moebel={w.moebel.map((m) => ({
+            id: m.id,
+            nr: m.nr,
+            name: m.name,
+            raum: m.raum,
+            platz: m.platz ?? "",
+            breite_cm: m.breite_cm,
+            tiefe_cm: m.tiefe_cm,
+            hoehe_cm: m.hoehe_cm,
+            foto: w.fotos.find((f) => f.pfad === m.foto_pfad)?.id ?? "",
+            pin: { x: Number(m.pin_x), y: Number(m.pin_y) },
+          }))}
+          raeume={w.raeume.map((r) => r.name)}
+          fotos={w.fotos.map((f, i) => ({ id: f.id, raum: f.raum, nr: i + 1 }))}
         />
       </Abschnitt>
 
