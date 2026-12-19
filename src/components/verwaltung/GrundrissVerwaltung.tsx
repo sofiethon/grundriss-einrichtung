@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ImagePlus, Move, Plus, Trash2, X } from "lucide-react";
 import type { FormZustand } from "@/app/admin/wohnungen/actions";
 import { grundrissSpeichern, moebelLoeschen, moebelSpeichern, pinVersetzen } from "@/app/admin/wohnungen/grundriss-actions";
+import Auswahl from "@/components/verwaltung/Auswahl";
 import { FELD_KLASSE, FeldMeldung, Rueckmeldung, SpeichernKnopf } from "@/components/verwaltung/Feld";
 import { browserClient } from "@/lib/supabase/browser";
 import { GRUNDRISS_MAX_BYTES, GRUNDRISS_TYPEN, MELDUNG, MOEBEL_MELDUNG } from "@/lib/wohnung-verwaltung";
@@ -39,7 +40,6 @@ type Modus =
   | { art: "formular"; moebel: VerwaltungsMoebel | null; pin: { x: number; y: number } };
 
 const BUCKET = "wohnungen";
-const AUSWAHL = "h-14 w-full rounded-full bg-surface px-6 text-body";
 
 /** Breite und Höhe des Plans: bei SVG aus der viewBox oder width/height, sonst aus dem Bild selbst */
 async function planGroesse(datei: File): Promise<{ breite: number; hoehe: number } | null> {
@@ -461,24 +461,15 @@ function MoebelFormular({
         </div>
 
         <div>
-          <label htmlFor="moebel-raum" className="mb-2 block px-6 text-sm text-muted">
-            Raum
-          </label>
-          <select
+          <Auswahl
             id="moebel-raum"
+            label="Raum"
             name="raum"
-            defaultValue={w.raum ?? ""}
-            aria-invalid={f.raum ? true : undefined}
-            aria-describedby={fehlerId("raum")}
-            className={AUSWAHL}
-          >
-            <option value="">Bitte wählen</option>
-            {raeume.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
+            startWert={w.raum ?? ""}
+            optionen={[{ wert: "", text: "Bitte wählen" }, ...raeume.map((r) => ({ wert: r, text: r }))]}
+            ungueltig={!!f.raum}
+            beschreibungId={fehlerId("raum")}
+          />
           {raeume.length === 0 && (
             <p className="mt-2 px-6 text-sm leading-snug text-muted">Legen Sie zuerst unter „Räume“ Räume an.</p>
           )}
@@ -538,24 +529,18 @@ function MoebelFormular({
         </fieldset>
 
         <div>
-          <label htmlFor="moebel-foto" className="mb-2 block px-6 text-sm text-muted">
-            Foto
-          </label>
-          <select
+          <Auswahl
             id="moebel-foto"
+            label="Foto"
             name="foto"
-            defaultValue={w.foto ?? ""}
-            aria-invalid={f.foto ? true : undefined}
-            aria-describedby={fehlerId("foto")}
-            className={AUSWAHL}
-          >
-            <option value="">Kein Foto</option>
-            {fotos.map((foto) => (
-              <option key={foto.id} value={foto.id}>
-                Foto {foto.nr} · {foto.raum}
-              </option>
-            ))}
-          </select>
+            startWert={w.foto ?? ""}
+            optionen={[
+              { wert: "", text: "Kein Foto" },
+              ...fotos.map((foto) => ({ wert: foto.id, text: `Foto ${foto.nr} · ${foto.raum}` })),
+            ]}
+            ungueltig={!!f.foto}
+            beschreibungId={fehlerId("foto")}
+          />
           <FeldMeldung id="moebel-foto-meldung" text={f.foto} />
         </div>
 

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from "lucide-react";
 import { fotoLoeschen, fotosSpeichern } from "@/app/admin/wohnungen/actions";
+import Auswahl from "@/components/verwaltung/Auswahl";
 import { FeldMeldung, Rueckmeldung } from "@/components/verwaltung/Feld";
 import { verkleinern } from "@/lib/foto-verkleinern";
 import { browserClient } from "@/lib/supabase/browser";
@@ -269,7 +270,6 @@ export default function FotosVerwaltung({
   );
 }
 
-const AUSWAHL = "h-11 w-full rounded-full bg-surface px-4 text-sm";
 const RUND = "flex size-11 items-center justify-center rounded-full text-muted hover:text-foreground disabled:opacity-30";
 
 function FotoKachel({
@@ -355,25 +355,20 @@ function FotoKachel({
       {bereit && (
         <div className="space-y-3">
           <div>
-            <label htmlFor={id("raum")} className="mb-1 block px-4 text-sm text-muted">
-              Raum
-            </label>
-            <select
+            <Auswahl
               id={id("raum")}
-              value={k.raum}
-              onChange={(e) => raumGewaehlt(e.target.value)}
-              aria-invalid={k.fehler.raum ? true : undefined}
-              className={AUSWAHL}
-            >
-              <option value="">Bitte wählen</option>
-              {raeume.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-              {/* Raum gelöscht oder umbenannt? Dann steht der alte Name noch zur Auswahl, bis ein anderer gewählt ist */}
-              {k.raum && !raeume.includes(k.raum) && <option value={k.raum}>{k.raum}</option>}
-            </select>
+              label="Raum"
+              klein
+              wert={k.raum}
+              onChange={raumGewaehlt}
+              ungueltig={!!k.fehler.raum}
+              optionen={[
+                { wert: "", text: "Bitte wählen" },
+                ...raeume.map((r) => ({ wert: r, text: r })),
+                // Raum gelöscht oder umbenannt? Dann steht der alte Name noch zur Auswahl, bis ein anderer gewählt ist
+                ...(k.raum && !raeume.includes(k.raum) ? [{ wert: k.raum, text: k.raum }] : []),
+              ]}
+            />
             <FeldMeldung text={k.fehler.raum} />
           </div>
 
@@ -414,25 +409,15 @@ function FotoKachel({
 
           {k.redesign && (
             <>
-              <div>
-                <label htmlFor={id("raumtyp")} className="mb-1 block px-4 text-sm text-muted">
-                  Raumtyp
-                </label>
-                <select
-                  id={id("raumtyp")}
-                  value={k.raumtyp}
-                  onChange={(e) => onAendern({ raumtyp: e.target.value as Kachel["raumtyp"] })}
-                  aria-invalid={k.fehler.redesign && !k.raumtyp ? true : undefined}
-                  className={AUSWAHL}
-                >
-                  <option value="">Bitte wählen</option>
-                  {RAUMTYPEN.map((t) => (
-                    <option key={t.wert} value={t.wert}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Auswahl
+                id={id("raumtyp")}
+                label="Raumtyp"
+                klein
+                wert={k.raumtyp}
+                onChange={(raumtyp) => onAendern({ raumtyp: raumtyp as Kachel["raumtyp"] })}
+                ungueltig={!!k.fehler.redesign && !k.raumtyp}
+                optionen={[{ wert: "", text: "Bitte wählen" }, ...RAUMTYPEN.map((t) => ({ wert: t.wert, text: t.name }))]}
+              />
               <div>
                 <label htmlFor={id("keep")} className="mb-1 block px-4 text-sm text-muted">
                   Feste Teile (englisch)
