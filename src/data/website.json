@@ -20,6 +20,13 @@
       "satz": "Sie sehen Ihren Grundriss mit allen Möbeln und Maßen – virtuell eingerichtet."
     }
   ],
+  "referenzPaare": [
+    {
+      "titel": "Musterwohnung 1040 Wien · Wohnzimmer",
+      "leer": "/referenzen/musterwohnung-1040-leer.jpg",
+      "eingerichtet": "/referenzen/musterwohnung-1040-eingerichtet.jpg"
+    }
+  ],
   "referenzen": [
     {
       "foto": "/website/referenz-wohnzimmer.jpg",

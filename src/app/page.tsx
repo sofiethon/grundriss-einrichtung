@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import ReferenzPaar from "@/components/ReferenzPaar";
 import website from "@/data/website.json";
 
 export const metadata: Metadata = {
@@ -83,6 +84,13 @@ export default function Home() {
         </h2>
         {/* Linie unten wie nach den Dienstleistungen (20 px unter dem letzten Text) */}
         <ul className="mt-6 grid gap-6 border-b border-line pb-5 sm:grid-cols-3">
+          {/* Bildpaare mit Regler (INN-31) zuerst, über die ganze Breite */}
+          {website.referenzPaare.map((p) => (
+            <li key={p.leer} className="sm:col-span-3">
+              <ReferenzPaar titel={p.titel} leer={p.leer} eingerichtet={p.eingerichtet} />
+            </li>
+          ))}
+          {/* Referenzen ohne Paar: Karte mit einem Foto wie bisher */}
           {website.referenzen.map((r) => (
             <li key={r.foto}>
               <article>
@@ -101,6 +109,18 @@ export default function Home() {
             </li>
           ))}
         </ul>
+
+        {/* Hinweis unter den Referenzen (INN-31); der Link zeigt eine Beispielwohnung */}
+        <p className="mt-5 text-body leading-snug text-muted">
+          Ihre eigene Wohnung neu einrichten: Öffnen Sie den Link auf meiner Visitenkarte.
+        </p>
+        <Link
+          href="/wohnung/top-7"
+          className="mt-2 inline-flex min-h-11 items-center gap-2 text-body underline underline-offset-4 hover:no-underline"
+        >
+          Beispiel ansehen: Top 7
+          <ArrowRight size={18} strokeWidth={1.25} />
+        </Link>
       </section>
 
       <section id="ueber-mich" aria-labelledby="ueber-mich-titel" className="mt-16 scroll-mt-24">
