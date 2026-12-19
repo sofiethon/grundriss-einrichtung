@@ -29,3 +29,4 @@
 - 2026-12-12 — Paket zod für die Prüfung von Eingaben — Entscheidung Markus, 12.12.; kein externer Dienst
 - 2026-12-12 — Paket @supabase/ssr für die Anmeldung über Cookies — Entscheidung Markus, 12.12.; kein externer Dienst
 - 2026-12-19 — Anmeldung (INN-25): nur Sofies Konto, Registrierung in Supabase aus; ADMIN_EMAIL nur in .env.local und bei Vercel (Typ Config); Zugang zu /admin nur mit Zeile in der Tabelle admins, geprüft über private.ist_admin() (eigener Bereich „private“, damit die Funktion nicht über die Website aufrufbar ist) — Entscheidung Markus, 12.12., Bereich nach Supabase-Doku
+- 2026-12-12 — Paket heic-to für HEIC-Fotos in Browsern, die HEIC nicht lesen können — Entscheidung Markus, 12.12.; kein externer Dienst

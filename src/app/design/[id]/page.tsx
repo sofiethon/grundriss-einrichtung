@@ -59,10 +59,16 @@ export default async function DesignSeite(props: Props) {
       </div>
 
       <p className="mt-3 text-small leading-snug text-muted">
-        KI-Visualisierung – so könnte es aussehen.{" "}
-        <Link href={`/wohnung/${design.wohnung.id}#grundriss-titel`} className="underline underline-offset-2">
-          Verbindliche Maße stehen im Grundriss.
-        </Link>
+        KI-Visualisierung – so könnte es aussehen.
+        {/* Ohne Grundriss (neue Wohnung, INN-27) endet der Hinweis hier */}
+        {design.wohnung.grundriss && (
+          <>
+            {" "}
+            <Link href={`/wohnung/${design.wohnung.id}#grundriss-titel`} className="underline underline-offset-2">
+              Verbindliche Maße stehen im Grundriss.
+            </Link>
+          </>
+        )}
       </p>
 
       <div className="mt-8 flex flex-col gap-3">

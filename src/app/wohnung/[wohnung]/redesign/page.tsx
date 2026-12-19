@@ -70,6 +70,7 @@ export default async function RedesignSeite(props: Props) {
         vorrat={vorrat}
         startStil={startStil}
         zaehler={zaehler}
+        mitGrundriss={!!wohnung.grundriss}
       />
     </main>
   );
