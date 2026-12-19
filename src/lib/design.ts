@@ -23,6 +23,8 @@ export type GeteiltesDesign = {
   raum: string;
   /** „Japandi“ */
   stilName: string;
+  /** Eigener Wunsch der Besucher*in (INN-30), sonst null */
+  wunsch: string | null;
 };
 
 /** Ein sichtbares Design zu seiner Kennung – null, wenn es keins gibt (oder die Datenbank nicht antwortet). */
@@ -35,10 +37,17 @@ export const findeDesign = cache(async (id: string): Promise<GeteiltesDesign | n
   const supabase = createClient(url, publishableKey, { auth: { persistSession: false } });
   const { data, error } = await supabase
     .from("designs")
-    .select("id, wohnung_slug, foto_id, stil, bild_pfad")
+    .select("id, wohnung_slug, foto_id, stil, wunsch, bild_pfad")
     .eq("id", id)
     .eq("sichtbar", true)
-    .maybeSingle<{ id: string; wohnung_slug: string; foto_id: string; stil: string; bild_pfad: string }>();
+    .maybeSingle<{
+      id: string;
+      wohnung_slug: string;
+      foto_id: string;
+      stil: string;
+      wunsch: string | null;
+      bild_pfad: string;
+    }>();
   if (error) {
     console.error("Design: nicht lesbar:", error.code, error.message);
     return null;
@@ -58,6 +67,7 @@ export const findeDesign = cache(async (id: string): Promise<GeteiltesDesign | n
     foto,
     raum: RAUM_NAMEN[foto.raumtyp],
     stilName: stilName(data.stil),
+    wunsch: data.wunsch || null,
   };
 });
 

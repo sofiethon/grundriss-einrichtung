@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import TeilenKnopf from "@/components/TeilenKnopf";
 import { setzeGezeigtesDesign } from "@/lib/gezeigtes-design";
 import Vergleich, { BILD_GROESSE } from "@/components/Vergleich";
+import WunschFeld from "@/components/WunschFeld";
 import { LEEREN, MELDUNGEN, stilIds, stilName, zaehlerText, type RedesignAntwort, type Stil } from "@/lib/redesign";
 import type { Vorrat } from "@/lib/vorrat";
 
@@ -48,6 +49,13 @@ export default function Redesign({
   const [grenzeErreicht, setGrenzeErreicht] = useState(
     !!startZaehler && (startZaehler.rest === 0 || startZaehler.tagVoll),
   );
+  // Welcher Satz zur Grenze gilt (INN-21): eigene 5 aufgebraucht oder Tagesgrenze für alle
+  const [grenzeGrund, setGrenzeGrund] = useState<"limit_besucher" | "limit_tag">(
+    startZaehler?.tagVoll && startZaehler.rest > 0 ? "limit_tag" : "limit_besucher",
+  );
+  // Bild mit eigenem Wunsch (INN-30) – liegt nicht im Vorrat und gilt nur für den Stil, zu dem es gehört
+  const [wunschBild, setWunschBild] = useState<{ stil: Stil; id: string; bild: string } | null>(null);
+  const [wunschMeldung, setWunschMeldung] = useState<string | null>(null);
   // Sperre gegen Doppeltippen: wirkt sofort, auch bevor die Kacheln neu gezeichnet sind
   const sperre = useRef(false);
 
@@ -68,6 +76,9 @@ export default function Redesign({
   async function waehlen(stil: Stil) {
     if (sperre.current) return;
     setMeldung(null);
+    setWunschMeldung(null);
+    // Ein anderer Stil zeigt wieder das Bild aus dem Vorrat
+    if (wunschBild && wunschBild.stil !== stil) setWunschBild(null);
 
     // Aus dem Vorrat: sofort zeigen, ohne die KI zu fragen
     const fertig = vorrat[stil];
@@ -77,7 +88,18 @@ export default function Redesign({
       return;
     }
     if (grenzeErreicht) return;
+    await erzeugen(stil, null);
+  }
 
+  /** Eigener Wunsch zum gezeigten Stil (INN-30): immer ein neues Bild, nie aus dem Vorrat */
+  async function wunschAbschicken(wunsch: string) {
+    if (sperre.current || !gezeigt || gezeigt === LEEREN || grenzeErreicht) return;
+    setMeldung(null);
+    setWunschMeldung(null);
+    await erzeugen(gezeigt, wunsch);
+  }
+
+  async function erzeugen(stil: Stil, wunsch: string | null) {
     sperre.current = true;
     setLaedt(stil);
     setLange(false);
@@ -88,7 +110,7 @@ export default function Redesign({
       const antwort = await fetch("/api/redesign", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ foto_id: foto.id, stil }),
+        body: JSON.stringify(wunsch ? { foto_id: foto.id, stil, wunsch } : { foto_id: foto.id, stil }),
       });
       ergebnis = (await antwort.json()) as RedesignAntwort;
     } catch {
@@ -99,11 +121,15 @@ export default function Redesign({
       case "neu":
       case "fertig": {
         const fertig = { id: ergebnis.id, bild: ergebnis.bild };
-        setVorrat((bisher) => ({ ...bisher, [stil]: fertig }));
+        if (wunsch) setWunschBild({ stil, ...fertig });
+        else setVorrat((bisher) => ({ ...bisher, [stil]: fertig }));
         setGezeigt(stil);
         if (ergebnis.status === "neu") {
           setZaehler({ rest: ergebnis.rest, grenze: ergebnis.grenze });
-          if (ergebnis.rest === 0) setGrenzeErreicht(true);
+          if (ergebnis.rest === 0) {
+            setGrenzeErreicht(true);
+            setGrenzeGrund("limit_besucher");
+          }
         }
         break;
       }
@@ -111,7 +137,14 @@ export default function Redesign({
       case "limit_tag":
         setMeldung(MELDUNGEN[ergebnis.status]);
         setGrenzeErreicht(true);
+        setGrenzeGrund(ergebnis.status);
         if (ergebnis.status === "limit_besucher") setZaehler((z) => z && { ...z, rest: 0 });
+        break;
+      case "wunsch_fehler":
+      case "abgelehnt":
+        // Nur mit Wunsch möglich: Meldung direkt am Feld
+        setWunschMeldung(wunsch ? MELDUNGEN[ergebnis.status === "abgelehnt" ? "wunsch_ungueltig" : "wunsch_fehler"] : null);
+        if (!wunsch) setMeldung(MELDUNGEN.fehler);
         break;
       case "pausiert":
       case "zeit":
@@ -126,7 +159,11 @@ export default function Redesign({
   }
 
   const kacheln: Stil[] = foto.eingerichtet ? [...stilIds, LEEREN] : stilIds;
-  const ergebnis = gezeigt ? vorrat[gezeigt] : undefined;
+  // Mit Wunsch zu diesem Stil: das eigene Bild, sonst das aus dem Vorrat
+  const mitWunsch = !!wunschBild && wunschBild.stil === gezeigt;
+  const ergebnis = mitWunsch ? wunschBild : gezeigt ? vorrat[gezeigt] : undefined;
+  // Das Wunsch-Feld gibt es, sobald ein Stil mit Bild zu sehen ist – nicht bei „Raum leeren“
+  const wunschMoeglich = !!gezeigt && gezeigt !== LEEREN && !!vorrat[gezeigt];
 
   // Für den Fuß-Balken (INN-24): „Beratung zu diesem Stil buchen“, sobald ein Ergebnis zu sehen ist –
   // nicht während ein neues Bild entsteht und nicht bei „Raum leeren“.
@@ -163,6 +200,20 @@ export default function Redesign({
             })}
           </ul>
         </nav>
+      )}
+
+      {/* Über dem Bild mit Wunsch (INN-30): „Skandinavisch · mit Ihrem Wunsch“ und der Weg zurück zum Vorrat */}
+      {mitWunsch && gezeigt && !laedt && (
+        <div className="mb-1 flex items-center justify-between gap-4">
+          <p className="text-small">{stilName(gezeigt)} · mit Ihrem Wunsch</p>
+          <button
+            type="button"
+            onClick={() => setWunschBild(null)}
+            className="min-h-11 shrink-0 text-small underline underline-offset-2"
+          >
+            Ohne Wunsch ansehen
+          </button>
+        </div>
       )}
 
       {/* Das Bild in voller Breite im Seitenverhältnis des Fotos (3 : 2) */}
@@ -259,6 +310,15 @@ export default function Redesign({
           })}
         </ul>
       </section>
+
+      {wunschMoeglich && (
+        <WunschFeld
+          onAbschicken={wunschAbschicken}
+          gesperrt={!!laedt || grenzeErreicht}
+          grenzeSatz={grenzeErreicht ? MELDUNGEN[grenzeGrund] : null}
+          meldung={wunschMeldung}
+        />
+      )}
     </div>
   );
 }

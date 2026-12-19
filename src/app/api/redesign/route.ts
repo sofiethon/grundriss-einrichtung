@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { gateway, generateText } from "ai";
 import sharp from "sharp";
-import { anweisungstext, istStil, LEEREN, type RedesignAntwort, type Stil } from "@/lib/redesign";
+import { anweisungstext, istStil, LEEREN, pruefeWunsch, type RedesignAntwort, type Stil } from "@/lib/redesign";
 import { adminZugang } from "@/lib/admin";
 import { besucherKuerzel, grenzen } from "@/lib/kostenbremse";
 import type { RedesignFoto, Wohnung } from "@/lib/wohnung";
@@ -27,7 +27,7 @@ function antwort(inhalt: RedesignAntwort, status = 200) {
 }
 
 export async function POST(request: Request) {
-  // 1. Eingabe prüfen: genau foto_id und stil, sonst nichts
+  // 1. Eingabe prüfen: foto_id und stil, dazu höchstens wunsch (INN-30) – sonst nichts
   let eingabe: unknown;
   try {
     eingabe = await request.json();
@@ -36,10 +36,18 @@ export async function POST(request: Request) {
   }
   if (!eingabe || typeof eingabe !== "object" || Array.isArray(eingabe)) return antwort({ status: "abgelehnt" }, 400);
   const felder = Object.keys(eingabe);
-  if (felder.length !== 2 || !felder.includes("foto_id") || !felder.includes("stil"))
+  const mitWunschFeld = felder.includes("wunsch");
+  if (
+    felder.length !== (mitWunschFeld ? 3 : 2) ||
+    !felder.includes("foto_id") ||
+    !felder.includes("stil")
+  )
     return antwort({ status: "abgelehnt" }, 400);
-  const { foto_id: fotoId, stil } = eingabe as { foto_id: unknown; stil: unknown };
+  const { foto_id: fotoId, stil, wunsch: wunschEingabe } = eingabe as { foto_id: unknown; stil: unknown; wunsch?: unknown };
   if (typeof fotoId !== "string" || !istStil(stil)) return antwort({ status: "abgelehnt" }, 400);
+  // Wunsch: 3 bis 120 erlaubte Zeichen, nur zu einem Einrichtungsstil (nicht „Raum leeren“)
+  const wunsch = mitWunschFeld ? pruefeWunsch(wunschEingabe) : null;
+  if (mitWunschFeld && (!wunsch || stil === LEEREN)) return antwort({ status: "abgelehnt" }, 400);
   // Nur Fotos veröffentlichter Wohnungen aus der Datenbank, mit raumtyp und keep (INN-26)
   const treffer = await findeRedesignFoto(fotoId);
   if (treffer === "fehler") return antwort({ status: "fehler" }, 500);
@@ -48,17 +56,20 @@ export async function POST(request: Request) {
   // „Raum leeren“ nur bei eingerichteten Fotos (INN-22) – ein leeres Foto lässt sich nicht leeren
   if (stil === LEEREN && foto.zustand !== "eingerichtet") return antwort({ status: "abgelehnt" }, 400);
 
-  // 2. Vorrat: Gibt es das Bild schon, sofort zeigen – kostet nichts, zählt nicht
+  // 2. Vorrat: Gibt es das Bild schon, sofort zeigen – kostet nichts, zählt nicht.
+  // Mit Wunsch gibt es keinen Vorrat: Jeder Wunsch ist ein neues Bild (INN-30).
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !publishableKey) {
     console.error("Redesign: NEXT_PUBLIC_SUPABASE_URL oder NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY fehlt.");
     return antwort({ status: "fehler" }, 500);
   }
-  const lesen = createClient(supabaseUrl, publishableKey, { auth: { persistSession: false } });
-  const vorrat = await vorhandenesBild(lesen, foto.id, stil);
-  if (vorrat === "fehler") return antwort({ status: "fehler" }, 500);
-  if (vorrat) return antwort({ status: "fertig", id: vorrat.id, bild: vorrat.bild });
+  if (!wunsch) {
+    const lesen = createClient(supabaseUrl, publishableKey, { auth: { persistSession: false } });
+    const vorrat = await vorhandenesBild(lesen, foto.id, stil);
+    if (vorrat === "fehler") return antwort({ status: "fehler" }, 500);
+    if (vorrat) return antwort({ status: "fertig", id: vorrat.id, bild: vorrat.bild });
+  }
 
   // 3. Schalter: Nur bei REDESIGN_AKTIV=true werden neue Bilder erzeugt
   if (process.env.REDESIGN_AKTIV !== "true") return antwort({ status: "pausiert" });
@@ -102,8 +113,8 @@ export async function POST(request: Request) {
   // 6. Bild erzeugen und speichern. Scheitert etwas, wird die Zählung zurückgenommen.
   const zeitlimit = AbortSignal.timeout(KI_ZEITLIMIT_MS);
   try {
-    const bild = await neuEinrichten(foto, stil, zeitlimit);
-    const gespeichert = await speichern(server, wohnung, foto, stil, bild);
+    const bild = await neuEinrichten(foto, stil, wunsch, zeitlimit);
+    const gespeichert = await speichern(server, wohnung, foto, stil, wunsch, bild);
     await server.from("ki_nutzung").update({ design_id: gespeichert.id }).eq("id", buchungId);
     return antwort({ status: "neu", id: gespeichert.id, bild: gespeichert.url, rest, grenze: grenzeBesucher });
   } catch (fehler) {
@@ -111,7 +122,9 @@ export async function POST(request: Request) {
     console.error("Redesign: Bild nicht erstellt:", zuLange ? "Zeitüberschreitung" : fehler);
     const { error } = await server.from("ki_nutzung").delete().eq("id", buchungId);
     if (error) console.error("Redesign: Zählung nicht zurückgenommen:", error.code, error.message);
-    return antwort({ status: zuLange ? "zeit" : "fehler" }, zuLange ? 504 : 502);
+    if (zuLange) return antwort({ status: "zeit" }, 504);
+    // Mit Wunsch: „Mit diesem Wunsch konnte kein Bild erstellt werden …“ (INN-30) – der Versuch zählt nicht
+    return antwort({ status: wunsch ? "wunsch_fehler" : "fehler" }, 502);
   }
 }
 
@@ -142,7 +155,7 @@ async function vorhandenesBild(
 }
 
 /** Lädt das Foto aus dem Dateispeicher „wohnungen“ dieses Projekts, verkleinert es bei Bedarf und lässt es neu einrichten. */
-async function neuEinrichten(foto: RedesignFoto, stil: Stil, signal: AbortSignal) {
+async function neuEinrichten(foto: RedesignFoto, stil: Stil, wunsch: string | null, signal: AbortSignal) {
   // Nur am eigenen Rechner: REDESIGN_TEST_FEHLER=industrial lässt diesen Stil scheitern (Test „ein Bild scheitert“, INN-29)
   if (process.env.NODE_ENV === "development" && process.env.REDESIGN_TEST_FEHLER === stil)
     throw new Error("Testfehler (REDESIGN_TEST_FEHLER)");
@@ -160,7 +173,7 @@ async function neuEinrichten(foto: RedesignFoto, stil: Stil, signal: AbortSignal
       {
         role: "user",
         content: [
-          { type: "text", text: anweisungstext(foto.raumtyp, foto.keep, stil) },
+          { type: "text", text: anweisungstext(foto.raumtyp, foto.keep, stil, wunsch ?? undefined) },
           { type: "file", mediaType: "image/jpeg", data: eingang },
         ],
       },
@@ -180,6 +193,7 @@ async function speichern(
   wohnung: Wohnung,
   foto: RedesignFoto,
   stil: Stil,
+  wunsch: string | null,
   { daten, modell, original }: { daten: Uint8Array; modell: string; original: Buffer },
 ) {
   const { width = 1200, height = 800 } = await sharp(original).metadata();
@@ -193,13 +207,14 @@ async function speichern(
     .webp({ quality: 82 })
     .toBuffer();
 
-  const bildPfad = `${wohnung.id}/${foto.id}/${stil}-${randomUUID()}.webp`;
+  const bildPfad = `${wohnung.id}/${foto.id}/${stil}${wunsch ? "-wunsch" : ""}-${randomUUID()}.webp`;
   const hochladen = await server.storage.from(BUCKET).upload(bildPfad, webp, { contentType: "image/webp" });
   if (hochladen.error) throw hochladen.error;
 
+  // Mit Wunsch (INN-30): gespeichert mit wunsch – der Vorrat liest nur Designs ohne Wunsch, andere sehen es nur über /design/[id]
   const { data, error } = await server
     .from("designs")
-    .insert({ wohnung_slug: wohnung.id, foto_id: foto.id, stil, bild_pfad: bildPfad, modell })
+    .insert({ wohnung_slug: wohnung.id, foto_id: foto.id, stil, wunsch, bild_pfad: bildPfad, modell })
     .select("id")
     .single<{ id: string }>();
 
