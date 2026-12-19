@@ -2,10 +2,10 @@
 
 import { useActionState } from "react";
 import { veroeffentlichenSpeichern, type FormZustand } from "@/app/admin/wohnungen/actions";
-import { FeldMeldung, Rueckmeldung, SpeichernKnopf } from "@/components/verwaltung/Feld";
+import { FeldMeldung, SpeichernKnopf } from "@/components/verwaltung/Feld";
 
 // Abschnitt „Veröffentlichen“ (INN-27): Häkchen zu den Fotos und „Entwurf“ oder „Veröffentlicht“.
-// Ohne Häkchen bleibt die Wohnung ein Entwurf – das prüft der Server.
+// Ohne Häkchen bleibt die Wohnung ein Entwurf – das prüft der Server. Nach dem Speichern geht es zur Seite „Fertig.“
 
 export default function VeroeffentlichenFormular({
   slug,
@@ -68,9 +68,8 @@ export default function VeroeffentlichenFormular({
 
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <SpeichernKnopf laeuft={laeuft} />
-        {zustand.meldung?.startsWith("Gespeichert") && <Rueckmeldung text={zustand.meldung} />}
       </div>
-      {zustand.meldung && !zustand.meldung.startsWith("Gespeichert") && <FeldMeldung text={zustand.meldung} />}
+      <FeldMeldung text={zustand.meldung} />
     </form>
   );
 }

@@ -328,9 +328,6 @@ export async function veroeffentlichenSpeichern(
     return { fehler: {}, meldung: MELDUNG.fehler, werte };
   }
   pfadeNeuLaden(slug);
-  return {
-    fehler: {},
-    meldung: veroeffentlicht ? "Gespeichert. Die Wohnung ist veröffentlicht." : "Gespeichert. Die Wohnung ist ein Entwurf.",
-    werte,
-  };
+  // Letzter Schritt: Bestätigungsseite statt einer kleinen Zeile (Wunsch Sofie, INN-27)
+  redirect(`/admin/wohnungen/${slug}/fertig`);
 }
