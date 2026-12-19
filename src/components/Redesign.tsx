@@ -23,6 +23,8 @@ type Props = {
   startStil: Stil | null;
   /** „Heute noch x von 5“ – null, wenn der Server es nicht lesen kann */
   zaehler: { rest: number; grenze: number; tagVoll: boolean } | null;
+  /** Hat die Wohnung einen Grundriss? Ohne endet der KI-Hinweis nach „so könnte es aussehen.“ (INN-27) */
+  mitGrundriss: boolean;
 };
 
 const ZWANZIG_SEKUNDEN = 20_000;
@@ -34,6 +36,7 @@ export default function Redesign({
   vorrat: startVorrat,
   startStil,
   zaehler: startZaehler,
+  mitGrundriss,
 }: Props) {
   const [vorrat, setVorrat] = useState<Vorrat>(startVorrat);
   // Gezeigt wird ein Stil nur, wenn sein Bild da ist; sonst das Foto allein
@@ -203,10 +206,15 @@ export default function Redesign({
       {/* KI-Hinweis, rechts daneben „Teilen“ – nur, wenn ein Ergebnis da ist (INN-23) */}
       <div className="mt-3 flex items-start gap-4">
         <p className="flex-1 text-small leading-snug text-muted">
-          KI-Visualisierung – so könnte es aussehen.{" "}
-          <Link href={`/wohnung/${wohnungId}#grundriss-titel`} className="underline underline-offset-2">
-            Verbindliche Maße stehen im Grundriss.
-          </Link>
+          KI-Visualisierung – so könnte es aussehen.
+          {mitGrundriss && (
+            <>
+              {" "}
+              <Link href={`/wohnung/${wohnungId}#grundriss-titel`} className="underline underline-offset-2">
+                Verbindliche Maße stehen im Grundriss.
+              </Link>
+            </>
+          )}
         </p>
         {ergebnis && gezeigt && !laedt && (
           <TeilenKnopf designId={ergebnis.id} raum={foto.raum} stilName={stilName(gezeigt)} />
