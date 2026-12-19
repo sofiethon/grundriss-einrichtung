@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { zielNachAnmeldung } from "@/lib/admin";
 
 export type AnmeldeZustand = { meldung: string | null; email: string };
 
@@ -34,7 +35,7 @@ export async function anmelden(_vorher: AnmeldeZustand, formData: FormData): Pro
   });
   if (error) return { meldung: FALSCH, email };
 
-  redirect("/admin/anfragen");
+  redirect(zielNachAnmeldung(formData.get("weiter")));
 }
 
 // Abmelden: Supabase löscht die Anmelde-Cookies, dann zurück zur Anmeldung.

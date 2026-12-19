@@ -8,6 +8,8 @@ const punkte = [
   { href: "#dienstleistungen", text: "dienstleistungen" },
   { href: "#referenzen", text: "referenzen" },
   { href: "#ueber-mich", text: "über mich" },
+  // Für Sofie: zur Anmeldung, danach direkt zu „Wohnungen“ (INN-27)
+  { href: "/anmelden?weiter=wohnungen", text: "anmelden" },
 ];
 
 // Drop-down-Menü rechts im Kopf-Balken (nur auf der Website).

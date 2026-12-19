@@ -22,3 +22,8 @@ export async function pruefeAdmin() {
   if (!supabase) redirect("/anmelden");
   return supabase;
 }
+
+/** Wohin nach der Anmeldung? Nur diese festen Ziele – eine fremde Adresse im Link wird nie übernommen. */
+export function zielNachAnmeldung(weiter: unknown) {
+  return weiter === "wohnungen" || weiter === "/admin/wohnungen" ? "/admin/wohnungen" : "/admin/anfragen";
+}

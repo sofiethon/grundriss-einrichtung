@@ -7,11 +7,13 @@ import { anmelden, type AnmeldeZustand } from "@/app/anmelden/actions";
 const START: AnmeldeZustand = { meldung: null, email: "" };
 
 // Anmeldeformular wie im Figma-Login: Pill-Felder in Background 02, dunkler runder Pfeil-Knopf.
-export default function AnmeldeFormular() {
+export default function AnmeldeFormular({ ziel }: { ziel: string }) {
   const [zustand, absenden, laeuft] = useActionState(anmelden, START);
 
   return (
     <form action={absenden} className="mt-8">
+      {/* Wohin es nach der Anmeldung geht; der Server nimmt nur feste Ziele an */}
+      <input type="hidden" name="weiter" value={ziel} />
       <label htmlFor="email" className="sr-only">
         E-Mail
       </label>
