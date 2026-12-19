@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { gateway, generateText } from "ai";
 import sharp from "sharp";
 import { anweisungstext, istStil, LEEREN, type RedesignAntwort, type Stil } from "@/lib/redesign";
+import { adminZugang } from "@/lib/admin";
 import { besucherKuerzel, grenzen } from "@/lib/kostenbremse";
 import type { RedesignFoto, Wohnung } from "@/lib/wohnung";
 import { findeRedesignFoto, ladeFotoDatei } from "@/lib/wohnung-daten";
@@ -80,11 +81,14 @@ export async function POST(request: Request) {
   }
   const server = createClient(supabaseUrl, secretKey, { auth: { persistSession: false } });
 
-  // 5. Kostenbremse: Die Datenbank zählt und entscheidet in einem Schritt
+  // 5. Kostenbremse: Die Datenbank zählt und entscheidet in einem Schritt.
+  // Für Sofie (angemeldet und in admins, geprüft über die Anmeldung in den Cookies – nie über ein Feld aus dem Browser)
+  // gilt die Grenze pro Besucher*in nicht, die Tagesgrenze schon (INN-29).
   const { besucher: grenzeBesucher, tag: grenzeTag } = grenzen();
+  const istAdmin = (await adminZugang()) !== null;
   const { data: buchung, error: buchungsFehler } = await server.rpc("ki_kontingent_buchen", {
     besucher_hash: besucherKuerzel(request.headers, salt),
-    grenze_besucher: grenzeBesucher,
+    grenze_besucher: istAdmin ? grenzeTag : grenzeBesucher,
     grenze_tag: grenzeTag,
   });
   if (buchungsFehler || !buchung) {
@@ -139,6 +143,9 @@ async function vorhandenesBild(
 
 /** Lädt das Foto aus dem Dateispeicher „wohnungen“ dieses Projekts, verkleinert es bei Bedarf und lässt es neu einrichten. */
 async function neuEinrichten(foto: RedesignFoto, stil: Stil, signal: AbortSignal) {
+  // Nur am eigenen Rechner: REDESIGN_TEST_FEHLER=industrial lässt diesen Stil scheitern (Test „ein Bild scheitert“, INN-29)
+  if (process.env.NODE_ENV === "development" && process.env.REDESIGN_TEST_FEHLER === stil)
+    throw new Error("Testfehler (REDESIGN_TEST_FEHLER)");
   // Pfad kommt aus der Datenbank, nie aus dem Browser (INN-26)
   const original = await ladeFotoDatei(foto);
   const eingang = await sharp(original)
