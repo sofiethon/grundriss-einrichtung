@@ -1,6 +1,8 @@
 {
   "hinweis": "3D-Modell von Top 7, abgelesen aus public/wohnung/top-7/grundriss.svg (1 Einheit im Plan = 1 cm). Wände als Mittellinie mit Dicke und Türöffnungen (von–bis entlang der Wand). Möbel: Grundfläche und Ausrichtung wie im Plan, Höhe aus wohnung-top-7.json (hoehe_cm), außer wo ein Teil eine eigene Höhe hat.",
   "wandhoehe_cm": 100,
+  "raumhoehe_cm": 260,
+  "rundblicke": [],
   "boden": { "x": 30, "y": 30, "b": 640, "t": 940 },
   "waende": [
     { "x1": 30, "y1": 30, "x2": 670, "y2": 30, "dicke": 12, "oeffnungen": [] },
