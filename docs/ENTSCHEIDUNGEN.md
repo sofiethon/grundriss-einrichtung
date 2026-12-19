@@ -27,3 +27,5 @@
 - 2026-12-19 — Rundblick: Ich rendere mit Enscape (ein Rundum-Bild 8192 × 4096, keine Würfelbilder); nach 10 Sekunden ohne Bild kommt das einfache Modell — Entscheidung Sofie beim Start von INN-13
 - 2026-12-19 — AI Gateway mit eigenem Schlüssel aus meinem Vercel-Team (AI_GATEWAY_API_KEY, nur bei Vercel als Secret und in .env.local), Budget 10 $ im Monat am Schlüssel; ersetzt die Anmeldung über das OIDC-Token und den Schlüssel von Markus (18.12.) — Entscheidung Sofie, 19.12.
 - 2026-12-12 — Paket zod für die Prüfung von Eingaben — Entscheidung Markus, 12.12.; kein externer Dienst
+- 2026-12-12 — Paket @supabase/ssr für die Anmeldung über Cookies — Entscheidung Markus, 12.12.; kein externer Dienst
+- 2026-12-19 — Anmeldung (INN-25): nur Sofies Konto, Registrierung in Supabase aus; ADMIN_EMAIL nur in .env.local und bei Vercel (Typ Config); Zugang zu /admin nur mit Zeile in der Tabelle admins, geprüft über private.ist_admin() (eigener Bereich „private“, damit die Funktion nicht über die Website aufrufbar ist) — Entscheidung Markus, 12.12., Bereich nach Supabase-Doku
