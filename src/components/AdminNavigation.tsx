@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Oben im Verwaltungsbereich (INN-27): „Anfragen“ und „Wohnungen“, der offene Bereich ist dunkel unterstrichen.
+// Oben im Verwaltungsbereich (INN-27, INN-29): „Anfragen“, „Wohnungen“ und „Designs“, der offene Bereich ist dunkel unterstrichen.
 const BEREICHE = [
   { href: "/admin/anfragen", text: "Anfragen" },
   { href: "/admin/wohnungen", text: "Wohnungen" },
+  { href: "/admin/designs", text: "Designs" },
 ];
 
 export default function AdminNavigation() {
