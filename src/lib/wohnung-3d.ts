@@ -19,8 +19,29 @@ export type Wand = {
   oeffnungen: number[][];
 };
 
+/**
+ * Rundum-Bild eines Raums (INN-13), gerendert aus Rhino/Enscape von einem festen Standpunkt.
+ * x, y im Plan (cm); blick_grad = Richtung der Bildmitte, 0 = Plan nach oben, im Uhrzeigersinn.
+ */
+export type Rundblick = {
+  id: string;
+  /** Raumname wie in wohnung-top-7.json – nur dessen Möbel bekommen eine Nummer */
+  raum: string;
+  /** Kleine Fassung, die das Handy lädt (4096 × 2048, höchstens 1,5 MB) */
+  bild: string;
+  /** Original aus Enscape (8192 × 4096), bleibt im Projekt */
+  original: string;
+  x: number;
+  y: number;
+  kamerahoehe_cm: number;
+  blick_grad: number;
+};
+
 export type Modell3D = {
   wandhoehe_cm: number;
+  /** Echte Raumhöhe, nur für den Rundblick (das Modell zeigt Wände auf wandhoehe_cm angeschnitten) */
+  raumhoehe_cm: number;
+  rundblicke: Rundblick[];
   boden: { x: number; y: number; b: number; t: number };
   waende: Wand[];
   /** Teile je Möbelstück, Schlüssel = id aus wohnung-top-7.json */
