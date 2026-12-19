@@ -40,7 +40,7 @@ export default function Grundriss({ wohnung }: { wohnung: Wohnung }) {
         style={{ aspectRatio: `${wohnung.grundriss_breite} / ${wohnung.grundriss_hoehe}` }}
       >
         <Image
-          src={wohnung.grundriss}
+          src={wohnung.grundriss!}
           alt=""
           fill
           sizes="(max-width: 448px) 100vw, 416px"
@@ -49,16 +49,20 @@ export default function Grundriss({ wohnung }: { wohnung: Wohnung }) {
         />
 
         <ul aria-label="Räume">
-          {wohnung.raeume.map((raum) => (
-            <li
-              key={raum.name}
-              className="pointer-events-none absolute text-small leading-tight"
-              style={{ left: links(raum.beschriftung.x), top: oben(raum.beschriftung.y) }}
-            >
-              <span className="block">{raum.name}</span>
-              <span className="block">{flaeche(raum.flaeche_m2)}</span>
-            </li>
-          ))}
+          {/* Nur Räume mit Position im Plan (INN-26: label_x, label_y dürfen fehlen) */}
+          {wohnung.raeume.map(
+            (raum) =>
+              raum.beschriftung && (
+                <li
+                  key={raum.name}
+                  className="pointer-events-none absolute text-small leading-tight"
+                  style={{ left: links(raum.beschriftung.x), top: oben(raum.beschriftung.y) }}
+                >
+                  <span className="block">{raum.name}</span>
+                  {raum.flaeche_m2 !== null && <span className="block">{flaeche(raum.flaeche_m2)}</span>}
+                </li>
+              ),
+          )}
         </ul>
 
         <ul aria-label="Möbel">

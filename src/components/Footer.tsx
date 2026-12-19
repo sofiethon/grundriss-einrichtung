@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGezeigtesDesign } from "@/lib/gezeigtes-design";
-import { wohnungAusPfad } from "@/lib/wohnung";
+import { useAktuelleWohnung } from "@/lib/aktuelle-wohnung";
+import { slugAusPfad } from "@/lib/wohnung";
 
 // Fuß-Balken wie im Figma-Screen „3D Space“: Background 02, oben abgerundet.
 // Links: auf der Wohnungsseite „Über mich“ (zur Website), auf der Website „Ihr Grundriss“ (zurück zu Top 7).
@@ -13,7 +14,9 @@ import { wohnungAusPfad } from "@/lib/wohnung";
 export default function Footer() {
   const pfad = usePathname();
   const aufWebsite = pfad === "/";
-  const wohnung = wohnungAusPfad(pfad);
+  // Auf einer Wohnung nur, wenn die Seite sie gemeldet hat – „Diese Wohnung gibt es hier nicht.“ meldet keine (INN-26)
+  const aktuelle = useAktuelleWohnung();
+  const wohnung = aktuelle && slugAusPfad(pfad) === aktuelle.slug ? aktuelle : null;
   const aufWohnung = wohnung !== null;
   const aufRedesign = aufWohnung && pfad.endsWith("/redesign");
   const gezeigtesDesign = useGezeigtesDesign();
@@ -29,7 +32,7 @@ export default function Footer() {
             Ihr Grundriss
           </Link>
         ) : aufRedesign ? (
-          <Link href={`/wohnung/${wohnung.id}`} className="flex min-h-11 items-center text-body">
+          <Link href={`/wohnung/${wohnung.slug}`} className="flex min-h-11 items-center text-body">
             Zur Wohnung
           </Link>
         ) : (

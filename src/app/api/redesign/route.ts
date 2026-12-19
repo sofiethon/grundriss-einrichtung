@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { gateway, generateText } from "ai";
 import sharp from "sharp";
 import { anweisungstext, istStil, LEEREN, type RedesignAntwort, type Stil } from "@/lib/redesign";
 import { besucherKuerzel, grenzen } from "@/lib/kostenbremse";
-import { findeRedesignFoto, type RedesignFoto, type Wohnung } from "@/lib/wohnung";
+import type { RedesignFoto, Wohnung } from "@/lib/wohnung";
+import { findeRedesignFoto, ladeFotoDatei } from "@/lib/wohnung-daten";
 
 // POST /api/redesign (INN-21): ein Raumfoto in einem Stil neu einrichten.
 // Läuft nur am Server. Nimmt nur foto_id und stil an – nie eine Bildadresse aus dem Browser.
@@ -40,7 +39,9 @@ export async function POST(request: Request) {
     return antwort({ status: "abgelehnt" }, 400);
   const { foto_id: fotoId, stil } = eingabe as { foto_id: unknown; stil: unknown };
   if (typeof fotoId !== "string" || !istStil(stil)) return antwort({ status: "abgelehnt" }, 400);
-  const treffer = findeRedesignFoto(fotoId);
+  // Nur Fotos veröffentlichter Wohnungen aus der Datenbank, mit raumtyp und keep (INN-26)
+  const treffer = await findeRedesignFoto(fotoId);
+  if (treffer === "fehler") return antwort({ status: "fehler" }, 500);
   if (!treffer) return antwort({ status: "abgelehnt" }, 400);
   const { wohnung, foto } = treffer;
   // „Raum leeren“ nur bei eingerichteten Fotos (INN-22) – ein leeres Foto lässt sich nicht leeren
@@ -136,13 +137,10 @@ async function vorhandenesBild(
   return data ? { id: data.id, bild: supabase.storage.from(BUCKET).getPublicUrl(data.bild_pfad).data.publicUrl } : null;
 }
 
-/** Liest das Foto aus den eigenen Projektdateien (public/), verkleinert es bei Bedarf und lässt es neu einrichten. */
+/** Lädt das Foto aus dem Dateispeicher „wohnungen“ dieses Projekts, verkleinert es bei Bedarf und lässt es neu einrichten. */
 async function neuEinrichten(foto: RedesignFoto, stil: Stil, signal: AbortSignal) {
-  // Nur Pfade aus den eigenen Wohnungsdaten, und nur innerhalb von public/
-  const ordner = path.join(process.cwd(), "public");
-  const datei = path.join(ordner, foto.datei);
-  if (!datei.startsWith(ordner + path.sep)) throw new Error("Fotopfad außerhalb von public/");
-  const original = await readFile(datei);
+  // Pfad kommt aus der Datenbank, nie aus dem Browser (INN-26)
+  const original = await ladeFotoDatei(foto);
   const eingang = await sharp(original)
     .resize(EINGANG_MAX_PX, EINGANG_MAX_PX, { fit: "inside", withoutEnlargement: true })
     .jpeg({ quality: 90 })

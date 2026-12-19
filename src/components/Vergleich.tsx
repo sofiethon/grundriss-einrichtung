@@ -12,7 +12,7 @@ import { useReactCompareSlider } from "react-compare-slider/hooks";
 export const BILD_GROESSE = "(max-width: 448px) 100vw, 416px";
 
 type Props = {
-  /** Adresse des Fotos, z. B. /wohnung/top-7/wohnzimmer-sofa.jpg */
+  /** Adresse des Fotos, z. B. aus dem Dateispeicher „wohnungen“ */
   foto: string;
   /** „Wohnzimmer“ – Alt-Text des Fotos */
   raum: string;

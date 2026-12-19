@@ -3,13 +3,15 @@
 import { usePathname } from "next/navigation";
 import Menue from "@/components/Menue";
 import { abmelden } from "@/app/anmelden/actions";
-import { wohnungAusPfad } from "@/lib/wohnung";
+import { useAktuelleWohnung } from "@/lib/aktuelle-wohnung";
+import { slugAusPfad } from "@/lib/wohnung";
 
 // Rechts im Kopf, je nach Seite: auf der Website das Menü, auf der Wohnungsseite „Top 7 · 2 Zimmer · 60 m²“,
 // unter /admin „Abmelden“ (INN-25).
 
 export default function HeaderTitel() {
   const pfad = usePathname();
+  const wohnung = useAktuelleWohnung();
   if (pfad === "/") return <Menue />;
   if (pfad.startsWith("/admin")) {
     return (
@@ -20,7 +22,7 @@ export default function HeaderTitel() {
       </form>
     );
   }
-  const titel = wohnungAusPfad(pfad)?.titel;
-  if (!titel) return null;
-  return <p className="truncate text-body">{titel}</p>;
+  // Titel nur, wenn die offene Seite genau diese Wohnung gemeldet hat (INN-26)
+  if (!wohnung || slugAusPfad(pfad) !== wohnung.slug) return null;
+  return <p className="truncate text-body">{wohnung.titel}</p>;
 }

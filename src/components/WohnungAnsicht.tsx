@@ -24,7 +24,13 @@ const AUSWEICH_TEXT: Record<Ausweichgrund, string> = {
 };
 
 // Grundriss mit Umschalter „2D / 3D“ (INN-12); in 3D die Wahl „Rundblick / Modell“ (INN-13).
-export default function WohnungAnsicht({ wohnung }: { wohnung: Wohnung }) {
+// Ohne 3D-Modell (jede Wohnung außer Top 7, INN-26) nur der Grundriss, kein Umschalter.
+export default function WohnungAnsicht({ wohnung, mit3D }: { wohnung: Wohnung; mit3D: boolean }) {
+  if (!mit3D) return <Grundriss wohnung={wohnung} />;
+  return <MitUmschalter wohnung={wohnung} />;
+}
+
+function MitUmschalter({ wohnung }: { wohnung: Wohnung }) {
   // Erst ein Raum mit Rundblick (Wohnzimmer); ohne Eintrag in den Daten gibt es keine Wahl
   const rundblick = modellTop7.rundblicke[0] ?? null;
   const [ansicht, setAnsicht] = useState<Ansicht>("2d");

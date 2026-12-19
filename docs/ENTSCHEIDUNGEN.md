@@ -10,7 +10,7 @@
 - 2026-12-12 — Die Oberfläche siezt die Besucher*innen („Ihre Anfrage …“, „Bitte tragen Sie …“); das gilt statt des Duzens aus CLAUDE.md — Entscheidung der Product Ownerin bei den Akzeptanzkriterien von INN-3
 - 2026-12-12 — Kein externer Dienst in Slice 1, nur Next.js, Supabase und Vercel — kein Issue (INN-1 bis INN-3) braucht mehr
 - 2026-12-12 — Anfragen aus „Beratung ausmachen“ (INN-3) liegen in einer Supabase-Tabelle; Sofie sieht sie im Supabase-Dashboard, kein eigener Admin-Bildschirm — einfachste Lösung, kostenlos, nichts Neues
-- 2026-12-12 — Wohnung, Fotos und Grundriss sind feste Dateien im Projekt (aus beispieldaten/produkt-1), nicht in Supabase Storage — wenige feste Dateien, Möbelmarkierungen bleiben unverändert
+- 2026-12-12 — Wohnungen, Räume, Fotos und Möbel liegen in Supabase (Tabellen und Dateispeicher wohnungen); öffentlich lesbar ist nur, was zu einer veröffentlichten Wohnung gehört. — Entscheidung Markus, 12.12.; Voraussetzung für mehrere Wohnungen
 - 2026-12-12 — Der QR-Code der Visitenkarte entsteht mit einem kostenlosen QR-Generator im Browser, außerhalb der App, nach dem ersten Deploy — gehört aufs Papier, nicht in die App
 - 2026-12-12 — Headline der Website in Domine Medium (Google Fonts) statt Superclarendon — Superclarendon ist keine freie Web-Schrift; Domine kommt ihr am nächsten, kein neuer Dienst (INN-2)
 - 2026-12-12 — Supabase-Projekt grundriss-einrichtung (Projekt-ID vcmhpvjcjnbcfsmdhcwi, Region eu-central-1). Claude arbeitet über den Supabase-MCP nur in diesem Projekt. — Datenbank für INN-3
