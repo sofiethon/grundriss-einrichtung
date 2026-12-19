@@ -56,12 +56,24 @@ function grenzeText(grenze: number, erzeugt: number, gesamt: number) {
   return `Für heute ist die Grenze von ${grenze} Bildern erreicht. ${erzeugt} von ${gesamt} erzeugt.`;
 }
 
+/** Adresse für die Wahl: ohne Raum heißt „Alle Räume“ */
+function filterHref(slug: string, raum?: string) {
+  const suche = new URLSearchParams({ wohnung: slug });
+  if (raum) suche.set("raum", raum);
+  return `/admin/designs?${suche.toString()}`;
+}
+
 export default function DesignsVerwaltung({
   wohnungen,
   nutzung,
+  wohnungWahl,
+  raumWahl,
 }: {
   wohnungen: WohnungGruppe[];
   nutzung: Nutzung | null;
+  /** Aus der Adresse (?wohnung=…&raum=…) – unbekannte Werte fallen auf die erste Wohnung und „Alle Räume“ zurück */
+  wohnungWahl?: string;
+  raumWahl?: string;
 }) {
   const router = useRouter();
   const [laeufe, setLaeufe] = useState<Record<string, Lauf>>({});
@@ -69,6 +81,11 @@ export default function DesignsVerwaltung({
   const irgendeinLauf = Object.values(laeufe).some((l) => l.laeuft);
 
   const alleFotos = wohnungen.flatMap((w) => w.fotos);
+  // INN-60: nur eine Wohnung und – wenn gewählt – nur ein Raum
+  const wohnung = wohnungen.find((w) => w.slug === wohnungWahl) ?? wohnungen[0];
+  const raeume = wohnung ? [...new Set(wohnung.fotos.map((f) => f.raum))] : [];
+  const raum = raumWahl && raeume.includes(raumWahl) ? raumWahl : undefined;
+  const fotos = wohnung ? wohnung.fotos.filter((f) => !raum || f.raum === raum) : [];
   const offenesFoto = offen ? alleFotos.find((f) => f.id === offen.fotoId) : undefined;
   const offenesDesign = offen ? offenesFoto?.designs.find((d) => d.id === offen.designId) : undefined;
 
@@ -122,7 +139,7 @@ export default function DesignsVerwaltung({
     router.refresh();
   }
 
-  if (wohnungen.length === 0) {
+  if (!wohnung) {
     return (
       <p className="mt-6 text-body leading-snug">
         Noch keine Wohnungen.{" "}
@@ -137,46 +154,66 @@ export default function DesignsVerwaltung({
     <>
       <Zahlen nutzung={nutzung} />
 
-      <ul className="mt-8 flex flex-col gap-12">
-        {wohnungen.map((w, wi) => (
-          <li key={w.slug}>
-            <article aria-labelledby={`wohnung-${w.slug}`}>
-              <h2 id={`wohnung-${w.slug}`} className="text-subtitle-mobile leading-snug">
-                {w.titel}
-              </h2>
-              {!w.veroeffentlicht && (
-                <p className="mt-2 text-small leading-snug text-muted">
-                  Entwurf – neue Bilder entstehen erst, wenn die Wohnung veröffentlicht ist.
-                </p>
-              )}
-              {w.fotos.length === 0 ? (
-                <p className="mt-4 text-body leading-snug">
-                  Diese Wohnung hat noch kein Foto fürs Redesign.{" "}
-                  <Link href={`/admin/wohnungen/${w.slug}`} className="underline underline-offset-2">
-                    Fotos bearbeiten
-                  </Link>
-                </p>
-              ) : (
-                <ul className="mt-6 flex flex-col gap-10">
-                  {w.fotos.map((f, i) => (
-                    <li key={f.id}>
-                      <FotoBereich
-                        foto={f}
-                        nr={i + 1}
-                        erstes={wi === 0 && i === 0}
-                        lauf={laeufe[f.id]}
-                        gesperrt={irgendeinLauf}
-                        onOeffnen={(d) => setOffen({ fotoId: f.id, designId: d.id })}
-                        onFehlende={() => fehlendeErzeugen(f)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </article>
-          </li>
-        ))}
-      </ul>
+      <nav aria-label="Wohnung und Raum wählen" className="mt-6 flex flex-col gap-3">
+        <FilterReihe
+          label="Wohnung"
+          eintraege={wohnungen.map((w) => ({
+            key: w.slug,
+            // „Top 7 · 2 Zimmer · 60 m²“ → „Top 7“; der ganze Titel steht darunter als Überschrift
+            text: w.titel.split(" · ")[0] || w.titel,
+            href: filterHref(w.slug),
+            gewaehlt: w.slug === wohnung.slug,
+          }))}
+        />
+        <FilterReihe
+          label="Raum"
+          eintraege={[
+            { key: "alle", text: "Alle Räume", href: filterHref(wohnung.slug), gewaehlt: !raum },
+            ...raeume.map((r) => ({
+              key: r,
+              text: r,
+              href: filterHref(wohnung.slug, r),
+              gewaehlt: r === raum,
+            })),
+          ]}
+        />
+      </nav>
+
+      <article aria-labelledby={`wohnung-${wohnung.slug}`} className="mt-8">
+        <h2 id={`wohnung-${wohnung.slug}`} className="text-subtitle-mobile leading-snug">
+          {wohnung.titel}
+          {raum ? ` · ${raum}` : ""}
+        </h2>
+        {!wohnung.veroeffentlicht && (
+          <p className="mt-2 text-small leading-snug text-muted">
+            Entwurf – neue Bilder entstehen erst, wenn die Wohnung veröffentlicht ist.
+          </p>
+        )}
+        {fotos.length === 0 ? (
+          <p className="mt-4 text-body leading-snug">
+            Diese Wohnung hat noch kein Foto fürs Redesign.{" "}
+            <Link href={`/admin/wohnungen/${wohnung.slug}`} className="underline underline-offset-2">
+              Fotos bearbeiten
+            </Link>
+          </p>
+        ) : (
+          <ul className="mt-6 flex flex-col gap-10">
+            {fotos.map((f, i) => (
+              <li key={f.id}>
+                <FotoBereich
+                  foto={f}
+                  nr={wohnung.fotos.indexOf(f) + 1}
+                  erstes={i === 0}
+                  lauf={laeufe[f.id]}
+                  gesperrt={irgendeinLauf}
+                  onOeffnen={(d) => setOffen({ fotoId: f.id, designId: d.id })}
+                  onFehlende={() => fehlendeErzeugen(f)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
 
       {offen && offenesFoto && (
         <Grossansicht
@@ -189,6 +226,30 @@ export default function DesignsVerwaltung({
         />
       )}
     </>
+  );
+}
+
+type FilterEintrag = { key: string; text: string; href: string; gewaehlt: boolean };
+
+/** Eine Reihe zum Wählen (INN-60): am Handy seitlich wischbar, die Wahl steht in der Adresse */
+function FilterReihe({ label, eintraege }: { label: string; eintraege: FilterEintrag[] }) {
+  return (
+    <ul aria-label={label} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      {eintraege.map((e) => (
+        <li key={e.key} className="shrink-0">
+          <Link
+            href={e.href}
+            scroll={false}
+            aria-current={e.gewaehlt ? "true" : undefined}
+            className={`flex min-h-11 items-center rounded-full border border-foreground px-5 text-body whitespace-nowrap ${
+              e.gewaehlt ? "bg-foreground text-background" : "hover:bg-surface"
+            }`}
+          >
+            {e.text}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
