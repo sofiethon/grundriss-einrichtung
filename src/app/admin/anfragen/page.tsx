@@ -22,7 +22,7 @@ type Zeile = {
   stil: string | null;
   erledigt: boolean;
   // Nur sichtbare Designs kommen mit (Regel „Sichtbare Designs lesen“) – ausgeblendet: kein Bild
-  designs: { id: string; bild_pfad: string } | null;
+  designs: { id: string; bild_pfad: string; wunsch: string | null } | null;
 };
 
 export default async function AnfragenSeite() {
@@ -31,7 +31,7 @@ export default async function AnfragenSeite() {
   const [{ data, error }, { data: wohnungen }] = await Promise.all([
     supabase
       .from("beratungsanfragen")
-      .select("id, termin, name, telefon, wohnung, raum, stil, erledigt, designs(id, bild_pfad)")
+      .select("id, termin, name, telefon, wohnung, raum, stil, erledigt, designs(id, bild_pfad, wunsch)")
       .order("erstellt_am", { ascending: false })
       .returns<Zeile[]>(),
     // Titel der Wohnungen aus der Datenbank (INN-26) – als Admin auch unveröffentlichte
@@ -118,6 +118,8 @@ function AnfrageKarte({
         </a>
 
         {designZeile && <p className="mt-1 text-sm text-muted">{designZeile}</p>}
+        {/* Eigener Wunsch (INN-30) unter dem Stilnamen – kommt über das Design */}
+        {a.designs?.wunsch && <p className="mt-1 text-sm leading-snug">Wunsch: „{a.designs.wunsch}“</p>}
         {a.designs && (
           <Link
             href={`/design/${a.designs.id}`}

@@ -49,9 +49,11 @@ export default async function DesignSeite(props: Props) {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-4 pb-8">
-      <h1 className="mb-4 text-subtitle-mobile leading-snug">
+      <h1 className={`${design.wunsch ? "" : "mb-4 "}text-subtitle-mobile leading-snug`}>
         {design.raum} · {design.stilName}
       </h1>
+      {/* Eigener Wunsch (INN-30) unter dem Stilnamen */}
+      {design.wunsch && <p className="mt-1 mb-4 text-small leading-snug text-muted">Wunsch: „{design.wunsch}“</p>}
 
       {/* Das Bild in voller Breite im Seitenverhältnis des Fotos (3 : 2), mit Vorher/Nachher-Regler */}
       <div className="relative aspect-[3/2] overflow-hidden bg-surface">
