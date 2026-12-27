@@ -6,7 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MoebelAnzeige } from "@/components/Grundriss";
 import Hinweis from "@/components/Hinweis3D";
 import type { Wohnung } from "@/lib/wohnung";
-import { modellTop7, type Teil, type Wand } from "@/lib/wohnung-3d";
+import { modell3D, type Teil, type Wand } from "@/lib/wohnung-3d";
 
 // 3D-Ansicht der Wohnung als Arbeitsmodell (INN-12): Boden, Wände auf 1 m angeschnitten,
 // Möbel als einfache Körper. Mit einem Finger drehen, mit zwei Fingern vergrößern.
@@ -43,7 +43,8 @@ export default function Grundriss3D({ wohnung, onZurueck }: { wohnung: Wohnung; 
   useEffect(() => {
     const behaelter = behaelterRef.current;
     const leinwand = leinwandRef.current;
-    if (!geht || !behaelter || !leinwand) return;
+    const modell = modell3D(wohnung.id);
+    if (!geht || !behaelter || !leinwand || !modell) return;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -75,7 +76,7 @@ export default function Grundriss3D({ wohnung, onZurueck }: { wohnung: Wohnung; 
     szene.add(sonne);
 
     // Mitte des Plans liegt im Ursprung
-    const { boden } = modellTop7;
+    const { boden } = modell;
     const mx = (boden.x + boden.b / 2) * CM;
     const mz = (boden.y + boden.t / 2) * CM;
     const px = (x: number) => x * CM - mx;
@@ -104,8 +105,8 @@ export default function Grundriss3D({ wohnung, onZurueck }: { wohnung: Wohnung; 
     // Wände, auf 1 m angeschnitten, mit Lücken an den Türen
     const wandMat = new THREE.MeshLambertMaterial({ color: farben.wand });
     entsorgen.push(wandMat);
-    const wandH = modellTop7.wandhoehe_cm * CM;
-    for (const w of modellTop7.waende) {
+    const wandH = modell.wandhoehe_cm * CM;
+    for (const w of modell.waende) {
       for (const [von, bis] of wandStuecke(w)) {
         const waagrecht = w.y1 === w.y2;
         // Wandstücke um die halbe Dicke verlängern, damit die Ecken geschlossen sind
@@ -122,7 +123,7 @@ export default function Grundriss3D({ wohnung, onZurueck }: { wohnung: Wohnung; 
     // Möbel als einfache Körper; je Möbelstück ein eigenes Material, damit es rot werden kann
     const moebelMats = new Map<number, THREE.MeshLambertMaterial>();
     for (const m of wohnung.moebel) {
-      const teile = modellTop7.moebel[m.id] ?? [];
+      const teile = modell.moebel[m.id] ?? [];
       const mat = new THREE.MeshLambertMaterial({ color: farben.moebel });
       entsorgen.push(mat);
       moebelMats.set(m.nr, mat);
@@ -239,7 +240,7 @@ export default function Grundriss3D({ wohnung, onZurueck }: { wohnung: Wohnung; 
     <>
       <div
         ref={behaelterRef}
-        className="relative aspect-[4/5] w-full touch-none overflow-hidden rounded-xl bg-background select-none"
+        className="relative isolate aspect-[4/5] w-full touch-none overflow-hidden rounded-xl bg-background select-none"
       >
         <div ref={leinwandRef} className="absolute inset-0" />
         <ul aria-label="Möbel">

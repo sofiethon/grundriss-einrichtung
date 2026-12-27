@@ -171,14 +171,17 @@ export async function ladeProjekte(): Promise<Projekt[] | "fehler"> {
     console.error("Projekte: nicht lesbar:", error.code, error.message);
     return "fehler";
   }
-  return data.map((z) => ({
-    slug: z.slug,
-    titel: z.titel,
-    zimmer: z.zimmer,
-    flaeche_m2: Number(z.flaeche_m2),
-    beispiel: z.beispiel,
-    foto: z.fotos[0] ? adresse(supabase, z.fotos[0].pfad) : null,
-  }));
+  return data
+    .map((z) => ({
+      slug: z.slug,
+      titel: z.titel,
+      zimmer: z.zimmer,
+      flaeche_m2: Number(z.flaeche_m2),
+      beispiel: z.beispiel,
+      foto: z.fotos[0] ? adresse(supabase, z.fotos[0].pfad) : null,
+    }))
+    // Nach Nummer statt nach Alphabet: „Top 3“ vor „Top 12“ (die Datenbank sortiert „Top 12“ vor „Top 3“)
+    .sort((a, b) => Number(a.beispiel) - Number(b.beispiel) || a.titel.localeCompare(b.titel, "de", { numeric: true }));
 }
 
 /** Wie ladeWohnung, aber „nicht erreichbar“ zählt als „gibt es nicht“ – für Stellen ohne eigene Fehlermeldung. */

@@ -1,0 +1,166 @@
+{
+  "hinweis": "Erzeugt aus dem gezeichneten 2D-Grundriss (1 Einheit = 1 cm). Wände auf 1 m angeschnitten, Türen als Lücken.",
+  "wandhoehe_cm": 100,
+  "boden": {
+    "x": 30,
+    "y": 30,
+    "b": 560,
+    "t": 680
+  },
+  "waende": [
+    {
+      "x1": 30,
+      "y1": 30,
+      "x2": 590,
+      "y2": 30,
+      "dicke": 12,
+      "oeffnungen": []
+    },
+    {
+      "x1": 590,
+      "y1": 30,
+      "x2": 590,
+      "y2": 710,
+      "dicke": 12,
+      "oeffnungen": []
+    },
+    {
+      "x1": 30,
+      "y1": 710,
+      "x2": 590,
+      "y2": 710,
+      "dicke": 12,
+      "oeffnungen": [
+        [
+          275,
+          365
+        ]
+      ]
+    },
+    {
+      "x1": 30,
+      "y1": 30,
+      "x2": 30,
+      "y2": 710,
+      "dicke": 12,
+      "oeffnungen": []
+    },
+    {
+      "x1": 30,
+      "y1": 430,
+      "x2": 590,
+      "y2": 430,
+      "dicke": 8,
+      "oeffnungen": [
+        [
+          290,
+          370
+        ]
+      ]
+    },
+    {
+      "x1": 250,
+      "y1": 430,
+      "x2": 250,
+      "y2": 710,
+      "dicke": 8,
+      "oeffnungen": [
+        [
+          470,
+          550
+        ]
+      ]
+    },
+    {
+      "x1": 390,
+      "y1": 430,
+      "x2": 390,
+      "y2": 710,
+      "dicke": 8,
+      "oeffnungen": [
+        [
+          600,
+          680
+        ]
+      ]
+    }
+  ],
+  "moebel": {
+    "top-3-sofa": [
+      {
+        "form": "quader",
+        "x": 36,
+        "y": 110,
+        "b": 95,
+        "t": 220
+      }
+    ],
+    "top-3-couchtisch": [
+      {
+        "form": "zylinder",
+        "x": 200,
+        "y": 220,
+        "r": 35
+      }
+    ],
+    "top-3-bistrotisch": [
+      {
+        "form": "zylinder",
+        "x": 300,
+        "y": 100,
+        "r": 30
+      },
+      {
+        "form": "quader",
+        "x": 239,
+        "y": 82,
+        "b": 30,
+        "t": 36,
+        "h": 45
+      },
+      {
+        "form": "quader",
+        "x": 331,
+        "y": 82,
+        "b": 30,
+        "t": 36,
+        "h": 45
+      }
+    ],
+    "top-3-bett": [
+      {
+        "form": "quader",
+        "x": 384,
+        "y": 150,
+        "b": 200,
+        "t": 160
+      }
+    ],
+    "top-3-nachttisch": [
+      {
+        "form": "zylinder",
+        "x": 562,
+        "y": 122,
+        "r": 20
+      }
+    ],
+    "top-3-kleiderschrank": [
+      {
+        "form": "quader",
+        "x": 420,
+        "y": 366,
+        "b": 160,
+        "t": 60
+      }
+    ],
+    "top-3-kuechenzeile": [
+      {
+        "form": "quader",
+        "x": 36,
+        "y": 440,
+        "b": 60,
+        "t": 260
+      }
+    ]
+  }
+}

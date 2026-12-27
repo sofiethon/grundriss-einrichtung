@@ -1,0 +1,271 @@
+{
+  "hinweis": "Erzeugt aus dem gezeichneten 2D-Grundriss (1 Einheit = 1 cm). Wände auf 1 m angeschnitten, Türen als Lücken.",
+  "wandhoehe_cm": 100,
+  "boden": {
+    "x": 30,
+    "y": 30,
+    "b": 1000,
+    "t": 850
+  },
+  "waende": [
+    {
+      "x1": 30,
+      "y1": 30,
+      "x2": 1030,
+      "y2": 30,
+      "dicke": 12,
+      "oeffnungen": []
+    },
+    {
+      "x1": 1030,
+      "y1": 30,
+      "x2": 1030,
+      "y2": 880,
+      "dicke": 12,
+      "oeffnungen": [
+        [
+          360,
+          450
+        ]
+      ]
+    },
+    {
+      "x1": 30,
+      "y1": 880,
+      "x2": 1030,
+      "y2": 880,
+      "dicke": 12,
+      "oeffnungen": []
+    },
+    {
+      "x1": 30,
+      "y1": 30,
+      "x2": 30,
+      "y2": 880,
+      "dicke": 12,
+      "oeffnungen": []
+    },
+    {
+      "x1": 560,
+      "y1": 30,
+      "x2": 560,
+      "y2": 480,
+      "dicke": 8,
+      "oeffnungen": [
+        [
+          365,
+          445
+        ]
+      ]
+    },
+    {
+      "x1": 560,
+      "y1": 330,
+      "x2": 1030,
+      "y2": 330,
+      "dicke": 8,
+      "oeffnungen": [
+        [
+          600,
+          680
+        ],
+        [
+          900,
+          970
+        ]
+      ]
+    },
+    {
+      "x1": 800,
+      "y1": 30,
+      "x2": 800,
+      "y2": 330,
+      "dicke": 8,
+      "oeffnungen": []
+    },
+    {
+      "x1": 30,
+      "y1": 480,
+      "x2": 1030,
+      "y2": 480,
+      "dicke": 8,
+      "oeffnungen": [
+        [
+          600,
+          680
+        ],
+        [
+          910,
+          980
+        ],
+        [
+          330,
+          410
+        ]
+      ]
+    },
+    {
+      "x1": 430,
+      "y1": 480,
+      "x2": 430,
+      "y2": 880,
+      "dicke": 8,
+      "oeffnungen": []
+    },
+    {
+      "x1": 780,
+      "y1": 480,
+      "x2": 780,
+      "y2": 880,
+      "dicke": 8,
+      "oeffnungen": []
+    }
+  ],
+  "moebel": {
+    "top-15-sofa": [
+      {
+        "form": "quader",
+        "x": 36,
+        "y": 120,
+        "b": 95,
+        "t": 240
+      }
+    ],
+    "top-15-couchtisch": [
+      {
+        "form": "zylinder",
+        "x": 210,
+        "y": 240,
+        "r": 40
+      }
+    ],
+    "top-15-sessel": [
+      {
+        "form": "quader",
+        "x": 300,
+        "y": 200,
+        "b": 75,
+        "t": 80
+      }
+    ],
+    "top-15-sideboard": [
+      {
+        "form": "quader",
+        "x": 100,
+        "y": 429,
+        "b": 180,
+        "t": 45
+      }
+    ],
+    "top-15-esstisch": [
+      {
+        "form": "zylinder",
+        "x": 450,
+        "y": 135,
+        "r": 50
+      },
+      {
+        "form": "quader",
+        "x": 430,
+        "y": 39,
+        "b": 40,
+        "t": 40,
+        "h": 45
+      },
+      {
+        "form": "quader",
+        "x": 506,
+        "y": 115,
+        "b": 40,
+        "t": 40,
+        "h": 45
+      },
+      {
+        "form": "quader",
+        "x": 430,
+        "y": 191,
+        "b": 40,
+        "t": 40,
+        "h": 45
+      },
+      {
+        "form": "quader",
+        "x": 354,
+        "y": 115,
+        "b": 40,
+        "t": 40,
+        "h": 45
+      }
+    ],
+    "top-15-kuechenzeile": [
+      {
+        "form": "quader",
+        "x": 580,
+        "y": 36,
+        "b": 210,
+        "t": 60
+      }
+    ],
+    "top-15-bett": [
+      {
+        "form": "quader",
+        "x": 226,
+        "y": 600,
+        "b": 200,
+        "t": 160
+      }
+    ],
+    "top-15-nachttisch": [
+      {
+        "form": "quader",
+        "x": 381,
+        "y": 765,
+        "b": 45,
+        "t": 45
+      }
+    ],
+    "top-15-kleiderschrank": [
+      {
+        "form": "quader",
+        "x": 60,
+        "y": 486,
+        "b": 200,
+        "t": 60
+      }
+    ],
+    "top-15-kinderbett": [
+      {
+        "form": "quader",
+        "x": 684,
+        "y": 560,
+        "b": 90,
+        "t": 200
+      }
+    ],
+    "top-15-schreibtisch": [
+      {
+        "form": "quader",
+        "x": 540,
+        "y": 814,
+        "b": 140,
+        "t": 60
+      },
+      {
+        "form": "zylinder",
+        "x": 610,
+        "y": 784,
+        "r": 22,
+        "h": 45
+      }
+    ],
+    "top-15-kommode": [
+      {
+        "form": "quader",
+        "x": 440,
+        "y": 829,
+        "b": 80,
+        "t": 45
+      }
+    ]
+  }
+}

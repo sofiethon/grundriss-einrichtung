@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { istRedesignFoto, type Foto } from "@/lib/wohnung";
 
 // Raumfotos als Reihe zum Wischen (INN-20): ein Foto füllt die Breite, es rastet immer ganz ein
-// (CSS-Scroll-Snap, kein Karussell-Paket). Darunter Raumname und „1 / 5“.
+// (CSS-Scroll-Snap, kein Karussell-Paket). Darunter Raumname und „1 / 5“ mit Pfeilen zum Blättern ohne Wischen.
 // Nur das erste Foto lädt sofort, die anderen erst beim Wischen – jeweils eines voraus,
 // damit beim Wischen kein leerer Platzhalter erscheint.
 export default function FotoReihe({
@@ -53,6 +54,15 @@ export default function FotoReihe({
 
   if (fotos.length === 0) return null;
 
+  // Pfeil-Knöpfe: am Computer ohne Wischen zum nächsten oder vorigen Foto.
+  // Das Scrollen löst dasselbe aus wie Wischen (Foto laden, Zähler weiterzählen).
+  function blaettern(richtung: 1 | -1) {
+    const reihe = reiheRef.current;
+    if (!reihe) return;
+    const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reihe.scrollTo({ left: (aktuell + richtung) * reihe.clientWidth, behavior: ruhig ? "auto" : "smooth" });
+  }
+
   return (
     <section aria-label="Fotos der Wohnung">
       {/* Mit der Tastatur erreichbar, damit man auch mit den Pfeiltasten blättern kann */}
@@ -84,12 +94,36 @@ export default function FotoReihe({
         </ul>
       </div>
 
-      <div className="mt-2 flex items-baseline justify-between gap-4 text-small text-muted">
+      <div className="mt-1 flex items-center justify-between gap-4 text-small text-muted">
         <p>{fotos[aktuell].raum}</p>
-        <p aria-live="polite">
-          <span className="sr-only">Foto </span>
-          {aktuell + 1} / {fotos.length}
-        </p>
+        <div className="flex items-center">
+          {fotos.length > 1 && (
+            <button
+              type="button"
+              onClick={() => blaettern(-1)}
+              disabled={aktuell === 0}
+              aria-label="Voriges Foto"
+              className="flex size-11 items-center justify-center text-foreground disabled:opacity-30"
+            >
+              <ChevronLeft aria-hidden="true" size={18} strokeWidth={1.25} />
+            </button>
+          )}
+          <p aria-live="polite">
+            <span className="sr-only">Foto </span>
+            {aktuell + 1} / {fotos.length}
+          </p>
+          {fotos.length > 1 && (
+            <button
+              type="button"
+              onClick={() => blaettern(1)}
+              disabled={aktuell === fotos.length - 1}
+              aria-label="Nächstes Foto"
+              className="-mr-3 flex size-11 items-center justify-center text-foreground disabled:opacity-30"
+            >
+              <ChevronRight aria-hidden="true" size={18} strokeWidth={1.25} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Redesign (INN-21): nur unter Fotos, die dafür taugen – Küche und Flur nicht */}
