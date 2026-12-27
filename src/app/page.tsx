@@ -42,24 +42,14 @@ export default function Home() {
       </h1>
       <p className="mt-5 text-body leading-snug text-muted">{website.angebot}</p>
 
-      {/* Knöpfe zum Grundriss – das Menü sitzt im Kopf-Balken */}
-      <div className="mt-10 flex flex-wrap gap-3 sm:mt-12">
-        <Link
-          href="/wohnung/top-7"
-          className="inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background"
-        >
-          Grundriss von Top 7 öffnen
-          <ArrowRight size={18} strokeWidth={1.25} />
-        </Link>
-        {/* Eigenen Grundriss hochladen und in 3D ansehen (INN-13) */}
-        <Link
-          href="/eigener-grundriss"
-          className="inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background"
-        >
-          Eigenen Grundriss ansehen
-          <ArrowRight size={18} strokeWidth={1.25} />
-        </Link>
-      </div>
+      {/* Knopf zum Grundriss – das Menü sitzt im Kopf-Balken */}
+      <Link
+        href="/wohnung/top-7"
+        className="mt-10 inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background sm:mt-12"
+      >
+        Grundriss von Top 7 öffnen
+        <ArrowRight size={18} strokeWidth={1.25} />
+      </Link>
 
       <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-24 scroll-mt-24 sm:mt-32">
         <h2 id="dienstleistungen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">

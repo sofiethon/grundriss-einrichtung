@@ -5,15 +5,12 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MoebelAnzeige } from "@/components/Grundriss";
 import Hinweis from "@/components/Hinweis3D";
-import type { Moebel } from "@/lib/wohnung";
-import type { Modell3D, Teil, Wand } from "@/lib/wohnung-3d";
+import type { Wohnung } from "@/lib/wohnung";
+import { modellTop7, type Teil, type Wand } from "@/lib/wohnung-3d";
 
-// 3D-Ansicht einer Wohnung als Arbeitsmodell (INN-12): Boden, Wände auf 1 m angeschnitten,
+// 3D-Ansicht der Wohnung als Arbeitsmodell (INN-12): Boden, Wände auf 1 m angeschnitten,
 // Möbel als einfache Körper. Mit einem Finger drehen, mit zwei Fingern vergrößern.
 // Nummern wie im 2D-Grundriss; ein Tipp öffnet dieselbe Anzeige und färbt das Möbelstück rot.
-// Auch für den selbst nachgezeichneten Grundriss (INN-13): dann ohne Möbel, Wände auch schräg.
-
-const KEINE_MOEBEL: Moebel[] = [];
 
 const CM = 0.01; // Plan-Einheit (cm) → Meter in der Szene
 
@@ -31,17 +28,7 @@ function webglMoeglich() {
   }
 }
 
-export default function Grundriss3D({
-  modell,
-  moebel = KEINE_MOEBEL,
-  onZurueck,
-  zurueckText,
-}: {
-  modell: Modell3D;
-  moebel?: Moebel[];
-  onZurueck: () => void;
-  zurueckText?: string;
-}) {
+export default function Grundriss3D({ wohnung, onZurueck }: { wohnung: Wohnung; onZurueck: () => void }) {
   const behaelterRef = useRef<HTMLDivElement>(null);
   const leinwandRef = useRef<HTMLDivElement>(null);
   const nummerRefs = useRef(new Map<number, HTMLLIElement>());
@@ -50,7 +37,7 @@ export default function Grundriss3D({
   const [aktivNr, setAktivNr] = useState<number | null>(null);
   // Nur im Browser gerendert (erst nach dem Tipp auf „3D“), darum ist document hier da
   const [geht, setGeht] = useState(webglMoeglich);
-  const aktiv = moebel.find((m) => m.nr === aktivNr) ?? null;
+  const aktiv = wohnung.moebel.find((m) => m.nr === aktivNr) ?? null;
 
   // Szene einmal aufbauen
   useEffect(() => {
@@ -88,7 +75,7 @@ export default function Grundriss3D({
     szene.add(sonne);
 
     // Mitte des Plans liegt im Ursprung
-    const { boden } = modell;
+    const { boden } = modellTop7;
     const mx = (boden.x + boden.b / 2) * CM;
     const mz = (boden.y + boden.t / 2) * CM;
     const px = (x: number) => x * CM - mx;
@@ -110,44 +97,32 @@ export default function Grundriss3D({
     // Boden
     const bodenMat = new THREE.MeshLambertMaterial({ color: farben.boden });
     entsorgen.push(bodenMat);
-    if (modell.bodenUmriss && modell.bodenUmriss.length >= 3) {
-      // Umriss in der Ebene zeichnen und flach auf den Boden legen (Plan-y zeigt in der Szene nach vorne)
-      const form = new THREE.Shape(modell.bodenUmriss.map((p) => new THREE.Vector2(px(p.x), -pz(p.y))));
-      const bodenMesh = koerper(new THREE.ShapeGeometry(form), bodenMat);
-      bodenMesh.rotation.x = -Math.PI / 2;
-      szene.add(bodenMesh);
-    } else {
-      const bodenMesh = koerper(new THREE.BoxGeometry(boden.b * CM, 0.02, boden.t * CM), bodenMat);
-      bodenMesh.position.set(0, -0.01, 0);
-      szene.add(bodenMesh);
-    }
+    const bodenMesh = koerper(new THREE.BoxGeometry(boden.b * CM, 0.02, boden.t * CM), bodenMat);
+    bodenMesh.position.set(0, -0.01, 0);
+    szene.add(bodenMesh);
 
     // Wände, auf 1 m angeschnitten, mit Lücken an den Türen
     const wandMat = new THREE.MeshLambertMaterial({ color: farben.wand });
     entsorgen.push(wandMat);
-    const wandH = modell.wandhoehe_cm * CM;
-    for (const w of modell.waende) {
-      const dx = w.x2 - w.x1;
-      const dy = w.y2 - w.y1;
-      const wandLaenge = Math.hypot(dx, dy);
-      if (wandLaenge === 0) continue;
-      const winkel = Math.atan2(dy, dx);
-      for (const [t0, t1] of wandStuecke(w)) {
+    const wandH = modellTop7.wandhoehe_cm * CM;
+    for (const w of modellTop7.waende) {
+      for (const [von, bis] of wandStuecke(w)) {
+        const waagrecht = w.y1 === w.y2;
         // Wandstücke um die halbe Dicke verlängern, damit die Ecken geschlossen sind
-        const len = (t1 - t0) * wandLaenge * CM;
+        const len = (bis - von) * CM;
         const d = w.dicke * CM;
-        const mesh = koerper(new THREE.BoxGeometry(len + d, wandH, d), wandMat);
-        const tm = (t0 + t1) / 2;
-        mesh.position.set(px(w.x1 + dx * tm), wandH / 2, pz(w.y1 + dy * tm));
-        mesh.rotation.y = -winkel;
+        const geo = waagrecht ? new THREE.BoxGeometry(len + d, wandH, d) : new THREE.BoxGeometry(d, wandH, len + d);
+        const mesh = koerper(geo, wandMat);
+        const mitte = (von + bis) / 2;
+        mesh.position.set(waagrecht ? px(mitte) : px(w.x1), wandH / 2, waagrecht ? pz(w.y1) : pz(mitte));
         szene.add(mesh);
       }
     }
 
     // Möbel als einfache Körper; je Möbelstück ein eigenes Material, damit es rot werden kann
     const moebelMats = new Map<number, THREE.MeshLambertMaterial>();
-    for (const m of moebel) {
-      const teile = modell.moebel[m.id] ?? [];
+    for (const m of wohnung.moebel) {
+      const teile = modellTop7.moebel[m.id] ?? [];
       const mat = new THREE.MeshLambertMaterial({ color: farben.moebel });
       entsorgen.push(mat);
       moebelMats.set(m.nr, mat);
@@ -198,7 +173,7 @@ export default function Grundriss3D({
     function nummernSetzen() {
       const b = behaelter!.clientWidth;
       const h = behaelter!.clientHeight;
-      for (const m of moebel) {
+      for (const m of wohnung.moebel) {
         const el = nummerRefs.current.get(m.nr);
         if (!el) continue;
         v.set(px(m.pin.x), m.hoehe_cm * CM, pz(m.pin.y));
@@ -239,7 +214,7 @@ export default function Grundriss3D({
       renderer.domElement.remove();
       faerbenRef.current = () => {};
     };
-  }, [modell, moebel, geht]);
+  }, [wohnung, geht]);
 
   // Angetipptes Möbelstück rot färben
   useEffect(() => {
@@ -257,13 +232,7 @@ export default function Grundriss3D({
   }, [aktivNr]);
 
   if (!geht) {
-    return (
-      <Hinweis
-        text="Ihr Gerät kann die 3D-Ansicht leider nicht darstellen."
-        onZurueck={onZurueck}
-        zurueckText={zurueckText}
-      />
-    );
+    return <Hinweis text="Ihr Gerät kann die 3D-Ansicht leider nicht darstellen." onZurueck={onZurueck} />;
   }
 
   return (
@@ -274,7 +243,7 @@ export default function Grundriss3D({
       >
         <div ref={leinwandRef} className="absolute inset-0" />
         <ul aria-label="Möbel">
-          {moebel.map((m) => {
+          {wohnung.moebel.map((m) => {
             const istAktiv = m.nr === aktivNr;
             return (
               <li
@@ -311,8 +280,7 @@ export default function Grundriss3D({
       </div>
 
       <p className="mt-4 text-sm text-muted">
-        Mit einem Finger drehen, mit zwei Fingern vergrößern.
-        {moebel.length > 0 && " Tippen Sie auf eine Nummer, um Foto und Maße zu sehen."}
+        Mit einem Finger drehen, mit zwei Fingern vergrößern. Tippen Sie auf eine Nummer, um Foto und Maße zu sehen.
       </p>
 
       {/* Platz unter dem Modell, damit man bei offener Anzeige bis ganz nach unten scrollen kann */}
@@ -323,26 +291,18 @@ export default function Grundriss3D({
   );
 }
 
-/**
- * Wand ohne Türöffnungen in Stücke zerlegen, als Anteile 0…1 von (x1, y1) nach (x2, y2).
- * Öffnungen stehen als [von, bis] auf der Achse, entlang der die Wand vor allem läuft
- * (x bei eher waagrechten, y bei eher senkrechten Wänden) – bei geraden Wänden wie bisher.
- */
+/** Wand ohne Türöffnungen in Stücke [von, bis] entlang der Wand zerlegen */
 function wandStuecke(w: Wand): [number, number][] {
-  const waagrecht = Math.abs(w.x2 - w.x1) >= Math.abs(w.y2 - w.y1);
-  const a1 = waagrecht ? w.x1 : w.y1;
-  const a2 = waagrecht ? w.x2 : w.y2;
-  const anteil = (v: number) => Math.min(1, Math.max(0, (v - a1) / (a2 - a1)));
-  const luecken = w.oeffnungen
-    .map(([von, bis]) => [anteil(von), anteil(bis)].sort((p, q) => p - q) as [number, number])
-    .sort((p, q) => p[0] - q[0]);
+  const waagrecht = w.y1 === w.y2;
+  const start = waagrecht ? Math.min(w.x1, w.x2) : Math.min(w.y1, w.y2);
+  const ende = waagrecht ? Math.max(w.x1, w.x2) : Math.max(w.y1, w.y2);
   const stuecke: [number, number][] = [];
-  let pos = 0;
-  for (const [von, bis] of luecken) {
+  let pos = start;
+  for (const [von, bis] of [...w.oeffnungen].sort((a, b) => a[0] - b[0])) {
     if (von > pos) stuecke.push([pos, von]);
-    pos = Math.max(pos, bis);
+    pos = bis;
   }
-  if (pos < 1) stuecke.push([pos, 1]);
+  if (pos < ende) stuecke.push([pos, ende]);
   return stuecke;
 }
 
