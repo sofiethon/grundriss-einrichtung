@@ -1,6 +1,6 @@
 # Produkt-Brief — Grundriss & Einrichtungsberatung
 
-**Stand:** 12.12.2026 — aus Brief und Miro (Tag 1–4) zusammengeführt
+**Stand:** 27.12.2026 — Brainstorming: „Zu den Projekten“ (INN-62) ergänzt; zuvor 12.12. aus Brief und Miro (Tag 1–4)
 
 ## 1. Für wen?
 Käufer*innen einer gestagten Wohnung, nach der Schlüsselübergabe. Zum Beispiel: eine Käuferin, die die Wohnung auch deshalb gekauft hat, weil sie bei der Besichtigung eingerichtet war. Jetzt ist die Wohnung leer, und sie will es wieder so haben – abends am Sofa, eine Woche nach der Schlüsselübergabe.
@@ -25,6 +25,7 @@ Eine Website, auf der Käufer*innen einer gestagten Wohnung über den Link auf d
 - Startseite: Dienstleistungen lesen, Referenzen anschauen
 - Grundriss der eigenen Wohnung ansehen: Möbelstück antippen und Maße sehen
 - Beratung buchen: Datum wählen, Name und Telefonnummer eintragen, Anfrage abschicken, Bestätigung sehen
+- Zu den Projekten: Referenzen zeigen meine umgesetzten Wohnungen als Karten, jede öffnet die Wohnungsseite mit Redesign, Grundriss und 3D (INN-62)
 
 **Später:** Beratung und gemeinsamer Möbeleinkauf, um das Staging nachzubauen (Usage Story: Slice 2).
 
