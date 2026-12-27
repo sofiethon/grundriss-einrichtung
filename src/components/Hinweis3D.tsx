@@ -1,5 +1,13 @@
-// Kurzer Hinweis im Platz der 3D-Ansicht (lädt noch / geht nicht), mit einem Tipp zurück zu 2D (INN-12).
-export default function Hinweis({ text, onZurueck }: { text: string; onZurueck: () => void }) {
+// Kurzer Hinweis im Platz der 3D-Ansicht (lädt noch / geht nicht), mit einem Tipp zurück (INN-12).
+export default function Hinweis({
+  text,
+  onZurueck,
+  zurueckText = "Zurück zu 2D",
+}: {
+  text: string;
+  onZurueck: () => void;
+  zurueckText?: string;
+}) {
   return (
     <div
       role="status"
@@ -7,7 +15,7 @@ export default function Hinweis({ text, onZurueck }: { text: string; onZurueck: 
     >
       <p className="text-body leading-snug">{text}</p>
       <button type="button" onClick={onZurueck} className="min-h-11 rounded-full bg-foreground px-5 text-body text-background">
-        Zurück zu 2D
+        {zurueckText}
       </button>
     </div>
   );
