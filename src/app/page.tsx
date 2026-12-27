@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import ReferenzPaar from "@/components/ReferenzPaar";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import ProjektKarte from "@/components/ProjektKarte";
 import website from "@/data/website.json";
+import { ladeProjekte } from "@/lib/wohnung-daten";
 
 export const metadata: Metadata = {
   title: website.angebot,
 };
 
 // Meine Website: Aufbau wie Figma „Main“ (Bild, Menü, Headline), darunter Dienstleistungen,
-// Referenzen und „Über mich“ wie Figma „Main-About“.
-export default function Home() {
+// Referenzen (meine veröffentlichten Wohnungen, INN-62) und „Über mich“ wie Figma „Main-About“.
+export default async function Home() {
+  const projekte = await ladeProjekte();
+
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-12">
       {/* Großes Interior-Bild aus Figma; festes Seitenverhältnis wie im Entwurf (392 × 286) */}
@@ -42,14 +45,14 @@ export default function Home() {
       </h1>
       <p className="mt-5 text-body leading-snug text-muted">{website.angebot}</p>
 
-      {/* Knopf zum Grundriss – das Menü sitzt im Kopf-Balken */}
-      <Link
-        href="/wohnung/top-7"
+      {/* Knopf zu den Referenzen (INN-62) – springt auf derselben Seite nach unten; das Menü sitzt im Kopf-Balken */}
+      <a
+        href="#referenzen"
         className="mt-10 inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background sm:mt-12"
       >
-        Grundriss von Top 7 öffnen
-        <ArrowRight size={18} strokeWidth={1.25} />
-      </Link>
+        Zu den Projekten
+        <ArrowDown size={18} strokeWidth={1.25} />
+      </a>
 
       <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-24 scroll-mt-24 sm:mt-32">
         <h2 id="dienstleistungen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
@@ -65,7 +68,7 @@ export default function Home() {
           ))}
         </ul>
 
-        {/* Zur Beratung (INN-3) – gleicher Knopf wie „Grundriss von Top 7 öffnen“.
+        {/* Zur Beratung (INN-3) – gleicher Knopf wie „Zu den Projekten“.
             Die Abschlusslinie des Abschnitts liegt unter dem Knopf (20 px Luft wie bei den Referenzen). */}
         <div className="border-b border-line pt-3 pb-5">
           <Link
@@ -82,45 +85,35 @@ export default function Home() {
         <h2 id="referenzen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Referenzen
         </h2>
-        {/* Linie unten wie nach den Dienstleistungen (20 px unter dem letzten Text) */}
-        <ul className="mt-6 grid gap-6 border-b border-line pb-5 sm:grid-cols-3">
-          {/* Bildpaare mit Regler (INN-31) zuerst, über die ganze Breite */}
-          {website.referenzPaare.map((p) => (
-            <li key={p.leer} className="sm:col-span-3">
-              <ReferenzPaar titel={p.titel} leer={p.leer} eingerichtet={p.eingerichtet} />
-            </li>
-          ))}
-          {/* Referenzen ohne Paar: Karte mit einem Foto wie bisher */}
-          {website.referenzen.map((r) => (
-            <li key={r.foto}>
-              <article>
-                {/* Fester Rahmen 3:2 mit Hintergrundfläche: Die Seite springt nicht, wenn das Foto spät lädt */}
-                <div className="relative aspect-[3/2] overflow-hidden bg-surface">
-                  <Image
-                    src={r.foto}
-                    alt=""
-                    fill
-                    sizes="(min-width: 640px) 320px, 100vw"
-                    className="object-cover"
-                  />
-                </div>
-                <h3 className="mt-3 text-body leading-snug">{r.text}</h3>
-              </article>
-            </li>
-          ))}
-        </ul>
+        {/* Jede veröffentlichte Wohnung als Karte (INN-62); Linie unten wie nach den Dienstleistungen */}
+        {projekte === "fehler" ? (
+          <p className="mt-6 border-b border-line pb-5 text-body leading-snug text-muted">
+            Die Projekte lassen sich gerade nicht laden. Bitte versuchen Sie es später noch einmal.
+          </p>
+        ) : projekte.length === 0 ? (
+          <div className="mt-6 border-b border-line pb-5">
+            <p className="text-body leading-snug text-muted">Hier stehen bald meine ersten Projekte.</p>
+            <Link
+              href="/beratung"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 text-body underline underline-offset-4 hover:no-underline"
+            >
+              Beratung buchen
+              <ArrowRight size={18} strokeWidth={1.25} />
+            </Link>
+          </div>
+        ) : (
+          <ul className="mt-6 grid gap-6 border-b border-line pb-5 sm:grid-cols-3">
+            {projekte.map((p) => (
+              <li key={p.slug}>
+                <ProjektKarte projekt={p} />
+              </li>
+            ))}
+          </ul>
+        )}
 
-        {/* Hinweis unter den Referenzen (INN-31); der Link zeigt eine Beispielwohnung */}
         <p className="mt-5 text-body leading-snug text-muted">
           Ihre eigene Wohnung neu einrichten: Öffnen Sie den Link auf meiner Visitenkarte.
         </p>
-        <Link
-          href="/wohnung/top-7"
-          className="mt-2 inline-flex min-h-11 items-center gap-2 text-body underline underline-offset-4 hover:no-underline"
-        >
-          Beispiel ansehen: Top 7
-          <ArrowRight size={18} strokeWidth={1.25} />
-        </Link>
       </section>
 
       <section id="ueber-mich" aria-labelledby="ueber-mich-titel" className="mt-16 scroll-mt-24">

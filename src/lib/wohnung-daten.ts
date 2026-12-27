@@ -134,6 +134,53 @@ export const ladeWohnung = cache(async (slug: string): Promise<Wohnung | null | 
   return data ? alsWohnung(supabase, data) : null;
 });
 
+/** Eine Wohnung als Karte bei den Referenzen der Startseite (INN-62) */
+export type Projekt = {
+  slug: string;
+  titel: string;
+  zimmer: number;
+  flaeche_m2: number;
+  beispiel: boolean;
+  /** Erstes Foto der Wohnung als Vorschau; null, wenn sie noch keins hat */
+  foto: string | null;
+};
+
+/**
+ * Alle veröffentlichten Wohnungen für die Referenzen: zuerst meine eigenen, die Beispielwohnung zuletzt.
+ * Ohne Anmeldung gibt die Datenbank ohnehin nur veröffentlichte heraus; der Filter macht es zusätzlich sichtbar.
+ * "fehler" = Datenbank nicht erreichbar.
+ */
+export async function ladeProjekte(): Promise<Projekt[] | "fehler"> {
+  await connection();
+  const supabase = lesezugang();
+  if (!supabase) return "fehler";
+
+  const { data, error } = await supabase
+    .from("wohnungen")
+    .select("slug, titel, zimmer, flaeche_m2, beispiel, fotos (pfad, reihenfolge)")
+    .eq("veroeffentlicht", true)
+    .order("beispiel")
+    .order("titel")
+    .order("reihenfolge", { referencedTable: "fotos" })
+    .limit(1, { referencedTable: "fotos" })
+    .overrideTypes<
+      { slug: string; titel: string; zimmer: number; flaeche_m2: number; beispiel: boolean; fotos: { pfad: string }[] }[],
+      { merge: false }
+    >();
+  if (error) {
+    console.error("Projekte: nicht lesbar:", error.code, error.message);
+    return "fehler";
+  }
+  return data.map((z) => ({
+    slug: z.slug,
+    titel: z.titel,
+    zimmer: z.zimmer,
+    flaeche_m2: Number(z.flaeche_m2),
+    beispiel: z.beispiel,
+    foto: z.fotos[0] ? adresse(supabase, z.fotos[0].pfad) : null,
+  }));
+}
+
 /** Wie ladeWohnung, aber „nicht erreichbar“ zählt als „gibt es nicht“ – für Stellen ohne eigene Fehlermeldung. */
 export async function findeWohnung(slug: string): Promise<Wohnung | null> {
   const wohnung = await ladeWohnung(slug);
