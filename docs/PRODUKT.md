@@ -1,6 +1,6 @@
 # Produkt-Brief — Grundriss & Einrichtungsberatung
 
-**Stand:** 12.12.2026 — aus Brief und Miro (Tag 1–4) zusammengeführt
+**Stand:** 27.12.2026 — Rhino-Rundblick gestrichen; Käufer*innen laden ihren Grundriss selbst hoch und sehen ihn in 3D (INN-13, INN-57)
 
 ## 1. Für wen?
 Käufer*innen einer gestagten Wohnung, nach der Schlüsselübergabe. Zum Beispiel: eine Käuferin, die die Wohnung auch deshalb gekauft hat, weil sie bei der Besichtigung eingerichtet war. Jetzt ist die Wohnung leer, und sie will es wieder so haben – abends am Sofa, eine Woche nach der Schlüsselübergabe.
@@ -16,17 +16,20 @@ Eine Website, auf der Käufer*innen einer gestagten Wohnung über den Link auf d
 *(Zusammengesetzt aus Usage Story „Kernaufgabe“ und Outcome Slice 1.)*
 
 ## 4. Was macht es NICHT?
-- Keine 3D-Software, kein Einrichtungsspiel, kein Grundriss-Editor (Möbel selbst verschieben)
+- Keine 3D-Software, kein Einrichtungsspiel, kein Grundriss-Editor (Möbel selbst verschieben). Erlaubt ist nur das Nachzeichnen der Wände auf dem eigenen Grundriss.
+- Kein Rhino, kein Enscape, keine Rundum-Bilder
 - Kein Möbelhaus / Möbelhändler: keine Preise, keine Kauf-Links
-- Keine AR-Funktion, keine Immobilien-Inserate, keine Zahlungsprozesse, kein Login
+- Keine AR-Funktion, keine Immobilien-Inserate, keine Zahlungsprozesse, kein Login (Käufer*innen öffnen ihr Modell über einen privaten Link)
 
 ## 5. Was gehört ins MVP? (3–5 Stichworte)
 - Link/QR-Code auf der Visitenkarte führt zur eigenen Wohnung
 - Startseite: Dienstleistungen lesen, Referenzen anschauen
 - Grundriss der eigenen Wohnung ansehen: Möbelstück antippen und Maße sehen
 - Beratung buchen: Datum wählen, Name und Telefonnummer eintragen, Anfrage abschicken, Bestätigung sehen
+- Eigenen Grundriss hochladen, Wände nachzeichnen und als 3D-Modell ansehen (INN-13)
+- Hochgeladene Grundrisse speichern, per privatem Link wieder öffnen und im Admin ansehen (INN-57)
 
-**Später:** Beratung und gemeinsamer Möbeleinkauf, um das Staging nachzubauen (Usage Story: Slice 2).
+**Später:** Beratung und gemeinsamer Möbeleinkauf, um das Staging nachzubauen (Usage Story: Slice 2). KI erkennt die Wände im hochgeladenen Grundriss automatisch (braucht einen neuen externen Dienst). Möbel ins eigene Modell setzen. Beratung direkt aus dem eigenen Modell buchen.
 
 ## 6. Woran merken wir, dass es funktioniert?
 Wir glauben, dass sich Menschen künftig wohler fühlen, gerne Gäste zu sich nach Hause einladen und generell gerne zu Hause sind.
