@@ -1,10 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Läuft vor /admin und /anmelden (INN-25):
+// Läuft vor /admin, /kundenportal (INN-63) und /anmelden (INN-25):
 // 1. frischt die Anmeldung auf (neue Cookies, damit man nicht plötzlich abgemeldet ist),
-// 2. schickt alle, die nicht angemeldet sind, von /admin nach /anmelden – bevor die Seite etwas zeigt.
-// Das ist nur die erste Tür: Jede Seite und jede Server Action unter /admin prüft selbst noch einmal (lib/admin.ts).
+// 2. schickt alle, die nicht angemeldet sind, von /admin und /kundenportal nach /anmelden – bevor die Seite etwas zeigt.
+// Das ist nur die erste Tür: Jede Seite und jede Server Action prüft selbst noch einmal (lib/admin.ts, lib/kundinnen.ts).
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -31,7 +31,8 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const angemeldet = Boolean(data?.claims);
 
-  if (!angemeldet && request.nextUrl.pathname.startsWith("/admin")) {
+  const geschuetzt = ["/admin", "/kundenportal"].some((p) => request.nextUrl.pathname.startsWith(p));
+  if (!angemeldet && geschuetzt) {
     const url = request.nextUrl.clone();
     url.pathname = "/anmelden";
     url.search = "";
@@ -44,5 +45,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/anmelden"],
+  matcher: ["/admin/:path*", "/kundenportal/:path*", "/anmelden"],
 };

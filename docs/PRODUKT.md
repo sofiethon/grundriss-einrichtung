@@ -1,6 +1,6 @@
 # Produkt-Brief — Grundriss & Einrichtungsberatung
 
-**Stand:** 28.12.2026 — Brainstorming: Kundenportal (INN-63 bis INN-65) ergänzt, wartet auf Zustimmung von Markus; zuvor 27.12. „Zu den Projekten“ (INN-62), 12.12. aus Brief und Miro (Tag 1–4)
+**Stand:** 28.12.2026 — Kundenportal (INN-63 bis INN-65), Markus hat am 28.12. zugestimmt; zuvor 27.12. „Zu den Projekten“ (INN-62), 12.12. aus Brief und Miro (Tag 1–4)
 
 ## 1. Für wen?
 Käufer*innen einer gestagten Wohnung, nach der Schlüsselübergabe. Zum Beispiel: eine Käuferin, die die Wohnung auch deshalb gekauft hat, weil sie bei der Besichtigung eingerichtet war. Jetzt ist die Wohnung leer, und sie will es wieder so haben – abends am Sofa, eine Woche nach der Schlüsselübergabe.
