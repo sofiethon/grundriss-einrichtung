@@ -1,6 +1,6 @@
 # Produkt-Brief — Grundriss & Einrichtungsberatung
 
-**Stand:** 27.12.2026 — Brainstorming: „Zu den Projekten“ (INN-62) ergänzt; zuvor 12.12. aus Brief und Miro (Tag 1–4)
+**Stand:** 28.12.2026 — Brainstorming: Kundenportal (INN-63 bis INN-65) ergänzt, wartet auf Zustimmung von Markus; zuvor 27.12. „Zu den Projekten“ (INN-62), 12.12. aus Brief und Miro (Tag 1–4)
 
 ## 1. Für wen?
 Käufer*innen einer gestagten Wohnung, nach der Schlüsselübergabe. Zum Beispiel: eine Käuferin, die die Wohnung auch deshalb gekauft hat, weil sie bei der Besichtigung eingerichtet war. Jetzt ist die Wohnung leer, und sie will es wieder so haben – abends am Sofa, eine Woche nach der Schlüsselübergabe.
@@ -18,7 +18,7 @@ Eine Website, auf der Käufer*innen einer gestagten Wohnung über den Link auf d
 ## 4. Was macht es NICHT?
 - Keine 3D-Software, kein Einrichtungsspiel, kein Grundriss-Editor (Möbel selbst verschieben)
 - Kein Möbelhaus / Möbelhändler: keine Preise, keine Kauf-Links
-- Keine AR-Funktion, keine Immobilien-Inserate, keine Zahlungsprozesse, kein Login
+- Keine AR-Funktion, keine Immobilien-Inserate, keine Zahlungsprozesse, kein offener Login: nur Kund*innen, die ich einlade, haben ein Konto (Kundenportal)
 
 ## 5. Was gehört ins MVP? (3–5 Stichworte)
 - Link/QR-Code auf der Visitenkarte führt zur eigenen Wohnung
@@ -26,8 +26,11 @@ Eine Website, auf der Käufer*innen einer gestagten Wohnung über den Link auf d
 - Grundriss der eigenen Wohnung ansehen: Möbelstück antippen und Maße sehen
 - Beratung buchen: Datum wählen, Name und Telefonnummer eintragen, Anfrage abschicken, Bestätigung sehen
 - Zu den Projekten: Referenzen zeigen meine umgesetzten Wohnungen als Karten, jede öffnet die Wohnungsseite mit Redesign, Grundriss und 3D (INN-62)
+- Kundenportal: Ich lade Kund*innen ein, sie setzen ihr Passwort und melden sich an (INN-63)
+- Kundenportal: Kund*innen laden ihren Grundriss hoch, ich sehe ihn im Admin (INN-64)
+- Kundenportal: Ich stelle Unterlagen bereit, jede Kundin sieht nur ihre eigenen (INN-65)
 
-**Später:** Beratung und gemeinsamer Möbeleinkauf, um das Staging nachzubauen (Usage Story: Slice 2).
+**Später:** Beratung und gemeinsamer Möbeleinkauf, um das Staging nachzubauen (Usage Story: Slice 2). Kundenportal: eigenen Beratungstermin sehen, mit „In meinen Kalender“. Kundenportal: Projektstand als Schrittleiste (Anfrage → Beratung → Entwurf → Einkauf → Fertig).
 
 ## 6. Woran merken wir, dass es funktioniert?
 Wir glauben, dass sich Menschen künftig wohler fühlen, gerne Gäste zu sich nach Hause einladen und generell gerne zu Hause sind.
