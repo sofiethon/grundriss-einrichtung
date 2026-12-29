@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { kundinZugang, serverZugang } from "@/lib/kundinnen";
+import { GRUNDRISS_ARTEN, GRUNDRISS_BUCKET, GRUNDRISS_MAX_BYTES } from "@/lib/grundriss-hochladen";
 
 // „Passwort festlegen“ (INN-63): nach dem Link aus der Einladungs-Mail ist die Kundin schon angemeldet.
 // Sie setzt ihr Passwort, danach steht sie in Sofies Liste mit „aktiv“.
@@ -53,4 +54,56 @@ export async function passwortFestlegen(_vorher: PasswortZustand, formData: Form
   }
 
   redirect("/kundenportal");
+}
+
+// „Ihr Grundriss“ (INN-64): Der Browser lädt die Datei direkt in den privaten Dateispeicher „grundrisse“,
+// in den Ordner der Kundin (das erlauben nur die Regeln des Dateispeichers). Danach trägt der Server sie hier ein –
+// die Tabelle grundrisse darf nur der Server schreiben. Größe und Dateiart liest er aus dem Dateispeicher, nicht aus dem Aufruf.
+
+const ENDUNGEN = Object.values(GRUNDRISS_ARTEN).join("|");
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+
+const grundrissSchema = z.object({
+  pfad: z.string().max(200),
+  dateiname: z.string().trim().min(1).max(500),
+});
+
+export async function grundrissEintragen(eingabe: { pfad: string; dateiname: string }): Promise<{ ok: boolean }> {
+  const zugang = await kundinZugang();
+  if (!zugang || !zugang.kundin.aktiv_seit) return { ok: false };
+
+  const geprueft = grundrissSchema.safeParse(eingabe);
+  if (!geprueft.success) return { ok: false };
+  const { pfad } = geprueft.data;
+  // Nur eine Datei im eigenen Ordner, mit dem Namen, den der Browser vergeben hat
+  if (!new RegExp(`^${zugang.kundin.user_id}/${UUID}\\.(${ENDUNGEN})$`).test(pfad)) return { ok: false };
+
+  const server = serverZugang();
+  if (!server) return { ok: false };
+
+  const { data: datei, error: infoFehler } = await server.storage.from(GRUNDRISS_BUCKET).info(pfad);
+  const art = datei?.contentType ?? "";
+  const groesse = datei?.size ?? 0;
+  if (infoFehler || !(art in GRUNDRISS_ARTEN) || groesse <= 0 || groesse > GRUNDRISS_MAX_BYTES) {
+    console.error("Grundriss nicht eingetragen:", infoFehler?.message ?? "Datei passt nicht");
+    await server.storage.from(GRUNDRISS_BUCKET).remove([pfad]);
+    return { ok: false };
+  }
+
+  // Dateiname nur zum Anzeigen: Steuerzeichen raus, höchstens 200 Zeichen
+  const dateiname = geprueft.data.dateiname.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 200) || "Grundriss";
+
+  const { error } = await server.from("grundrisse").insert({
+    user_id: zugang.kundin.user_id,
+    pfad,
+    dateiname,
+    typ: art,
+    groesse,
+  });
+  if (error) {
+    console.error("Grundriss nicht eingetragen:", error.code, error.message);
+    await server.storage.from(GRUNDRISS_BUCKET).remove([pfad]);
+    return { ok: false };
+  }
+  return { ok: true };
 }
