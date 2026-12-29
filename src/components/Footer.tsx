@@ -7,7 +7,7 @@ import { useAktuelleWohnung } from "@/lib/aktuelle-wohnung";
 import { slugAusPfad } from "@/lib/wohnung";
 
 // Fuß-Balken wie im Figma-Screen „3D Space“: Background 02, oben abgerundet.
-// Links: auf der Wohnungsseite „Über mich“ (zur Website), auf der Website kein Link (Wunsch Sofie, 28.12.).
+// Links: auf der Wohnungsseite „Über mich“ (zur Website), auf der Website kein Link (Wunsch Sofie, 28.12.), im Kundenportal leer (INN-69).
 // Auf dem Redesign-Bildschirm links „Zur Wohnung“ (INN-22).
 // Rechts auf der Wohnungsseite und beim Redesign: „Beratung buchen“ (INN-3).
 // Zeigt der Redesign-Bildschirm ein Ergebnis, heißt der Knopf „Beratung zu diesem Stil buchen“ (INN-24).
@@ -21,8 +21,8 @@ export default function Footer() {
   const aufRedesign = aufWohnung && pfad.endsWith("/redesign");
   const gezeigtesDesign = useGezeigtesDesign();
   const designId = aufRedesign ? gezeigtesDesign : null;
-  // Unter /admin und auf /anmelden (INN-25) bleibt der Fuß-Balken leer
-  const intern = pfad.startsWith("/admin") || pfad === "/anmelden";
+  // Unter /admin, auf /anmelden (INN-25) und im Kundenportal (INN-69, Wunsch Sofie) bleibt der Fuß-Balken leer
+  const intern = pfad.startsWith("/admin") || pfad.startsWith("/kundenportal") || pfad === "/anmelden";
   if (intern) return <footer className="h-18 rounded-t-3xl bg-surface" />;
   return (
     <footer className="rounded-t-3xl bg-surface">
