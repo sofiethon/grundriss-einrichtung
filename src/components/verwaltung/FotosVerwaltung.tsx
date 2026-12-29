@@ -215,7 +215,7 @@ export default function FotosVerwaltung({
       {kacheln.length === 0 ? (
         <p className="text-body leading-snug">Noch keine Fotos. Tippen Sie auf „Fotos hinzufügen“.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-6">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
           {kacheln.map((k, i) => (
             <li key={k.schluessel}>
               <FotoKachel
@@ -310,7 +310,7 @@ function FotoKachel({
     <article aria-label={`Foto ${nr}`}>
       <div className="relative aspect-[4/3] overflow-hidden bg-surface">
         {k.datei && bereit && (
-          <Image src={k.datei} alt={k.raum || `Foto ${nr}`} fill sizes="(max-width: 448px) 50vw, 210px" className="object-cover" />
+          <Image src={k.datei} alt={k.raum || `Foto ${nr}`} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px" className="object-cover" />
         )}
         {k.status === "laedt" && (
           <p role="status" className="absolute inset-0 flex items-center justify-center px-2 text-center text-sm">

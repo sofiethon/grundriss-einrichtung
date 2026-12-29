@@ -15,8 +15,9 @@ export default function EinladeFormular() {
   const k = zustand.meldung ?? "";
 
   return (
+    // INN-68: am Laptop Vorname, Nachname, E-Mail und „Einladen“ in einer Zeile; am Handy untereinander wie bisher
     <form action={absenden} noValidate className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1.5fr_auto] lg:items-start">
         <Feld
           name="vorname"
           label="Vorname"
@@ -35,31 +36,33 @@ export default function EinladeFormular() {
           key={`n-${k}-${w.nachname}`}
           fehler={f.nachname}
         />
+        <div className="col-span-2 lg:col-span-1">
+          <Feld
+            name="email"
+            label="E-Mail"
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={254}
+            defaultValue={w.email}
+            key={`e-${k}-${w.email}`}
+            fehler={f.email}
+          />
+        </div>
+        {/* Am Laptop auf Höhe der Felder: Abstand wie Beschriftung über dem Feld */}
+        <div className="col-span-2 pt-3 lg:col-span-1 lg:pt-7">
+          <button
+            type="submit"
+            disabled={laeuft}
+            className="min-h-11 rounded-full bg-foreground px-8 text-body text-background disabled:opacity-60 lg:h-14"
+          >
+            {laeuft ? "Wird eingeladen …" : "Einladen"}
+          </button>
+        </div>
       </div>
-      <Feld
-        name="email"
-        label="E-Mail"
-        type="email"
-        inputMode="email"
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        maxLength={254}
-        defaultValue={w.email}
-        key={`e-${k}-${w.email}`}
-        fehler={f.email}
-      />
-
-      <div className="flex flex-wrap items-center gap-4 pt-2">
-        <button
-          type="submit"
-          disabled={laeuft}
-          className="min-h-11 rounded-full bg-foreground px-8 text-body text-background disabled:opacity-60"
-        >
-          {laeuft ? "Wird eingeladen …" : "Einladen"}
-        </button>
-        {zustand.ok && <Rueckmeldung text={zustand.meldung} />}
-      </div>
+      {zustand.ok && <Rueckmeldung text={zustand.meldung} />}
       {!zustand.ok && zustand.meldung && <FeldMeldung text={zustand.meldung} />}
     </form>
   );

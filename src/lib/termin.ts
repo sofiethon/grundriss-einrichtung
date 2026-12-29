@@ -76,6 +76,20 @@ export function terminText(iso: string) {
   return `${datum}, ${zeit} Uhr`;
 }
 
+/** „Di., 12.01.2027, 10:00“ – kurz für die Kund*innen-Liste im Admin (INN-68) */
+export function terminKurz(iso: string) {
+  return new Intl.DateTimeFormat("de-AT", {
+    timeZone: TERMIN_ZEITZONE,
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(iso));
+}
+
 /** Der Termin, den die Kundin sieht – nur, wenn er vollständig ist und noch nicht vorbei. */
 export function kommenderTermin(t: Termin, jetzt = Date.now()) {
   if (!t.termin_beginn || !t.termin_ort) return null;

@@ -23,7 +23,7 @@ export default function AdminNavigation() {
   }, [pfad]);
 
   return (
-    <nav aria-label="Verwaltung" className="mx-auto w-full max-w-md px-4">
+    <nav aria-label="Verwaltung" className="mx-auto w-full max-w-5xl px-4">
       {/* Die Linie unten ist ein Schatten, damit sie beim Wischen nicht abgeschnitten wird */}
       <ul className="flex gap-6 overflow-x-auto shadow-[inset_0_-1px_0_var(--line)]">
         {BEREICHE.map((b) => {

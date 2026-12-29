@@ -71,7 +71,7 @@ export default async function WohnungBearbeitenSeite(props: PageProps<"/admin/wo
   const naechsteNummer = Math.max(0, ...nummern) + 1;
 
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 pt-4 pb-12">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-12">
       <Link href="/admin/wohnungen" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-foreground">
         <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.25} />
         Alle Wohnungen

@@ -29,7 +29,7 @@ export default async function DesignsSeite({
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-12">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-12">
       <h1 className="titel-buendig text-title-mobile">Designs</h1>
       {wohnungen === null ? (
         <p className="mt-6 text-body leading-snug">

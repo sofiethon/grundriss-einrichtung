@@ -46,7 +46,7 @@ export default async function AnfragenSeite() {
   const bildUrl = (pfad: string) => supabase.storage.from("designs").getPublicUrl(pfad).data.publicUrl;
 
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-12">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-12">
       <h1 className="titel-buendig text-title-mobile">Anfragen</h1>
 
       {error ? (

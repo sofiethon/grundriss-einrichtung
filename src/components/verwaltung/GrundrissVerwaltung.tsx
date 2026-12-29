@@ -223,7 +223,7 @@ export default function GrundrissVerwaltung({
               alt="Grundriss"
               fill
               unoptimized
-              sizes="(max-width: 448px) 100vw, 416px"
+              sizes="(max-width: 1024px) 100vw, 992px"
               className="pointer-events-none select-none"
               draggable={false}
             />
