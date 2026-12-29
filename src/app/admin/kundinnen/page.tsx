@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import EinladeFormular from "@/components/verwaltung/EinladeFormular";
 import { pruefeAdmin } from "@/lib/admin";
+import { hochgeladenAm } from "@/lib/grundriss-hochladen";
 
 // /admin/kundinnen (INN-63): Kund*innen einladen und sehen, wer schon ein Passwort gesetzt hat.
+// INN-64: bei jeder Kundin ihre hochgeladenen Grundrisse mit Datum, der neueste oben, zum Öffnen.
 export const metadata: Metadata = {
   title: "Kund*innen",
   robots: { index: false, follow: false },
@@ -16,6 +18,8 @@ type Zeile = {
   aktiv_seit: string | null;
 };
 
+type Grundriss = { id: string; user_id: string; dateiname: string; hochgeladen_am: string };
+
 export default async function KundinnenSeite() {
   const supabase = await pruefeAdmin();
 
@@ -26,6 +30,15 @@ export default async function KundinnenSeite() {
     .returns<Zeile[]>();
   if (error) console.error("Kund*innen nicht lesbar:", error.code, error.message);
   const kundinnen = data ?? [];
+
+  // Die Regel der Tabelle grundrisse lässt Sofie alle lesen
+  const { data: grundrissDaten, error: grundrissFehler } = await supabase
+    .from("grundrisse")
+    .select("id, user_id, dateiname, hochgeladen_am")
+    .order("hochgeladen_am", { ascending: false })
+    .returns<Grundriss[]>();
+  if (grundrissFehler) console.error("Grundrisse nicht lesbar:", grundrissFehler.code, grundrissFehler.message);
+  const grundrisseVon = (userId: string) => (grundrissDaten ?? []).filter((g) => g.user_id === userId);
 
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-12">
@@ -57,16 +70,43 @@ export default async function KundinnenSeite() {
           <ul className="mt-3 space-y-3">
             {kundinnen.map((k) => (
               <li key={k.user_id}>
-                <article className="flex items-start justify-between gap-4 bg-surface p-4">
-                  <div className="min-w-0">
-                    <h3 className="text-body leading-snug">
-                      {k.vorname} {k.nachname}
-                    </h3>
-                    <p className="mt-1 truncate text-sm text-muted">{k.email}</p>
+                <article className="bg-surface p-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h3 className="text-body leading-snug">
+                        {k.vorname} {k.nachname}
+                      </h3>
+                      <p className="mt-1 truncate text-sm text-muted">{k.email}</p>
+                    </div>
+                    <p className={`shrink-0 text-sm ${k.aktiv_seit ? "text-foreground" : "text-muted"}`}>
+                      {k.aktiv_seit ? "aktiv" : "eingeladen"}
+                    </p>
                   </div>
-                  <p className={`shrink-0 text-sm ${k.aktiv_seit ? "text-foreground" : "text-muted"}`}>
-                    {k.aktiv_seit ? "aktiv" : "eingeladen"}
-                  </p>
+                  <h4 className="mt-4 text-sm text-muted">Grundriss</h4>
+                  {grundrissFehler ? (
+                    <p className="mt-1 text-sm leading-snug">Die Grundrisse konnten gerade nicht geladen werden.</p>
+                  ) : grundrisseVon(k.user_id).length === 0 ? (
+                    <p className="mt-1 text-sm leading-snug">Noch kein Grundriss hochgeladen.</p>
+                  ) : (
+                    <ul className="mt-1 divide-y divide-line border-t border-line">
+                      {grundrisseVon(k.user_id).map((g) => (
+                        <li key={g.id} className="flex items-center justify-between gap-3">
+                          <div className="min-w-0 py-2">
+                            <p className="truncate text-sm leading-snug">{g.dateiname}</p>
+                            <p className="mt-0.5 text-sm text-muted">{hochgeladenAm(g.hochgeladen_am)}</p>
+                          </div>
+                          <a
+                            href={`/kundenportal/grundriss/${g.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex min-h-11 shrink-0 items-center text-sm underline underline-offset-2"
+                          >
+                            Öffnen
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </article>
               </li>
             ))}
