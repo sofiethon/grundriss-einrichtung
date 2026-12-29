@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { pruefeAdmin } from "@/lib/admin";
 import { aktuelleAdresse, serverZugang } from "@/lib/kundinnen";
+import { UNTERLAGE_ARTEN, UNTERLAGE_BUCKET, UNTERLAGE_MAX_BYTES, UNTERLAGE_TITEL_MAX } from "@/lib/unterlagen";
 
 // „Einladen“ unter Kund*innen (INN-63): Supabase legt das Konto an und schickt die Einladungs-Mail.
 // Die Mail führt auf /auth/confirm dieser Adresse; dort tauscht die App den Link gegen eine Anmeldung.
@@ -81,4 +82,86 @@ export async function einladen(_vorher: EinladeZustand, formData: FormData): Pro
     ok: true,
     werte: { vorname: "", nachname: "", email: "" },
   };
+}
+
+// „Unterlagen“ bei einer Kundin (INN-65): Sofies Browser lädt die Datei direkt in den privaten Dateispeicher
+// „unterlagen“, in den Ordner der Kundin (hochladen darf dort nur Admin). Danach trägt der Server sie hier ein –
+// die Tabelle unterlagen darf nur der Server schreiben. Größe und Dateiart liest er aus dem Dateispeicher.
+
+const UNTERLAGE_ENDUNGEN = Object.values(UNTERLAGE_ARTEN).join("|");
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+
+const unterlageSchema = z.object({
+  kundinId: z.uuid(),
+  pfad: z.string().max(200),
+  titel: z.string().trim().min(1).max(UNTERLAGE_TITEL_MAX),
+  dateiname: z.string().trim().min(1).max(500),
+});
+
+const ohneSteuerzeichen = (text: string) => text.replace(/[\u0000-\u001f\u007f]/g, "");
+
+export async function unterlageEintragen(eingabe: {
+  kundinId: string;
+  pfad: string;
+  titel: string;
+  dateiname: string;
+}): Promise<{ ok: boolean }> {
+  await pruefeAdmin();
+
+  const geprueft = unterlageSchema.safeParse(eingabe);
+  if (!geprueft.success) return { ok: false };
+  const { kundinId, pfad } = geprueft.data;
+  // Nur eine Datei im Ordner genau dieser Kundin, mit dem Namen, den der Browser vergeben hat
+  if (!new RegExp(`^${kundinId}/${UUID}\\.(${UNTERLAGE_ENDUNGEN})$`).test(pfad)) return { ok: false };
+
+  const server = serverZugang();
+  if (!server) return { ok: false };
+
+  const verwerfen = async (grund: string) => {
+    console.error("Unterlage nicht eingetragen:", grund);
+    await server.storage.from(UNTERLAGE_BUCKET).remove([pfad]);
+    return { ok: false };
+  };
+
+  const { data: kundin } = await server.from("kundinnen").select("user_id").eq("user_id", kundinId).maybeSingle();
+  if (!kundin) return verwerfen("Kundin nicht gefunden");
+
+  const { data: datei, error: infoFehler } = await server.storage.from(UNTERLAGE_BUCKET).info(pfad);
+  const art = datei?.contentType ?? "";
+  const groesse = datei?.size ?? 0;
+  if (infoFehler || !(art in UNTERLAGE_ARTEN) || groesse <= 0 || groesse > UNTERLAGE_MAX_BYTES) {
+    return verwerfen(infoFehler?.message ?? "Datei passt nicht");
+  }
+
+  const titel = ohneSteuerzeichen(geprueft.data.titel).trim().slice(0, UNTERLAGE_TITEL_MAX);
+  const dateiname = ohneSteuerzeichen(geprueft.data.dateiname).slice(0, 200) || "Unterlage";
+  if (!titel) return verwerfen("Titel leer");
+
+  const { error } = await server.from("unterlagen").insert({ user_id: kundinId, titel, pfad, dateiname, typ: art, groesse });
+  if (error) return verwerfen(`${error.code} ${error.message}`);
+
+  revalidatePath("/admin/kundinnen");
+  revalidatePath("/kundenportal");
+  return { ok: true };
+}
+
+// „Entfernen“ (INN-65): Zeile und Datei weg – danach sieht die Kundin die Unterlage nicht mehr.
+export async function unterlageEntfernen(id: string): Promise<{ ok: boolean }> {
+  await pruefeAdmin();
+  if (!z.uuid().safeParse(id).success) return { ok: false };
+
+  const server = serverZugang();
+  if (!server) return { ok: false };
+
+  const { data: zeile, error } = await server.from("unterlagen").delete().eq("id", id).select("pfad").maybeSingle();
+  if (error || !zeile) {
+    console.error("Unterlage nicht entfernt:", error?.code, error?.message ?? "nicht gefunden");
+    return { ok: false };
+  }
+  const { error: dateiFehler } = await server.storage.from(UNTERLAGE_BUCKET).remove([zeile.pfad]);
+  if (dateiFehler) console.error("Datei der Unterlage nicht gelöscht:", dateiFehler.message);
+
+  revalidatePath("/admin/kundinnen");
+  revalidatePath("/kundenportal");
+  return { ok: true };
 }
