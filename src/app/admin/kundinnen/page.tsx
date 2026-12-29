@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import EinladeFormular from "@/components/verwaltung/EinladeFormular";
+import ProjektstandVerwaltung from "@/components/verwaltung/ProjektstandVerwaltung";
 import UnterlagenVerwaltung from "@/components/verwaltung/UnterlagenVerwaltung";
 import { pruefeAdmin } from "@/lib/admin";
 import { hochgeladenAm } from "@/lib/grundriss-hochladen";
@@ -7,6 +8,7 @@ import { hochgeladenAm } from "@/lib/grundriss-hochladen";
 // /admin/kundinnen (INN-63): Kund*innen einladen und sehen, wer schon ein Passwort gesetzt hat.
 // INN-64: bei jeder Kundin ihre hochgeladenen Grundrisse mit Datum, der neueste oben, zum Öffnen.
 // INN-65: bei jeder Kundin „Unterlagen“ bereitstellen, öffnen und entfernen.
+// INN-66: bei jeder Kundin den „Projektstand“ wählen und speichern.
 export const metadata: Metadata = {
   title: "Kund*innen",
   robots: { index: false, follow: false },
@@ -18,6 +20,7 @@ type Zeile = {
   nachname: string;
   email: string;
   aktiv_seit: string | null;
+  projektstand: string;
 };
 
 type Grundriss = { id: string; user_id: string; dateiname: string; hochgeladen_am: string };
@@ -28,7 +31,7 @@ export default async function KundinnenSeite() {
 
   const { data, error } = await supabase
     .from("kundinnen")
-    .select("user_id, vorname, nachname, email, aktiv_seit")
+    .select("user_id, vorname, nachname, email, aktiv_seit, projektstand")
     .order("eingeladen_am", { ascending: false })
     .returns<Zeile[]>();
   if (error) console.error("Kund*innen nicht lesbar:", error.code, error.message);
@@ -97,6 +100,8 @@ export default async function KundinnenSeite() {
                       {k.aktiv_seit ? "aktiv" : "eingeladen"}
                     </p>
                   </div>
+                  <h4 className="mt-4 text-sm text-muted">Projektstand</h4>
+                  <ProjektstandVerwaltung kundinId={k.user_id} stand={k.projektstand} />
                   <h4 className="mt-4 text-sm text-muted">Grundriss</h4>
                   {grundrissFehler ? (
                     <p className="mt-1 text-sm leading-snug">Die Grundrisse konnten gerade nicht geladen werden.</p>

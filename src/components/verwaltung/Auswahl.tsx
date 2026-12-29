@@ -23,6 +23,8 @@ type Props = {
   klein?: boolean;
   ungueltig?: boolean;
   beschreibungId?: string;
+  /** Steht das Feld auf einer Karte in --surface, ist die Pille hell (INN-66) */
+  aufKarte?: boolean;
 };
 
 export default function Auswahl({
@@ -36,6 +38,7 @@ export default function Auswahl({
   klein = false,
   ungueltig,
   beschreibungId,
+  aufKarte = false,
 }: Props) {
   const [eigenerWert, setEigenerWert] = useState(startWert);
   const aktuell = wert ?? eigenerWert;
@@ -141,7 +144,7 @@ export default function Auswahl({
         data-ungueltig={ungueltig ? "" : undefined}
         onClick={() => (offen ? schliessen() : oeffnen())}
         onKeyDown={tasteAmKnopf}
-        className={`flex w-full items-center justify-between gap-2 rounded-full bg-surface text-left ${hoehe}`}
+        className={`flex w-full items-center justify-between gap-2 rounded-full text-left ${aufKarte ? "bg-background" : "bg-surface"} ${hoehe}`}
       >
         <span className={`truncate ${gewaehlt?.wert === "" ? "text-muted" : ""}`}>{gewaehlt?.text}</span>
         <ChevronDown
