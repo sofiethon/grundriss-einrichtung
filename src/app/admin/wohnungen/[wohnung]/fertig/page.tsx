@@ -25,7 +25,7 @@ export default async function FertigSeite(props: PageProps<"/admin/wohnungen/[wo
   if (!w) notFound();
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-10 pb-12">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-10 pb-12">
       <span className="flex size-14 items-center justify-center rounded-full bg-foreground text-background">
         <Check aria-hidden="true" size={28} strokeWidth={1.5} />
       </span>

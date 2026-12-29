@@ -14,7 +14,7 @@ import type { DesignKarte, FotoReihe, Nutzung, WohnungGruppe } from "@/lib/desig
 // Tippen öffnet die Großansicht mit dem Regler aus INN-22. Neue Bilder entstehen über POST /api/redesign –
 // dort prüft der Server selbst, ob Sofie angemeldet ist (dann gilt nur die Tagesgrenze).
 
-const KACHEL_GROESSE = "(max-width: 448px) 50vw, 208px";
+const KACHEL_GROESSE = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px";
 
 const TEXT = {
   fehler: "Das hat gerade nicht geklappt. Bitte versuchen Sie es noch einmal.",
@@ -308,7 +308,7 @@ function FotoBereich({
       {foto.designs.length === 0 && offeneStile.length === 0 ? (
         <p className="mt-4 text-body leading-snug text-muted">Noch keine Bilder zu diesem Foto.</p>
       ) : (
-        <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6">
+        <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
           {sichtbare.map((d, i) => (
             <li key={d.id}>
               <DesignKachel design={d} preload={erstes && i < 2} onOeffnen={() => onOeffnen(d)} />

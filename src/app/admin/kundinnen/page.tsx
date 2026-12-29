@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import EinladeFormular from "@/components/verwaltung/EinladeFormular";
-import ProjektstandVerwaltung from "@/components/verwaltung/ProjektstandVerwaltung";
-import TerminVerwaltung from "@/components/verwaltung/TerminVerwaltung";
-import UnterlagenVerwaltung from "@/components/verwaltung/UnterlagenVerwaltung";
 import { pruefeAdmin } from "@/lib/admin";
-import { hochgeladenAm } from "@/lib/grundriss-hochladen";
-import { kommenderTermin } from "@/lib/termin";
+import { PROJEKTSTAENDE, schrittIndex } from "@/lib/projektstand";
+import { kommenderTermin, terminKurz } from "@/lib/termin";
 
-// /admin/kundinnen (INN-63): Kund*innen einladen und sehen, wer schon ein Passwort gesetzt hat.
-// INN-64: bei jeder Kundin ihre hochgeladenen Grundrisse mit Datum, der neueste oben, zum Öffnen.
-// INN-65: bei jeder Kundin „Unterlagen“ bereitstellen, öffnen und entfernen.
-// INN-66: bei jeder Kundin den „Projektstand“ wählen und speichern.
-// INN-67: bei jeder Kundin den „Beratungstermin“ eintragen, ersetzen oder entfernen.
+// /admin/kundinnen (INN-63): Kund*innen einladen.
+// INN-68: darunter die Übersicht – eine Zeile je Kundin mit Status, Projektstand und nächstem Termin.
+// Ein Tipp öffnet ihre eigene Seite (/admin/kundinnen/[kundin]) mit Projektstand, Termin, Grundrissen und Unterlagen.
 export const metadata: Metadata = {
   title: "Kund*innen",
   robots: { index: false, follow: false },
@@ -28,8 +25,8 @@ type Zeile = {
   termin_ort: string | null;
 };
 
-type Grundriss = { id: string; user_id: string; dateiname: string; hochgeladen_am: string };
-type Unterlage = { id: string; user_id: string; titel: string; bereitgestellt_am: string };
+// Spalten am Laptop: Name | Status | Projektstand | Nächster Termin | Pfeil
+const SPALTEN = "lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)_20px] lg:gap-4";
 
 export default async function KundinnenSeite() {
   const supabase = await pruefeAdmin();
@@ -42,29 +39,8 @@ export default async function KundinnenSeite() {
   if (error) console.error("Kund*innen nicht lesbar:", error.code, error.message);
   const kundinnen = data ?? [];
 
-  // Die Regel der Tabelle grundrisse lässt Sofie alle lesen
-  const { data: grundrissDaten, error: grundrissFehler } = await supabase
-    .from("grundrisse")
-    .select("id, user_id, dateiname, hochgeladen_am")
-    .order("hochgeladen_am", { ascending: false })
-    .returns<Grundriss[]>();
-  if (grundrissFehler) console.error("Grundrisse nicht lesbar:", grundrissFehler.code, grundrissFehler.message);
-  const grundrisseVon = (userId: string) => (grundrissDaten ?? []).filter((g) => g.user_id === userId);
-
-  // INN-65: Die Regel der Tabelle unterlagen lässt Sofie alle lesen
-  const { data: unterlagenDaten, error: unterlagenFehler } = await supabase
-    .from("unterlagen")
-    .select("id, user_id, titel, bereitgestellt_am")
-    .order("bereitgestellt_am", { ascending: false })
-    .returns<Unterlage[]>();
-  if (unterlagenFehler) console.error("Unterlagen nicht lesbar:", unterlagenFehler.code, unterlagenFehler.message);
-  const unterlagenVon = (userId: string) =>
-    (unterlagenDaten ?? [])
-      .filter((u) => u.user_id === userId)
-      .map((u) => ({ id: u.id, titel: u.titel, datum: hochgeladenAm(u.bereitgestellt_am) }));
-
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-12">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-12">
       <h1 className="titel-buendig text-title-mobile">Kund*innen</h1>
 
       <section aria-labelledby="einladen-titel" className="mt-6">
@@ -90,67 +66,55 @@ export default async function KundinnenSeite() {
             </a>
           </p>
         ) : (
-          <ul className="mt-3 space-y-3">
-            {kundinnen.map((k) => (
-              <li key={k.user_id}>
-                <article className="bg-surface p-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <h3 className="text-body leading-snug">
-                        {k.vorname} {k.nachname}
-                      </h3>
-                      <p className="mt-1 truncate text-sm text-muted">{k.email}</p>
-                    </div>
-                    <p className={`shrink-0 text-sm ${k.aktiv_seit ? "text-foreground" : "text-muted"}`}>
-                      {k.aktiv_seit ? "aktiv" : "eingeladen"}
-                    </p>
-                  </div>
-                  <h4 className="mt-4 text-sm text-muted">Projektstand</h4>
-                  <ProjektstandVerwaltung kundinId={k.user_id} stand={k.projektstand} />
-                  <h4 className="mt-4 text-sm text-muted">Beratungstermin</h4>
-                  <TerminVerwaltung
-                    kundinId={k.user_id}
-                    beginn={k.termin_beginn}
-                    ort={k.termin_ort}
-                    vorbei={Boolean(k.termin_beginn) && !kommenderTermin(k)}
-                  />
-                  <h4 className="mt-4 text-sm text-muted">Grundriss</h4>
-                  {grundrissFehler ? (
-                    <p className="mt-1 text-sm leading-snug">Die Grundrisse konnten gerade nicht geladen werden.</p>
-                  ) : grundrisseVon(k.user_id).length === 0 ? (
-                    <p className="mt-1 text-sm leading-snug">Noch kein Grundriss hochgeladen.</p>
-                  ) : (
-                    <ul className="mt-1 divide-y divide-line border-t border-line">
-                      {grundrisseVon(k.user_id).map((g) => (
-                        <li key={g.id} className="flex items-center justify-between gap-3">
-                          <div className="min-w-0 py-2">
-                            <p className="truncate text-sm leading-snug">{g.dateiname}</p>
-                            <p className="mt-0.5 text-sm text-muted">{hochgeladenAm(g.hochgeladen_am)}</p>
-                          </div>
-                          <a
-                            href={`/kundenportal/grundriss/${g.id}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex min-h-11 shrink-0 items-center text-sm underline underline-offset-2"
-                          >
-                            Öffnen
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <h4 className="mt-6 text-sm text-muted">Unterlagen</h4>
-                  <UnterlagenVerwaltung
-                    kundinId={k.user_id}
-                    unterlagen={unterlagenVon(k.user_id)}
-                    fehler={Boolean(unterlagenFehler)}
-                  />
-                </article>
-              </li>
-            ))}
-          </ul>
+          <>
+            {/* Spaltenköpfe nur am Laptop; am Handy steht alles in der Zeile unter dem Namen */}
+            <div aria-hidden="true" className={`hidden pt-3 pb-2 text-small text-muted ${SPALTEN}`}>
+              <span>Name</span>
+              <span>Status</span>
+              <span>Projektstand</span>
+              <span>Nächster Termin</span>
+              <span />
+            </div>
+            <ul className="border-b border-line">
+              {kundinnen.map((k, i) => (
+                <li key={k.user_id} className={i === 0 ? "lg:border-t lg:border-line" : "border-t border-line"}>
+                  <KundinZeile kundin={k} />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
     </main>
+  );
+}
+
+function KundinZeile({ kundin: k }: { kundin: Zeile }) {
+  const status = k.aktiv_seit ? "aktiv" : "eingeladen";
+  const stand = PROJEKTSTAENDE[schrittIndex(k.projektstand)].text;
+  // Ein vergangener Termin zählt wie kein Termin (wie im Kundenportal, INN-67)
+  const termin = kommenderTermin(k);
+  const terminText = termin ? terminKurz(termin.beginn) : "kein Termin";
+
+  return (
+    <Link
+      href={`/admin/kundinnen/${k.user_id}`}
+      className={`group flex min-h-14 items-center gap-3 py-3 lg:items-center ${SPALTEN}`}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-body leading-snug group-hover:underline group-hover:underline-offset-2">
+          {k.vorname} {k.nachname}
+        </span>
+        <span className="mt-1 block truncate text-sm text-muted">{k.email}</span>
+        {/* Am Handy: Status · Projektstand · Termin in einer Zeile */}
+        <span className="mt-1 block text-sm text-muted lg:hidden">
+          {status} · {stand} · {terminText}
+        </span>
+      </span>
+      <span className={`hidden text-sm lg:block ${k.aktiv_seit ? "text-foreground" : "text-muted"}`}>{status}</span>
+      <span className="hidden text-sm lg:block">{stand}</span>
+      <span className={`hidden text-sm lg:block ${termin ? "text-foreground" : "text-muted"}`}>{terminText}</span>
+      <ChevronRight aria-hidden="true" size={20} strokeWidth={1.25} className="shrink-0 text-muted" />
+    </Link>
   );
 }
