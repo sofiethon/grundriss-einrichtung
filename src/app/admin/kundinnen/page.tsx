@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import EinladeFormular from "@/components/verwaltung/EinladeFormular";
+import UnterlagenVerwaltung from "@/components/verwaltung/UnterlagenVerwaltung";
 import { pruefeAdmin } from "@/lib/admin";
 import { hochgeladenAm } from "@/lib/grundriss-hochladen";
 
 // /admin/kundinnen (INN-63): Kund*innen einladen und sehen, wer schon ein Passwort gesetzt hat.
 // INN-64: bei jeder Kundin ihre hochgeladenen Grundrisse mit Datum, der neueste oben, zum Öffnen.
+// INN-65: bei jeder Kundin „Unterlagen“ bereitstellen, öffnen und entfernen.
 export const metadata: Metadata = {
   title: "Kund*innen",
   robots: { index: false, follow: false },
@@ -19,6 +21,7 @@ type Zeile = {
 };
 
 type Grundriss = { id: string; user_id: string; dateiname: string; hochgeladen_am: string };
+type Unterlage = { id: string; user_id: string; titel: string; bereitgestellt_am: string };
 
 export default async function KundinnenSeite() {
   const supabase = await pruefeAdmin();
@@ -39,6 +42,18 @@ export default async function KundinnenSeite() {
     .returns<Grundriss[]>();
   if (grundrissFehler) console.error("Grundrisse nicht lesbar:", grundrissFehler.code, grundrissFehler.message);
   const grundrisseVon = (userId: string) => (grundrissDaten ?? []).filter((g) => g.user_id === userId);
+
+  // INN-65: Die Regel der Tabelle unterlagen lässt Sofie alle lesen
+  const { data: unterlagenDaten, error: unterlagenFehler } = await supabase
+    .from("unterlagen")
+    .select("id, user_id, titel, bereitgestellt_am")
+    .order("bereitgestellt_am", { ascending: false })
+    .returns<Unterlage[]>();
+  if (unterlagenFehler) console.error("Unterlagen nicht lesbar:", unterlagenFehler.code, unterlagenFehler.message);
+  const unterlagenVon = (userId: string) =>
+    (unterlagenDaten ?? [])
+      .filter((u) => u.user_id === userId)
+      .map((u) => ({ id: u.id, titel: u.titel, datum: hochgeladenAm(u.bereitgestellt_am) }));
 
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-12">
@@ -107,6 +122,12 @@ export default async function KundinnenSeite() {
                       ))}
                     </ul>
                   )}
+                  <h4 className="mt-6 text-sm text-muted">Unterlagen</h4>
+                  <UnterlagenVerwaltung
+                    kundinId={k.user_id}
+                    unterlagen={unterlagenVon(k.user_id)}
+                    fehler={Boolean(unterlagenFehler)}
+                  />
                 </article>
               </li>
             ))}

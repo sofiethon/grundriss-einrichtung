@@ -7,13 +7,15 @@ import { hochgeladenAm } from "@/lib/grundriss-hochladen";
 import { kundinZugang } from "@/lib/kundinnen";
 
 // /kundenportal (INN-63): nur für eingeladene Kund*innen.
-// „Ihr Grundriss“ (INN-64): hochladen und die eigenen Grundrisse sehen, der neueste oben. Unterlagen kommen mit INN-65.
+// „Ihr Grundriss“ (INN-64): hochladen und die eigenen Grundrisse sehen, der neueste oben.
+// „Meine Unterlagen“ (INN-65): was Sofie bereitstellt, mit Titel und Datum, die neueste oben.
 export const metadata: Metadata = {
   title: "Kundenportal",
   robots: { index: false, follow: false },
 };
 
 type Grundriss = { id: string; dateiname: string; hochgeladen_am: string };
+type Unterlage = { id: string; titel: string; bereitgestellt_am: string };
 
 export default async function KundenportalSeite() {
   const zugang = await kundinZugang();
@@ -30,17 +32,66 @@ export default async function KundenportalSeite() {
   if (error) console.error("Grundrisse nicht lesbar:", error.code, error.message);
   const grundrisse = data ?? [];
 
+  // „Meine Unterlagen“ (INN-65): Die Regel der Tabelle unterlagen lässt eine Kundin nur ihre eigenen lesen
+  const { data: unterlagenDaten, error: unterlagenFehler } = await zugang.supabase
+    .from("unterlagen")
+    .select("id, titel, bereitgestellt_am")
+    .eq("user_id", zugang.kundin.user_id)
+    .order("bereitgestellt_am", { ascending: false })
+    .returns<Unterlage[]>();
+  if (unterlagenFehler) console.error("Unterlagen nicht lesbar:", unterlagenFehler.code, unterlagenFehler.message);
+  const unterlagen = unterlagenDaten ?? [];
+
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 pt-10 pb-12">
       <h1 className="titel-buendig text-title-mobile">Willkommen, {zugang.kundin.vorname}.</h1>
       <p className="mt-4 text-body leading-snug">
-        Laden Sie hier Ihren Grundriss hoch, damit ich Ihre Wohnung einrichten kann.{" "}
+        Hier finden Sie alles, was ich Ihnen bereitstelle, und laden Ihren Grundriss hoch.{" "}
         <Link href="/" className="underline underline-offset-2">
           Zur Website
         </Link>
       </p>
 
-      <section aria-labelledby="grundriss-titel" className="mt-8">
+      <section aria-labelledby="unterlagen-titel" className="mt-8">
+        <h2 id="unterlagen-titel" className="mb-4 text-lead">
+          Meine Unterlagen
+        </h2>
+        {unterlagenFehler ? (
+          <p className="text-body leading-snug">
+            Ihre Unterlagen konnten gerade nicht geladen werden. Bitte laden Sie die Seite neu.
+          </p>
+        ) : unterlagen.length === 0 ? (
+          <p className="text-body leading-snug text-muted">
+            Hier erscheinen Ihre Unterlagen, sobald ich sie Ihnen bereitstelle.{" "}
+            <a href="#grundriss-titel" className="text-foreground underline underline-offset-2">
+              Ihr Grundriss
+            </a>
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {unterlagen.map((u) => (
+              <li key={u.id}>
+                <article className="flex items-center justify-between gap-4 bg-surface py-2 pr-2 pl-4">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-body leading-snug">{u.titel}</h3>
+                    <p className="mt-1 text-sm text-muted">{hochgeladenAm(u.bereitgestellt_am)}</p>
+                  </div>
+                  <a
+                    href={`/kundenportal/unterlage/${u.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-11 shrink-0 items-center px-3 text-sm underline underline-offset-2"
+                  >
+                    Öffnen
+                  </a>
+                </article>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="grundriss-titel" className="mt-10 scroll-mt-6">
         <h2 id="grundriss-titel" className="mb-4 text-lead">
           Ihr Grundriss
         </h2>
