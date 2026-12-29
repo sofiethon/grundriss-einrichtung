@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { pruefeAdmin } from "@/lib/admin";
 import { aktuelleAdresse, serverZugang } from "@/lib/kundinnen";
+import { PROJEKTSTAND_WERTE } from "@/lib/projektstand";
 import { UNTERLAGE_ARTEN, UNTERLAGE_BUCKET, UNTERLAGE_MAX_BYTES, UNTERLAGE_TITEL_MAX } from "@/lib/unterlagen";
 
 // „Einladen“ unter Kund*innen (INN-63): Supabase legt das Konto an und schickt die Einladungs-Mail.
@@ -139,6 +140,36 @@ export async function unterlageEintragen(eingabe: {
 
   const { error } = await server.from("unterlagen").insert({ user_id: kundinId, titel, pfad, dateiname, typ: art, groesse });
   if (error) return verwerfen(`${error.code} ${error.message}`);
+
+  revalidatePath("/admin/kundinnen");
+  revalidatePath("/kundenportal");
+  return { ok: true };
+}
+
+// „Projektstand“ bei einer Kundin (INN-66): Sofie wählt einen der fünf Schritte, der Server speichert ihn –
+// die Tabelle kundinnen darf nur der Server schreiben.
+const projektstandSchema = z.object({ kundinId: z.uuid(), stand: z.enum(PROJEKTSTAND_WERTE) });
+
+export async function projektstandSpeichern(eingabe: { kundinId: string; stand: string }): Promise<{ ok: boolean }> {
+  await pruefeAdmin();
+
+  const geprueft = projektstandSchema.safeParse(eingabe);
+  if (!geprueft.success) return { ok: false };
+
+  const server = serverZugang();
+  if (!server) return { ok: false };
+
+  const { kundinId, stand } = geprueft.data;
+  const { data, error } = await server
+    .from("kundinnen")
+    .update({ projektstand: stand })
+    .eq("user_id", kundinId)
+    .select("user_id")
+    .maybeSingle();
+  if (error || !data) {
+    console.error("Projektstand nicht gespeichert:", error?.code, error?.message ?? "Kundin nicht gefunden");
+    return { ok: false };
+  }
 
   revalidatePath("/admin/kundinnen");
   revalidatePath("/kundenportal");

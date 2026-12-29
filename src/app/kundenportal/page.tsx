@@ -3,12 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { abmelden } from "@/app/anmelden/actions";
 import GrundrissHochladen from "@/components/GrundrissHochladen";
+import Schrittleiste from "@/components/Schrittleiste";
 import { hochgeladenAm } from "@/lib/grundriss-hochladen";
 import { kundinZugang } from "@/lib/kundinnen";
 
 // /kundenportal (INN-63): nur für eingeladene Kund*innen.
 // „Ihr Grundriss“ (INN-64): hochladen und die eigenen Grundrisse sehen, der neueste oben.
 // „Meine Unterlagen“ (INN-65): was Sofie bereitstellt, mit Titel und Datum, die neueste oben.
+// „Ihr Projektstand“ (INN-66): Schrittleiste Anfrage → Beratung → Entwurf → Einkauf → Fertig.
 export const metadata: Metadata = {
   title: "Kundenportal",
   robots: { index: false, follow: false },
@@ -52,7 +54,14 @@ export default async function KundenportalSeite() {
         </Link>
       </p>
 
-      <section aria-labelledby="unterlagen-titel" className="mt-8">
+      <section aria-labelledby="projektstand-titel" className="mt-8">
+        <h2 id="projektstand-titel" className="mb-3 text-lead">
+          Ihr Projektstand
+        </h2>
+        <Schrittleiste stand={zugang.kundin.projektstand} />
+      </section>
+
+      <section aria-labelledby="unterlagen-titel" className="mt-10">
         <h2 id="unterlagen-titel" className="mb-4 text-lead">
           Meine Unterlagen
         </h2>

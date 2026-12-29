@@ -6,7 +6,14 @@ import { createClient } from "@/lib/supabase/server";
 // Kundenportal (INN-63): Kund*innen bekommen ein Konto nur über eine Einladung von Sofie.
 // Eine Kundin ist, wer angemeldet ist UND eine Zeile in der Tabelle kundinnen hat.
 
-export type Kundin = { user_id: string; vorname: string; email: string; aktiv_seit: string | null };
+export type Kundin = {
+  user_id: string;
+  vorname: string;
+  email: string;
+  aktiv_seit: string | null;
+  /** INN-66: Schritt der Schrittleiste im Kundenportal */
+  projektstand: string;
+};
 
 /** Die angemeldete Kundin – oder null, wenn hier keine Kundin angemeldet ist (auch Sofie ist keine Kundin). */
 export async function kundinZugang() {
@@ -18,7 +25,7 @@ export async function kundinZugang() {
   // Die Regel der Tabelle kundinnen lässt eine Kundin nur ihre eigene Zeile lesen
   const { data: kundin } = await supabase
     .from("kundinnen")
-    .select("user_id, vorname, email, aktiv_seit")
+    .select("user_id, vorname, email, aktiv_seit, projektstand")
     .eq("user_id", userId)
     .maybeSingle<Kundin>();
   return kundin ? { supabase, kundin } : null;
