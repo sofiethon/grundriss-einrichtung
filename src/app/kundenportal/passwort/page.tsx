@@ -16,12 +16,15 @@ export default async function PasswortSeite() {
   if (zugang.kundin.aktiv_seit) redirect("/kundenportal");
 
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 pt-10 pb-12">
-      <h1 className="titel-buendig text-title-mobile">Passwort festlegen.</h1>
-      <p className="mt-4 text-body leading-snug">
-        Willkommen, {zugang.kundin.vorname}. Mit diesem Passwort melden Sie sich künftig im Kundenportal an.
-      </p>
-      <PasswortFormular email={zugang.kundin.email} />
+    // So breit wie der Kopf (INN-69): Überschrift bündig mit dem Logo, das Formular bleibt schmal
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-12">
+      <div className="max-w-md">
+        <h1 className="titel-buendig text-title-mobile">Passwort festlegen.</h1>
+        <p className="mt-4 text-body leading-snug">
+          Willkommen, {zugang.kundin.vorname}. Mit diesem Passwort melden Sie sich künftig im Kundenportal an.
+        </p>
+        <PasswortFormular email={zugang.kundin.email} />
+      </div>
     </main>
   );
 }
