@@ -13,6 +13,9 @@ export type Kundin = {
   aktiv_seit: string | null;
   /** INN-66: Schritt der Schrittleiste im Kundenportal */
   projektstand: string;
+  /** INN-67: nächster Beratungstermin (Beginn und Ort, beide leer ohne Termin) */
+  termin_beginn: string | null;
+  termin_ort: string | null;
 };
 
 /** Die angemeldete Kundin – oder null, wenn hier keine Kundin angemeldet ist (auch Sofie ist keine Kundin). */
@@ -25,7 +28,7 @@ export async function kundinZugang() {
   // Die Regel der Tabelle kundinnen lässt eine Kundin nur ihre eigene Zeile lesen
   const { data: kundin } = await supabase
     .from("kundinnen")
-    .select("user_id, vorname, email, aktiv_seit, projektstand")
+    .select("user_id, vorname, email, aktiv_seit, projektstand, termin_beginn, termin_ort")
     .eq("user_id", userId)
     .maybeSingle<Kundin>();
   return kundin ? { supabase, kundin } : null;

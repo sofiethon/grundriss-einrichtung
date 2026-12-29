@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CalendarPlus } from "lucide-react";
 import { abmelden } from "@/app/anmelden/actions";
 import GrundrissHochladen from "@/components/GrundrissHochladen";
 import Schrittleiste from "@/components/Schrittleiste";
 import { hochgeladenAm } from "@/lib/grundriss-hochladen";
 import { kundinZugang } from "@/lib/kundinnen";
+import { kommenderTermin, terminText } from "@/lib/termin";
 
 // /kundenportal (INN-63): nur für eingeladene Kund*innen.
 // „Ihr Grundriss“ (INN-64): hochladen und die eigenen Grundrisse sehen, der neueste oben.
 // „Meine Unterlagen“ (INN-65): was Sofie bereitstellt, mit Titel und Datum, die neueste oben.
 // „Ihr Projektstand“ (INN-66): Schrittleiste Anfrage → Beratung → Entwurf → Einkauf → Fertig.
+// „Ihr Beratungstermin“ (INN-67): der nächste Termin mit „In meinen Kalender“.
 export const metadata: Metadata = {
   title: "Kundenportal",
   robots: { index: false, follow: false },
@@ -44,6 +47,9 @@ export default async function KundenportalSeite() {
   if (unterlagenFehler) console.error("Unterlagen nicht lesbar:", unterlagenFehler.code, unterlagenFehler.message);
   const unterlagen = unterlagenDaten ?? [];
 
+  // INN-67: Ein vergangener Termin zählt wie kein Termin
+  const termin = kommenderTermin(zugang.kundin);
+
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 pt-10 pb-12">
       <h1 className="titel-buendig text-title-mobile">Willkommen, {zugang.kundin.vorname}.</h1>
@@ -54,14 +60,40 @@ export default async function KundenportalSeite() {
         </Link>
       </p>
 
-      <section aria-labelledby="projektstand-titel" className="mt-8">
+      <section aria-labelledby="termin-titel" className="mt-8">
+        <h2 id="termin-titel" className="mb-3 text-lead">
+          Ihr Beratungstermin
+        </h2>
+        {termin ? (
+          <article className="bg-surface p-4">
+            <p className="text-body leading-snug">{terminText(termin.beginn)}</p>
+            <p className="mt-2 text-body leading-snug text-muted">{termin.ort}</p>
+            <a
+              href="/kundenportal/termin"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-6 text-body text-background"
+            >
+              <CalendarPlus size={18} strokeWidth={1.5} aria-hidden="true" />
+              In meinen Kalender
+            </a>
+          </article>
+        ) : (
+          <p className="text-body leading-snug text-muted">
+            Sobald wir einen Termin vereinbart haben, finden Sie ihn hier.{" "}
+            <a href="#unterlagen-titel" className="text-foreground underline underline-offset-2">
+              Meine Unterlagen
+            </a>
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="projektstand-titel" className="mt-10">
         <h2 id="projektstand-titel" className="mb-3 text-lead">
           Ihr Projektstand
         </h2>
         <Schrittleiste stand={zugang.kundin.projektstand} />
       </section>
 
-      <section aria-labelledby="unterlagen-titel" className="mt-10">
+      <section aria-labelledby="unterlagen-titel" className="mt-10 scroll-mt-6">
         <h2 id="unterlagen-titel" className="mb-4 text-lead">
           Meine Unterlagen
         </h2>

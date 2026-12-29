@@ -5,6 +5,7 @@ import { z } from "zod";
 import { pruefeAdmin } from "@/lib/admin";
 import { aktuelleAdresse, serverZugang } from "@/lib/kundinnen";
 import { PROJEKTSTAND_WERTE } from "@/lib/projektstand";
+import { ohneSteuerzeichen as ohneSteuer, TERMIN_ORT_MAX, wienZuZeitpunkt } from "@/lib/termin";
 import { UNTERLAGE_ARTEN, UNTERLAGE_BUCKET, UNTERLAGE_MAX_BYTES, UNTERLAGE_TITEL_MAX } from "@/lib/unterlagen";
 
 // „Einladen“ unter Kund*innen (INN-63): Supabase legt das Konto an und schickt die Einladungs-Mail.
@@ -191,6 +192,89 @@ export async function unterlageEntfernen(id: string): Promise<{ ok: boolean }> {
   }
   const { error: dateiFehler } = await server.storage.from(UNTERLAGE_BUCKET).remove([zeile.pfad]);
   if (dateiFehler) console.error("Datei der Unterlage nicht gelöscht:", dateiFehler.message);
+
+  revalidatePath("/admin/kundinnen");
+  revalidatePath("/kundenportal");
+  return { ok: true };
+}
+
+// „Beratungstermin“ bei einer Kundin (INN-67): Datum und Uhrzeit (Wiener Zeit) und Ort – ein neuer Termin
+// ersetzt den alten. Speichern und Entfernen nur über den Server, die Tabelle kundinnen darf nur er schreiben.
+export type TerminFelder = "datum" | "zeit" | "ort";
+export type TerminErgebnis = { ok: boolean; fehler?: Partial<Record<TerminFelder, string>> };
+
+const terminSchema = z.object({
+  kundinId: z.uuid(),
+  datum: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Bitte wählen Sie ein Datum."),
+  zeit: z.string().regex(/^\d{2}:\d{2}$/, "Bitte wählen Sie eine Uhrzeit."),
+  ort: z
+    .string()
+    .transform((o) => ohneSteuer(o).trim())
+    .pipe(
+      z
+        .string()
+        .min(1, "Bitte tragen Sie den Ort ein.")
+        .max(TERMIN_ORT_MAX, `Der Ort darf höchstens ${TERMIN_ORT_MAX} Zeichen lang sein.`),
+    ),
+});
+
+export async function terminSpeichern(eingabe: {
+  kundinId: string;
+  datum: string;
+  zeit: string;
+  ort: string;
+}): Promise<TerminErgebnis> {
+  await pruefeAdmin();
+
+  const geprueft = terminSchema.safeParse(eingabe);
+  if (!geprueft.success) {
+    const fehler: Partial<Record<TerminFelder, string>> = {};
+    for (const f of geprueft.error.issues) {
+      const feld = f.path[0];
+      if (feld === "datum" || feld === "zeit" || feld === "ort") fehler[feld] ??= f.message;
+    }
+    return { ok: false, fehler };
+  }
+  const { kundinId, datum, zeit, ort } = geprueft.data;
+  const beginn = wienZuZeitpunkt(datum, zeit);
+  if (!beginn) return { ok: false, fehler: { datum: "Bitte prüfen Sie Datum und Uhrzeit." } };
+
+  const server = serverZugang();
+  if (!server) return { ok: false };
+
+  const { data, error } = await server
+    .from("kundinnen")
+    .update({ termin_beginn: beginn.toISOString(), termin_ort: ort })
+    .eq("user_id", kundinId)
+    .select("user_id")
+    .maybeSingle();
+  if (error || !data) {
+    console.error("Termin nicht gespeichert:", error?.code, error?.message ?? "Kundin nicht gefunden");
+    return { ok: false };
+  }
+
+  revalidatePath("/admin/kundinnen");
+  revalidatePath("/kundenportal");
+  return { ok: true };
+}
+
+export async function terminEntfernen(kundinId: string): Promise<{ ok: boolean }> {
+  await pruefeAdmin();
+  if (!z.uuid().safeParse(kundinId).success) return { ok: false };
+
+  const server = serverZugang();
+  if (!server) return { ok: false };
+
+  const { data, error } = await server
+    .from("kundinnen")
+    .update({ termin_beginn: null, termin_ort: null })
+    .eq("user_id", kundinId)
+    .select("user_id")
+    .maybeSingle();
+  if (error || !data) {
+    console.error("Termin nicht entfernt:", error?.code, error?.message ?? "Kundin nicht gefunden");
+    return { ok: false };
+  }
 
   revalidatePath("/admin/kundinnen");
   revalidatePath("/kundenportal");
