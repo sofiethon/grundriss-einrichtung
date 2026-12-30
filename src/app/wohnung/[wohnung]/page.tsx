@@ -42,11 +42,14 @@ export default async function WohnungSeite(props: PageProps<"/wohnung/[wohnung]"
 
         <div className="min-w-0">
           {/* Eckdaten als ruhige Liste mit Trennlinien */}
+          {/* Oberkante wie beim Foto: Es ist mittig und so hoch wie min(105 % dieser Spalte, 100svh - 22rem) –
+              105 % = 1.4 (Spaltenverhältnis) × 3/4 (Fotoformat), 22rem wie in FotoReihe */}
           <section
             aria-labelledby="eckdaten-titel"
-            className="mt-8 md:mt-0 md:flex md:min-h-[calc(100svh-5rem)] md:snap-start md:flex-col md:justify-center"
+            className="mt-8 md:mt-0 md:min-h-[calc(100svh-5rem)] md:snap-start md:pt-[calc((100svh-5rem-min(105%,100svh-22rem))/2)]"
           >
-            <h2 id="eckdaten-titel" className="mb-4 text-subtitle-mobile">
+            {/* -3px: Luft über den Buchstaben, damit die Schrift selbst mit dem Foto abschließt */}
+            <h2 id="eckdaten-titel" className="mb-4 text-subtitle-mobile md:-mt-[3px]">
               Wohnungsdaten
             </h2>
             <ul className="border-b border-line text-body">
@@ -71,15 +74,12 @@ export default async function WohnungSeite(props: PageProps<"/wohnung/[wohnung]"
           {wohnung.grundriss && (
             <section
               aria-labelledby="grundriss-titel"
-              className="mt-10 flex flex-col md:mt-0 md:min-h-[calc(100svh-5rem)] md:snap-start md:justify-center"
+              className="mt-10 md:mt-0 md:min-h-[calc(100svh-5rem)] md:snap-start md:pt-[calc((100svh-5rem-min(105%,100svh-22rem))/2)]"
             >
-              <h2 id="grundriss-titel" className="mb-4 text-subtitle-mobile">
+              <h2 id="grundriss-titel" className="mb-4 text-subtitle-mobile md:-mt-[3px]">
                 Grundriss mit Maßen
               </h2>
-              {/* Breite an die Bildschirmhöhe gekoppelt, damit der ganze Plan auf einen Bildschirm passt */}
-              <div className="flex flex-col md:w-full md:max-w-[calc((100svh-18rem)*0.8)]">
-                <WohnungAnsicht wohnung={wohnung} mit3D={hatModell3D(wohnung.id)} />
-              </div>
+              <WohnungAnsicht wohnung={wohnung} mit3D={hatModell3D(wohnung.id)} />
             </section>
           )}
         </div>
