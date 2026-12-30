@@ -29,7 +29,7 @@ export default async function WohnungenSeite() {
         className="mt-6 flex min-h-14 items-center justify-between rounded-full bg-surface pr-1.5 pl-6 text-body"
       >
         Neue Wohnung
-        <span className="flex size-11 items-center justify-center rounded-full bg-foreground text-background">
+        <span className="flex size-11 items-center justify-center rounded-full bg-accent text-background">
           <Plus aria-hidden="true" size={22} strokeWidth={1.5} />
         </span>
       </Link>

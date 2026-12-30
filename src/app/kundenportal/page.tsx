@@ -86,7 +86,7 @@ function Termin({ kundin }: { kundin: Kundin }) {
           <p className="mt-2 text-body leading-snug text-muted">{termin.ort}</p>
           <a
             href="/kundenportal/termin"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-6 text-body text-background"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 text-body text-background"
           >
             <CalendarPlus size={18} strokeWidth={1.5} aria-hidden="true" />
             In meinen Kalender

@@ -2,9 +2,10 @@
   "hinweis": "Texte der Website. Dienstleistungen aus beispieldaten/produkt-1/wohnung.json, angepasst nach INN-2: virtuelles Staging statt Home Staging, Anrede Sie. Die Referenzen kommen seit INN-62 aus der Datenbank (veröffentlichte Wohnungen). Über mich aus Figma „Main-About“, ins Deutsche übertragen.",
   "angebot": "Virtuelles Staging & Einrichtungsberatung, Wien",
   "headline": [
-    "Leere Räume,",
-    "virtuell eingerichtet."
+    "SoTho",
+    "Interiors"
   ],
+  "slogan": "Building Dreams.",
   "dienstleistungen": [
     {
       "name": "Virtuelles Staging",

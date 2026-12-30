@@ -237,7 +237,7 @@ export default function FotosVerwaltung({
 
       <label className="mt-6 flex min-h-14 cursor-pointer items-center justify-between rounded-full bg-surface pr-1.5 pl-6 text-body">
         Fotos hinzufügen
-        <span className="flex size-11 items-center justify-center rounded-full bg-foreground text-background">
+        <span className="flex size-11 items-center justify-center rounded-full bg-accent text-background">
           <ImagePlus aria-hidden="true" size={20} strokeWidth={1.5} />
         </span>
         <input
@@ -255,7 +255,7 @@ export default function FotosVerwaltung({
           type="button"
           onClick={speichern}
           disabled={speichert || laedtNoch}
-          className="min-h-11 rounded-full bg-foreground px-8 text-body text-background disabled:opacity-60"
+          className="min-h-11 rounded-full bg-accent px-8 text-body text-background disabled:opacity-60"
         >
           {speichert ? "Wird gespeichert …" : "Speichern"}
         </button>

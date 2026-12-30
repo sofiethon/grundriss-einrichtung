@@ -4,10 +4,10 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-// Schrift aus Figma: Montserrat Light (300)
+// Schrift aus Figma: Montserrat Light (300); Semi-Bold (600) für den aktuellen Abschnitt im Menü
 const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["300"],
+  weight: ["300", "600"],
   variable: "--font-montserrat",
 });
 

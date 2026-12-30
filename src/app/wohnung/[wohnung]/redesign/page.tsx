@@ -41,7 +41,7 @@ export default async function RedesignSeite(props: Props) {
         <h1 className="text-subtitle-mobile leading-snug">Für dieses Foto gibt es kein Redesign.</h1>
         <Link
           href={`/wohnung/${wohnung.id}`}
-          className="mt-8 inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background"
+          className="mt-8 inline-flex h-11 items-center gap-2 bg-accent text-background px-4 text-body leading-none whitespace-nowrap hover:opacity-90"
         >
           Zur Wohnung
           <ArrowRight aria-hidden="true" size={18} strokeWidth={1.25} />
