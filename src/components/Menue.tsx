@@ -40,6 +40,14 @@ export default function Menue() {
       .then(({ data }) => setAngemeldet(Boolean(data?.claims)));
   }, []);
 
+  // Solange das Menü offen ist, springt die Markierung beim Scrollen mit
+  useEffect(() => {
+    if (!offen) return;
+    const pruefen = () => setAktuell(aktuellerAbschnitt());
+    window.addEventListener("scroll", pruefen, { passive: true });
+    return () => window.removeEventListener("scroll", pruefen);
+  }, [offen]);
+
   useEffect(() => {
     if (!offen) return;
     function beiKlick(e: PointerEvent) {
