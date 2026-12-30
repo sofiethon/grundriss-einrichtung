@@ -50,6 +50,8 @@ export type Wohnung = {
   adresse: string | null;
   /** Beispielwohnung mit KI-Fotos: Unter den Fotos steht dann ein Hinweis. */
   beispiel: boolean;
+  /** true = aktuell inseriert (mit KI-Redesign), false = bisheriges Projekt (ohne) */
+  inseriert: boolean;
   fotos: Foto[];
   grundriss: string | null;
   grundriss_breite: number;

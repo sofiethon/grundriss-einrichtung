@@ -11,20 +11,26 @@ export default function VeroeffentlichenFormular({
   slug,
   freigabe,
   veroeffentlicht,
+  inseriert,
 }: {
   slug: string;
   freigabe: boolean;
   veroeffentlicht: boolean;
+  inseriert: boolean;
 }) {
   const [zustand, absenden, laeuft] = useActionState<FormZustand, FormData>(veroeffentlichenSpeichern.bind(null, slug), {
     fehler: {},
     meldung: null,
-    werte: { fotos_freigabe: freigabe ? "ja" : "", status: veroeffentlicht ? "veroeffentlicht" : "entwurf" },
+    werte: {
+      fotos_freigabe: freigabe ? "ja" : "",
+      status: veroeffentlicht ? "veroeffentlicht" : "entwurf",
+      portfolio: inseriert ? "aktuell" : "projekte",
+    },
   });
   const w = zustand.werte;
   const fehler = zustand.fehler.fotos_freigabe;
   // Nach jedem Speichern neu aufbauen, damit die Felder zeigen, was gilt
-  const schluessel = `${w.fotos_freigabe}-${w.status}-${zustand.meldung}`;
+  const schluessel = `${w.fotos_freigabe}-${w.status}-${w.portfolio}-${zustand.meldung}`;
 
   return (
     <form action={absenden} key={schluessel}>
@@ -62,6 +68,25 @@ export default function VeroeffentlichenFormular({
               className="size-5 shrink-0 accent-foreground"
             />
             {s.text}
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="mt-5">
+        <legend className="mb-1 text-sm text-muted">Portfolio</legend>
+        {[
+          { wert: "aktuell", text: "Aktuell inseriert – mit KI-Raumgestaltung" },
+          { wert: "projekte", text: "Bisheriges Projekt – ohne KI" },
+        ].map((p) => (
+          <label key={p.wert} className="flex min-h-11 items-center gap-3 text-body">
+            <input
+              type="radio"
+              name="portfolio"
+              value={p.wert}
+              defaultChecked={w.portfolio === p.wert}
+              className="size-5 shrink-0 accent-foreground"
+            />
+            {p.text}
           </label>
         ))}
       </fieldset>

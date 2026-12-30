@@ -14,10 +14,13 @@ export default function FotoReihe({
   wohnungId,
   fotos,
   beispiel,
+  mitRedesign,
 }: {
   wohnungId: string;
   fotos: Foto[];
   beispiel: boolean;
+  /** Nur bei aktuell inserierten Wohnungen */
+  mitRedesign: boolean;
 }) {
   const [aktuell, setAktuell] = useState(0);
   // Bis zu welchem Foto geladen wird. Der Browser würde seitlich versteckte Fotos sonst
@@ -64,7 +67,7 @@ export default function FotoReihe({
   }
 
   return (
-    <section aria-label="Fotos der Wohnung">
+        <section aria-label="Fotos der Wohnung" className="md:relative md:w-full md:max-w-[calc((100svh-22rem)*4/3)]">
       {/* Mit der Tastatur erreichbar, damit man auch mit den Pfeiltasten blättern kann */}
       <div
         ref={reiheRef}
@@ -83,7 +86,7 @@ export default function FotoReihe({
                     src={foto.datei}
                     alt={foto.raum}
                     fill
-                    sizes="(max-width: 448px) 100vw, 416px"
+                    sizes="(min-width: 768px) 560px, (max-width: 448px) 100vw, 416px"
                     preload={i === 0}
                     className="object-cover"
                   />
@@ -94,50 +97,52 @@ export default function FotoReihe({
         </ul>
       </div>
 
-      <div className="mt-1 flex items-center justify-between gap-4 text-small text-muted">
-        <p>{fotos[aktuell].raum}</p>
-        <div className="flex items-center">
-          {fotos.length > 1 && (
-            <button
-              type="button"
-              onClick={() => blaettern(-1)}
-              disabled={aktuell === 0}
-              aria-label="Voriges Foto"
-              className="flex size-11 items-center justify-center text-foreground disabled:opacity-30"
-            >
-              <ChevronLeft aria-hidden="true" size={18} strokeWidth={1.25} />
-            </button>
-          )}
-          <p aria-live="polite">
-            <span className="sr-only">Foto </span>
-            {aktuell + 1} / {fotos.length}
-          </p>
-          {fotos.length > 1 && (
-            <button
-              type="button"
-              onClick={() => blaettern(1)}
-              disabled={aktuell === fotos.length - 1}
-              aria-label="Nächstes Foto"
-              className="-mr-3 flex size-11 items-center justify-center text-foreground disabled:opacity-30"
-            >
-              <ChevronRight aria-hidden="true" size={18} strokeWidth={1.25} />
-            </button>
-          )}
+      <div className="md:absolute md:inset-x-0 md:top-full">
+        <div className="mt-1 flex items-center justify-between gap-4 text-small text-muted">
+          <p>{fotos[aktuell].raum}</p>
+          <div className="flex items-center">
+            {fotos.length > 1 && (
+              <button
+                type="button"
+                onClick={() => blaettern(-1)}
+                disabled={aktuell === 0}
+                aria-label="Voriges Foto"
+                className="flex size-11 items-center justify-center text-foreground disabled:opacity-30"
+              >
+                <ChevronLeft aria-hidden="true" size={18} strokeWidth={1.25} />
+              </button>
+            )}
+            <p aria-live="polite">
+              <span className="sr-only">Foto </span>
+              {aktuell + 1} / {fotos.length}
+            </p>
+            {fotos.length > 1 && (
+              <button
+                type="button"
+                onClick={() => blaettern(1)}
+                disabled={aktuell === fotos.length - 1}
+                aria-label="Nächstes Foto"
+                className="-mr-3 flex size-11 items-center justify-center text-foreground disabled:opacity-30"
+              >
+                <ChevronRight aria-hidden="true" size={18} strokeWidth={1.25} />
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Redesign (INN-21): nur unter Fotos, die dafür taugen – Küche und Flur nicht */}
+        {mitRedesign && istRedesignFoto(fotos[aktuell]) && (
+          <Link
+            href={`/wohnung/${wohnungId}/redesign?foto=${fotos[aktuell].id}`}
+            className="mt-2 flex min-h-11 items-center text-body underline underline-offset-4"
+          >
+            Diesen Raum neu einrichten
+          </Link>
+        )}
+
+        {/* Die Beispielfotos sind KI-Bilder einer erfundenen Wohnung (Entscheidung 12.12.) */}
+        {beispiel && <p className="mt-3 text-small text-muted">Beispielwohnung. Fotos zur Veranschaulichung.</p>}
       </div>
-
-      {/* Redesign (INN-21): nur unter Fotos, die dafür taugen – Küche und Flur nicht */}
-      {istRedesignFoto(fotos[aktuell]) && (
-        <Link
-          href={`/wohnung/${wohnungId}/redesign?foto=${fotos[aktuell].id}`}
-          className="mt-2 flex min-h-11 items-center text-body underline underline-offset-4"
-        >
-          Diesen Raum neu einrichten
-        </Link>
-      )}
-
-      {/* Die Beispielfotos sind KI-Bilder einer erfundenen Wohnung (Entscheidung 12.12.) */}
-      {beispiel && <p className="mt-3 text-small text-muted">Beispielwohnung. Fotos zur Veranschaulichung.</p>}
     </section>
   );
 }

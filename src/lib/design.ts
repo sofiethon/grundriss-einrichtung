@@ -57,7 +57,7 @@ export const findeDesign = cache(async (id: string): Promise<GeteiltesDesign | n
   // Wohnung und Foto nur aus der Datenbank, nur veröffentlichte Wohnungen (INN-26)
   const wohnung = await findeWohnung(data.wohnung_slug);
   const foto = wohnung?.fotos.find((f) => f.id === data.foto_id);
-  if (!wohnung || !foto || !istRedesignFoto(foto)) return null;
+  if (!wohnung?.inseriert || !foto || !istRedesignFoto(foto)) return null;
 
   return {
     id: data.id,

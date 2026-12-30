@@ -3,11 +3,11 @@ import Link from "next/link";
 import { flaeche } from "@/lib/wohnung";
 import type { Projekt } from "@/lib/wohnung-daten";
 
-// Eine umgesetzte Wohnung bei den Referenzen (INN-62): Vorschaufoto, Name, Eckdaten.
+// Eine Wohnung in einem der beiden Portfolios (INN-62): Vorschaufoto, Name, Eckdaten.
 // Die ganze Karte führt zur Wohnungsseite mit Redesign, Grundriss und 3D.
 // Gleicher Look wie die früheren Fotokarten: Rahmen 3 : 2, Text darunter.
 
-export default function ProjektKarte({ projekt }: { projekt: Projekt }) {
+export default function ProjektKarte({ projekt, erste }: { projekt: Projekt; erste?: boolean }) {
   // Der Name in der Datenbank enthält die Eckdaten schon („Top 12 · 3 Zimmer · 78 m²“) –
   // fett steht nur der Teil vor dem ersten Punkt, die Eckdaten darunter kommen aus Zimmern und Fläche.
   const name = projekt.titel.split(" · ")[0];
@@ -23,14 +23,15 @@ export default function ProjektKarte({ projekt }: { projekt: Projekt }) {
               src={projekt.foto}
               alt=""
               fill
+              preload={erste}
               sizes="(min-width: 640px) 320px, 100vw"
               className="object-cover"
             />
           )}
         </div>
-        <h3 className="mt-3 text-body leading-snug group-hover:underline group-hover:underline-offset-4">
+        <h2 className="mt-3 text-body leading-snug group-hover:underline group-hover:underline-offset-4">
           {name}
-        </h3>
+        </h2>
         <p className="mt-1 text-body leading-snug text-muted">
           {eckdaten}
           {projekt.beispiel && " · Beispiel"}

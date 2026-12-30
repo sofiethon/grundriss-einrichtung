@@ -26,46 +26,64 @@ export default async function WohnungSeite(props: PageProps<"/wohnung/[wohnung]"
   if (wohnung === "fehler") return <NichtErreichbar />;
   if (!wohnung) notFound();
 
+  // Am Handy eine Spalte. Ab Tablet-Breite links die Fotos (bleiben stehen), rechts „Wohnungsdaten“ und „Grundriss“
+  // als je ein bildschirmhoher, mittiger Abschnitt, auf dem das Scrollen einrastet (.einrasten in globals.css).
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-4 pb-6">
+    <main className="mx-auto w-full max-w-md flex-1 px-4 pt-4 pb-6 md:max-w-5xl md:py-0">
       <WohnungMelden slug={wohnung.id} titel={wohnung.titel} />
       {/* Der Titel steht sichtbar im Kopf neben dem Logo; hier nur für Screenreader */}
       <h1 className="sr-only">Wohnung {wohnung.titel}</h1>
 
-      <FotoReihe wohnungId={wohnung.id} fotos={wohnung.fotos} beispiel={wohnung.beispiel} />
+      {/* 5rem = Höhe des Kopfs, der oben stehen bleibt: Die Abschnitte füllen den Platz darunter */}
+      <div className={`md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-x-10 einrasten`}>
+        <div className="md:sticky md:top-20 md:flex md:h-[calc(100svh-5rem)] md:flex-col md:justify-center md:self-start">
+          <FotoReihe wohnungId={wohnung.id} fotos={wohnung.fotos} beispiel={wohnung.beispiel} mitRedesign={wohnung.inseriert} />
+        </div>
 
-      {/* Eckdaten als ruhige Liste mit Trennlinien */}
-      <section aria-labelledby="eckdaten-titel" className="mt-8">
-        <h2 id="eckdaten-titel" className="sr-only">
-          Eckdaten
-        </h2>
-        <ul className="border-b border-line text-body">
-          <li className="flex justify-between gap-4 border-t border-line py-3">
-            <span>{wohnung.zimmer} Zimmer</span>
-            <span>{flaeche(wohnung.flaeche_m2)}</span>
-          </li>
-          {wohnung.adresse && <li className="border-t border-line py-3 leading-snug">{wohnung.adresse}</li>}
-        </ul>
-        {wohnung.raeume.length > 0 && (
-          <ul aria-label="Räume" className="mt-6 border-b border-line text-body">
-            {wohnung.raeume.map((raum) => (
-              <li key={raum.name} className="flex justify-between gap-4 border-t border-line py-3">
-                <span>{raum.name}</span>
-                {raum.flaeche_m2 !== null && <span className="text-muted">{flaeche(raum.flaeche_m2)}</span>}
+        <div className="min-w-0">
+          {/* Eckdaten als ruhige Liste mit Trennlinien */}
+          <section
+            aria-labelledby="eckdaten-titel"
+            className="mt-8 md:mt-0 md:flex md:min-h-[calc(100svh-5rem)] md:snap-start md:flex-col md:justify-center"
+          >
+            <h2 id="eckdaten-titel" className="mb-4 text-subtitle-mobile">
+              Wohnungsdaten
+            </h2>
+            <ul className="border-b border-line text-body">
+              <li className="flex justify-between gap-4 border-t border-line py-3">
+                <span>{wohnung.zimmer} Zimmer</span>
+                <span>{flaeche(wohnung.flaeche_m2)}</span>
               </li>
-            ))}
-          </ul>
-        )}
-      </section>
+              {wohnung.adresse && <li className="border-t border-line py-3 leading-snug">{wohnung.adresse}</li>}
+            </ul>
+            {wohnung.raeume.length > 0 && (
+              <ul aria-label="Räume" className="mt-6 border-b border-line text-body">
+                {wohnung.raeume.map((raum) => (
+                  <li key={raum.name} className="flex justify-between gap-4 border-t border-line py-3">
+                    <span>{raum.name}</span>
+                    {raum.flaeche_m2 !== null && <span className="text-muted">{flaeche(raum.flaeche_m2)}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-      {wohnung.grundriss && (
-        <section aria-labelledby="grundriss-titel" className="mt-10 flex flex-col">
-          <h2 id="grundriss-titel" className="mb-4 text-subtitle-mobile">
-            Grundriss mit Maßen
-          </h2>
-          <WohnungAnsicht wohnung={wohnung} mit3D={hatModell3D(wohnung.id)} />
-        </section>
-      )}
+          {wohnung.grundriss && (
+            <section
+              aria-labelledby="grundriss-titel"
+              className="mt-10 flex flex-col md:mt-0 md:min-h-[calc(100svh-5rem)] md:snap-start md:justify-center"
+            >
+              <h2 id="grundriss-titel" className="mb-4 text-subtitle-mobile">
+                Grundriss mit Maßen
+              </h2>
+              {/* Breite an die Bildschirmhöhe gekoppelt, damit der ganze Plan auf einen Bildschirm passt */}
+              <div className="flex flex-col md:w-full md:max-w-[calc((100svh-18rem)*0.8)]">
+                <WohnungAnsicht wohnung={wohnung} mit3D={hatModell3D(wohnung.id)} />
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

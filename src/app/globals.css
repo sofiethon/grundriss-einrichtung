@@ -96,3 +96,23 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Wohnungsseite ab Tablet-Breite: Scrollen rastet je Abschnitt ein, so sind nie zwei halb zu sehen.
+   Der Fuß ist ein eigener Haltepunkt, sonst käme man nicht zu ihm. */
+/* Der Kopf mit dem Logo bleibt auf der Wohnungsseite oben stehen */
+html:has(.einrasten) {
+  scroll-padding-top: 5rem;
+}
+html:has(.einrasten) header {
+  position: sticky;
+  top: 0;
+}
+
+@media (min-width: 768px) {
+  html:has(.einrasten) {
+    scroll-snap-type: y mandatory;
+  }
+  html:has(.einrasten) footer {
+    scroll-snap-align: end;
+  }
+}

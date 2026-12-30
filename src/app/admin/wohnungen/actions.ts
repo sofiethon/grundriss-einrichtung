@@ -314,13 +314,18 @@ export async function veroeffentlichenSpeichern(
   pruefeSlug(slug);
   const freigabe = formData.get("fotos_freigabe") === "ja";
   const veroeffentlicht = formData.get("status") === "veroeffentlicht";
-  const werte = { fotos_freigabe: freigabe ? "ja" : "", status: veroeffentlicht ? "veroeffentlicht" : "entwurf" };
+  const inseriert = formData.get("portfolio") !== "projekte";
+  const werte = {
+    fotos_freigabe: freigabe ? "ja" : "",
+    status: veroeffentlicht ? "veroeffentlicht" : "entwurf",
+    portfolio: inseriert ? "aktuell" : "projekte",
+  };
 
   if (veroeffentlicht && !freigabe) return { fehler: { fotos_freigabe: MELDUNG.freigabe }, meldung: null, werte };
 
   const { data, error } = await supabase
     .from("wohnungen")
-    .update({ fotos_freigabe: freigabe, veroeffentlicht })
+    .update({ fotos_freigabe: freigabe, veroeffentlicht, inseriert })
     .eq("slug", slug)
     .select("slug");
   if (error || !data?.length) {

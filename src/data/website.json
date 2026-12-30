@@ -1,5 +1,5 @@
 {
-  "hinweis": "Texte der Website. Dienstleistungen aus beispieldaten/produkt-1/wohnung.json, angepasst nach INN-2: virtuelles Staging statt Home Staging, Anrede Sie. Die Referenzen kommen seit INN-62 aus der Datenbank (veröffentlichte Wohnungen). Über mich aus Figma „Main-About“, ins Deutsche übertragen.",
+  "hinweis": "Texte der Website. Dienstleistungen aus beispieldaten/produkt-1/wohnung.json, seit 30.12. zwei Hauptleistungen mit Unterpunkten (Wunsch Sofie), Anrede Sie. Die Referenzen kommen seit INN-62 aus der Datenbank (veröffentlichte Wohnungen). Über mich aus Figma „Main-About“, ins Deutsche übertragen.",
   "angebot": "Virtuelles Staging & Einrichtungsberatung, Wien",
   "headline": [
     "SoTho",
@@ -8,20 +8,41 @@
   "slogan": "Building Dreams.",
   "dienstleistungen": [
     {
-      "name": "Virtuelles Staging",
-      "satz": "Entdecken Sie das Potenzial Ihrer zukünftigen Immobilie. Mit virtuellem Staging zeigen wir Ihnen, wie aus einem Raum ein Zuhause werden kann."
+      "name": "Virtuelles Home Staging",
+      "satz": "Für Eigentümer: Ich richte Ihr Objekt virtuell ein und zeige, was in ihm steckt.",
+      "leistungen": [
+        {
+          "name": "Besichtigung und Bestandsaufnahme",
+          "satz": "Ich sehe mir Ihr Objekt vor Ort an und halte Räume, Maße und Besonderheiten fest."
+        },
+        {
+          "name": "Ihr Objekt auf meiner Website",
+          "satz": "Ihre Wohnung bekommt hier einen eigenen Auftritt, der Lust auf mehr macht."
+        },
+        {
+          "name": "Einrichten nach eigenem Geschmack",
+          "satz": "Ihre Kunden können Ihre Wohnung hier selbst in ihrem Stil einrichten."
+        }
+      ]
     },
     {
       "name": "Einrichtungsberatung",
-      "satz": "Gemeinsam können wir das Virtuelle Staging umsetzen oder auf Ihren individuellen Stil anpassen."
-    },
-    {
-      "name": "Konzeptverkauf",
-      "satz": "Das Einrichtungskonzept Ihrer Wohnung gibt Ihnen eine Vorlage, damit Sie nichts Unpassendes kaufen."
-    },
-    {
-      "name": "2D-Grundrissplanung",
-      "satz": "Sie sehen Ihren Grundriss mit allen Möbeln und Maßen – virtuell eingerichtet."
+      "satz": "Für Ihr Zuhause: Gemeinsam planen wir Räume, die zu Ihnen passen.",
+      "hinweis": "Das erste Gespräch ist für Sie kostenlos.",
+      "leistungen": [
+        {
+          "name": "2D-Konzeptionierung",
+          "satz": "Ein durchdachter Grundriss zeigt, wo jedes Möbelstück seinen Platz findet."
+        },
+        {
+          "name": "3D-Visualisierung Ihres Traumentwurfs",
+          "satz": "Erleben Sie Ihre neuen Räume, bevor das erste Möbelstück geliefert wird."
+        },
+        {
+          "name": "Einrichtungskonzept passend zum Budget",
+          "satz": "Eine klare Vorlage für Ihre Einkäufe, abgestimmt auf Ihren finanziellen Rahmen."
+        }
+      ]
     }
   ],
   "ueberMich": {

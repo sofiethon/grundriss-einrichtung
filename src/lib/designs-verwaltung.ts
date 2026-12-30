@@ -45,7 +45,7 @@ type FotoZeile = {
   keep: string | null;
   reihenfolge: number;
 };
-type WohnungZeile = { slug: string; titel: string; veroeffentlicht: boolean; fotos: FotoZeile[] };
+type WohnungZeile = { slug: string; titel: string; veroeffentlicht: boolean; inseriert: boolean; fotos: FotoZeile[] };
 type DesignZeile = {
   id: string;
   foto_id: string;
@@ -61,7 +61,7 @@ export async function ladeDesignUebersicht(supabase: Zugang): Promise<WohnungGru
   const [wohnungen, designs] = await Promise.all([
     supabase
       .from("wohnungen")
-      .select("slug, titel, veroeffentlicht, fotos(id, raum, pfad, redesign, raumtyp, keep, reihenfolge)")
+      .select("slug, titel, veroeffentlicht, inseriert, fotos(id, raum, pfad, redesign, raumtyp, keep, reihenfolge)")
       .order("erstellt_am", { ascending: true })
       .order("reihenfolge", { referencedTable: "fotos" })
       .returns<WohnungZeile[]>(),
@@ -102,7 +102,7 @@ export async function ladeDesignUebersicht(supabase: Zugang): Promise<WohnungGru
           id: f.id,
           raum: f.raum,
           datei: supabase.storage.from(FOTOS).getPublicUrl(f.pfad).data.publicUrl,
-          kannErzeugen: w.veroeffentlicht && f.redesign && !!f.raumtyp && !!f.keep,
+          kannErzeugen: w.veroeffentlicht && w.inseriert && f.redesign && !!f.raumtyp && !!f.keep,
           designs: [...karten.filter((k) => k.sichtbar), ...karten.filter((k) => !k.sichtbar)],
         };
       }),

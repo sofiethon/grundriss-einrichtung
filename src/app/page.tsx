@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import ProjektKarte from "@/components/ProjektKarte";
+import { ArrowDown, ArrowRight, ChevronDown } from "lucide-react";
 import website from "@/data/website.json";
+import { PORTFOLIOS } from "@/lib/portfolios";
 import { ladeProjekte } from "@/lib/wohnung-daten";
 
 export const metadata: Metadata = {
@@ -62,62 +62,70 @@ export default async function Home() {
         <h2 id="dienstleistungen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Dienstleistungen
         </h2>
-        {/* Am Handy untereinander, ab Tablet-Breite als Raster 2 × 2 */}
-        <ul className="mt-6 grid sm:grid-cols-2 sm:gap-x-10">
+        {/* Zwei Hauptleistungen untereinander, jede zum Aufklappen (<details> kommt ohne JavaScript aus).
+            Im aufgeklappten Teil: Beschreibung, Bestandteile und der Knopf zur Beratung (INN-3). */}
+        <ul className="mt-6 border-b border-line">
           {website.dienstleistungen.map((d) => (
-            <li key={d.name} className="border-t border-line py-5">
-              <h3 className="text-body">{d.name}</h3>
-              <p className="mt-2 text-body leading-snug text-muted">{d.satz}</p>
+            <li key={d.name} className="border-t border-line">
+              <details className="group">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                  <h3 className="text-lead leading-tight">{d.name}</h3>
+                  <ChevronDown aria-hidden="true" size={24} strokeWidth={1.25} className="shrink-0 group-open:rotate-180" />
+                </summary>
+                <div className="max-w-xl pb-5">
+                  <p className="text-body leading-snug text-muted">{d.satz}</p>
+                  {d.hinweis && <p className="mt-2 text-body leading-snug">{d.hinweis}</p>}
+                  <ul className="mt-4">
+                    {d.leistungen.map((l) => (
+                      <li key={l.name} className="border-t border-line py-4">
+                        <h4 className="text-body">{l.name}</h4>
+                        <p className="mt-1 text-body leading-snug text-muted">{l.satz}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href="/beratung"
+                    className="mt-2 inline-flex h-11 items-center gap-2 bg-accent text-background px-4 text-body leading-none whitespace-nowrap hover:opacity-90"
+                  >
+                    Beratung buchen
+                    <ArrowRight size={18} strokeWidth={1.25} />
+                  </Link>
+                </div>
+              </details>
             </li>
           ))}
         </ul>
-
-        {/* Zur Beratung (INN-3) – gleicher Knopf wie „Zu den Projekten“.
-            Die Abschlusslinie des Abschnitts liegt unter dem Knopf (20 px Luft wie bei den Referenzen). */}
-        <div className="border-b border-line pt-3 pb-5">
-          <Link
-            href="/beratung"
-            className="inline-flex h-11 items-center gap-2 bg-accent text-background px-4 text-body leading-none whitespace-nowrap hover:opacity-90"
-          >
-            Beratung buchen
-            <ArrowRight size={18} strokeWidth={1.25} />
-          </Link>
-        </div>
       </section>
 
       <section id="referenzen" aria-labelledby="referenzen-titel" className="mt-16 scroll-mt-24">
         <h2 id="referenzen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
           Referenzen
         </h2>
-        {/* Jede veröffentlichte Wohnung als Karte (INN-62); Linie unten wie nach den Dienstleistungen */}
-        {projekte === "fehler" ? (
-          <p className="mt-6 border-b border-line pb-5 text-body leading-snug text-muted">
-            Die Projekte lassen sich gerade nicht laden. Bitte versuchen Sie es später noch einmal.
-          </p>
-        ) : projekte.length === 0 ? (
-          <div className="mt-6 border-b border-line pb-5">
-            <p className="text-body leading-snug text-muted">Hier stehen bald meine ersten Projekte.</p>
-            <Link
-              href="/beratung"
-              className="mt-2 inline-flex min-h-11 items-center gap-2 text-body underline underline-offset-4 hover:no-underline"
-            >
-              Beratung buchen
-              <ArrowRight size={18} strokeWidth={1.25} />
-            </Link>
-          </div>
-        ) : (
-          <ul className="mt-6 grid gap-6 border-b border-line pb-5 sm:grid-cols-3">
-            {projekte.map((p) => (
-              <li key={p.slug}>
-                <ProjektKarte projekt={p} />
+        {/* Zwei Portfolios als Kacheln, jedes führt auf eine eigene Seite. Vorschaubild: erste Wohnung darin. */}
+        <ul className="mt-6 grid gap-6 border-b border-line pb-5 sm:grid-cols-2">
+          {PORTFOLIOS.map((portfolio) => {
+            const foto =
+              projekte === "fehler" ? null : projekte.find((p) => p.inseriert === portfolio.inseriert && p.foto)?.foto;
+            return (
+              <li key={portfolio.slug}>
+                <article>
+                  <Link href={`/referenzen/${portfolio.slug}`} className="group block">
+                    <div className="relative aspect-[3/2] overflow-hidden bg-surface">
+                      {foto && (
+                        <Image src={foto} alt="" fill sizes="(min-width: 640px) 480px, 100vw" className="object-cover" />
+                      )}
+                    </div>
+                    <h3 className="mt-3 flex items-center gap-2 text-lead leading-tight group-hover:underline group-hover:underline-offset-4">
+                      {portfolio.titel}
+                      <ArrowRight aria-hidden="true" size={20} strokeWidth={1.25} className="shrink-0" />
+                    </h3>
+                    <p className="mt-2 text-body leading-snug text-muted">{portfolio.satz}</p>
+                  </Link>
+                </article>
               </li>
-            ))}
-          </ul>
-        )}
-
-        <p className="mt-5 text-body leading-snug text-muted">
-          Ihre eigene Wohnung neu einrichten: Öffnen Sie den Link auf meiner Visitenkarte.
-        </p>
+            );
+          })}
+        </ul>
       </section>
 
       <section id="ueber-mich" aria-labelledby="ueber-mich-titel" className="mt-16 scroll-mt-24">

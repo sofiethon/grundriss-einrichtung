@@ -24,6 +24,7 @@ type Zeile = {
   zimmer: number;
   flaeche_m2: number;
   veroeffentlicht: boolean;
+  inseriert: boolean;
   fotos_freigabe: boolean;
   grundriss_pfad: string | null;
   grundriss_breite: number;
@@ -53,7 +54,7 @@ export default async function WohnungBearbeitenSeite(props: PageProps<"/admin/wo
   const { data: w, error } = await supabase
     .from("wohnungen")
     .select(
-      `slug, titel, adresse, zimmer, flaeche_m2, veroeffentlicht, fotos_freigabe, grundriss_pfad, grundriss_breite, grundriss_hoehe,
+      `slug, titel, adresse, zimmer, flaeche_m2, veroeffentlicht, inseriert, fotos_freigabe, grundriss_pfad, grundriss_breite, grundriss_hoehe,
        raeume (id, name, reihenfolge), fotos (id, raum, pfad, zustand, redesign, raumtyp, keep, reihenfolge),
        moebel (id, nr, name, raum, platz, breite_cm, tiefe_cm, hoehe_cm, foto_pfad, pin_x, pin_y)`,
     )
@@ -141,7 +142,7 @@ export default async function WohnungBearbeitenSeite(props: PageProps<"/admin/wo
       </Abschnitt>
 
       <Abschnitt id="veroeffentlichen" titel="Veröffentlichen">
-        <VeroeffentlichenFormular slug={w.slug} freigabe={w.fotos_freigabe} veroeffentlicht={w.veroeffentlicht} />
+        <VeroeffentlichenFormular slug={w.slug} freigabe={w.fotos_freigabe} veroeffentlicht={w.veroeffentlicht} inseriert={w.inseriert} />
       </Abschnitt>
     </main>
   );

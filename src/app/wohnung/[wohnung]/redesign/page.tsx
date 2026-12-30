@@ -22,7 +22,7 @@ async function finde(props: Props) {
   const { foto: fotoId, stil } = await props.searchParams;
   const wohnung = await findeWohnung(id);
   const foto = wohnung?.fotos.find((f) => f.id === fotoId);
-  return { wohnung, foto: foto && istRedesignFoto(foto) ? foto : null, stil };
+  return { wohnung, foto: wohnung?.inseriert && foto && istRedesignFoto(foto) ? foto : null, stil };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

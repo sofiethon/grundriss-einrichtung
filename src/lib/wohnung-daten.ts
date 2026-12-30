@@ -37,6 +37,7 @@ type Zeile = {
   grundriss_breite: number;
   grundriss_hoehe: number;
   beispiel: boolean;
+  inseriert: boolean;
   raeume: { name: string; flaeche_m2: number | null; label_x: number | null; label_y: number | null }[];
   fotos: {
     id: string;
@@ -62,7 +63,7 @@ type Zeile = {
   }[];
 };
 
-const SPALTEN = `slug, titel, adresse, zimmer, flaeche_m2, grundriss_pfad, grundriss_breite, grundriss_hoehe, beispiel,
+const SPALTEN = `slug, titel, adresse, zimmer, flaeche_m2, grundriss_pfad, grundriss_breite, grundriss_hoehe, beispiel, inseriert,
   raeume (name, flaeche_m2, label_x, label_y, reihenfolge),
   fotos (id, raum, pfad, zustand, redesign, raumtyp, keep, reihenfolge),
   moebel (id, nr, name, raum, platz, breite_cm, tiefe_cm, hoehe_cm, foto_pfad, pin_x, pin_y)`;
@@ -75,6 +76,7 @@ function alsWohnung(supabase: Zugang, z: Zeile): Wohnung {
     flaeche_m2: Number(z.flaeche_m2),
     adresse: z.adresse,
     beispiel: z.beispiel,
+    inseriert: z.inseriert,
     grundriss: z.grundriss_pfad ? adresse(supabase, z.grundriss_pfad) : null,
     grundriss_breite: Number(z.grundriss_breite),
     grundriss_hoehe: Number(z.grundriss_hoehe),
@@ -141,6 +143,7 @@ export type Projekt = {
   zimmer: number;
   flaeche_m2: number;
   beispiel: boolean;
+  inseriert: boolean;
   /** Erstes Foto der Wohnung als Vorschau; null, wenn sie noch keins hat */
   foto: string | null;
 };
@@ -157,14 +160,14 @@ export async function ladeProjekte(): Promise<Projekt[] | "fehler"> {
 
   const { data, error } = await supabase
     .from("wohnungen")
-    .select("slug, titel, zimmer, flaeche_m2, beispiel, fotos (pfad, reihenfolge)")
+    .select("slug, titel, zimmer, flaeche_m2, beispiel, inseriert, fotos (pfad, reihenfolge)")
     .eq("veroeffentlicht", true)
     .order("beispiel")
     .order("titel")
     .order("reihenfolge", { referencedTable: "fotos" })
     .limit(1, { referencedTable: "fotos" })
     .overrideTypes<
-      { slug: string; titel: string; zimmer: number; flaeche_m2: number; beispiel: boolean; fotos: { pfad: string }[] }[],
+      { slug: string; titel: string; zimmer: number; flaeche_m2: number; beispiel: boolean; inseriert: boolean; fotos: { pfad: string }[] }[],
       { merge: false }
     >();
   if (error) {
@@ -178,6 +181,7 @@ export async function ladeProjekte(): Promise<Projekt[] | "fehler"> {
       zimmer: z.zimmer,
       flaeche_m2: Number(z.flaeche_m2),
       beispiel: z.beispiel,
+      inseriert: z.inseriert,
       foto: z.fotos[0] ? adresse(supabase, z.fotos[0].pfad) : null,
     }))
     // Nach Nummer statt nach Alphabet: „Top 3“ vor „Top 12“ (die Datenbank sortiert „Top 12“ vor „Top 3“)
@@ -192,7 +196,8 @@ export async function findeWohnung(slug: string): Promise<Wohnung | null> {
 
 /**
  * Sucht ein Redesign-Foto über seinen Namen – nur Fotos veröffentlichter Wohnungen aus der Datenbank.
- * null, wenn es das Foto nicht gibt, es nicht fürs Redesign taugt oder raumtyp/keep fehlen.
+ * null, wenn es das Foto nicht gibt, es nicht fürs Redesign taugt, raumtyp/keep fehlen
+ * oder die Wohnung nicht mehr inseriert ist (bisherige Projekte haben keine KI-Bilder).
  */
 export async function findeRedesignFoto(
   fotoId: string,
@@ -215,7 +220,7 @@ export async function findeRedesignFoto(
   const wohnung = await ladeWohnung(data.wohnung_slug);
   if (wohnung === "fehler") return "fehler";
   const foto = wohnung?.fotos.find((f) => f.id === fotoId);
-  return wohnung && foto && istRedesignFoto(foto) ? { wohnung, foto } : null;
+  return wohnung?.inseriert && foto && istRedesignFoto(foto) ? { wohnung, foto } : null;
 }
 
 /** Lädt das Original eines Fotos aus dem Dateispeicher „wohnungen“ dieses Projekts – nie von einer anderen Adresse. */
