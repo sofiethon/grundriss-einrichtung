@@ -206,7 +206,7 @@ export default function GrundrissVerwaltung({
                 setModus({ art: "setzen" });
               }}
               disabled={laedt || moebel.length >= 99}
-              className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-6 text-body text-background disabled:opacity-60"
+              className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 text-body text-background disabled:opacity-60"
             >
               <Plus aria-hidden="true" size={20} strokeWidth={1.5} />
               Möbelstück hinzufügen
@@ -285,7 +285,7 @@ export default function GrundrissVerwaltung({
         className={`mt-6 flex min-h-14 cursor-pointer items-center justify-between rounded-full bg-surface pr-1.5 pl-6 text-body ${laedt ? "opacity-60" : ""}`}
       >
         {laedt ? "Wird gespeichert …" : plan ? "Grundriss ersetzen" : "Grundriss hochladen"}
-        <span className="flex size-11 items-center justify-center rounded-full bg-foreground text-background">
+        <span className="flex size-11 items-center justify-center rounded-full bg-accent text-background">
           <ImagePlus aria-hidden="true" size={20} strokeWidth={1.5} />
         </span>
         <input

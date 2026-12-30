@@ -17,42 +17,46 @@ export default async function Home() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-12">
-      {/* Großes Interior-Bild aus Figma; festes Seitenverhältnis wie im Entwurf (392 × 286) */}
-      {/* Sobald dieses Bild oben verschwunden ist, bleibt der Kopf-Balken fixiert (FixierterKopf) */}
+      {/* Aufmacher (INN-2, neuer Aufbau): Interior-Bild im Hintergrund, Headline, Slogan und Knopf darauf.
+          Sobald er oben verschwunden ist, bleibt der Kopf-Balken fixiert (FixierterKopf). */}
       <div
         id="kopf-fixieren-ab"
-        className="relative aspect-[392/286] w-full overflow-hidden bg-surface sm:aspect-[16/7]"
+        className="relative isolate flex min-h-[32rem] w-full flex-col justify-end overflow-hidden bg-foreground px-5 py-8 text-background sm:min-h-[36rem] sm:justify-center sm:px-12"
       >
         <Image
-          src="/website/interior.jpg"
+          src="/website/interior-kamin.jpg"
           alt=""
           fill
           preload
-          sizes="(min-width: 1024px) 992px, 100vw"
-          className="object-cover"
+          sizes="(min-width: 1024px) 992px, (min-width: 640px) 1100px, 920px"
+          className="-z-20 object-cover"
         />
+        {/* Abdunkelung, damit die helle Schrift lesbar bleibt: am Handy von unten, sonst von links */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-linear-to-t from-foreground/85 via-foreground/55 to-foreground/15 sm:bg-linear-to-r"
+        />
+        <p className="text-small tracking-[0.2em] uppercase">{website.angebot}</p>
+        <h1 lang="en" className="mt-5 -ml-[0.04em] font-display text-title font-medium sm:text-heading">
+          {website.headline.map((zeile) => (
+            // Leerzeichen am Zeilenende: unsichtbar, aber Screenreader lesen „SoTho Interiors“ getrennt
+            <span key={zeile} className="block">
+              {zeile}{" "}
+            </span>
+          ))}
+        </h1>
+        <p lang="en" className="mt-6 max-w-md text-lead leading-tight">
+          {website.slogan}
+        </p>
+        {/* Knopf zu den Referenzen (INN-62) – springt auf derselben Seite nach unten */}
+        <a
+          href="#referenzen"
+          className="mt-8 inline-flex h-12 items-center gap-3 self-start bg-accent px-6 text-body leading-none whitespace-nowrap text-background hover:opacity-90"
+        >
+          Zu den Projekten
+          <ArrowDown size={18} strokeWidth={1.25} />
+        </a>
       </div>
-
-      {/* Abstände in Stufen: Headline + Untertitel als Block, deutlich Luft zu Knopf/Menü, noch mehr zu den Abschnitten */}
-      <h1 className="mt-10 -ml-[0.04em] font-display text-subtitle font-medium sm:mt-14 sm:text-title">
-        {/* Jede Zeile der Headline beginnt neu: „Leere Räume,“ / „virtuell eingerichtet.“ */}
-        {website.headline.map((zeile) => (
-          // Leerzeichen am Zeilenende: unsichtbar, aber Screenreader lesen „Räume, virtuell“ getrennt
-          <span key={zeile} className="block">
-            {zeile}{" "}
-          </span>
-        ))}
-      </h1>
-      <p className="mt-5 text-body leading-snug text-muted">{website.angebot}</p>
-
-      {/* Knopf zu den Referenzen (INN-62) – springt auf derselben Seite nach unten; das Menü sitzt im Kopf-Balken */}
-      <a
-        href="#referenzen"
-        className="mt-10 inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background sm:mt-12"
-      >
-        Zu den Projekten
-        <ArrowDown size={18} strokeWidth={1.25} />
-      </a>
 
       <section id="dienstleistungen" aria-labelledby="dienstleistungen-titel" className="mt-24 scroll-mt-24 sm:mt-32">
         <h2 id="dienstleistungen-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
@@ -73,7 +77,7 @@ export default async function Home() {
         <div className="border-b border-line pt-3 pb-5">
           <Link
             href="/beratung"
-            className="inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background"
+            className="inline-flex h-11 items-center gap-2 bg-accent text-background px-4 text-body leading-none whitespace-nowrap hover:opacity-90"
           >
             Beratung buchen
             <ArrowRight size={18} strokeWidth={1.25} />
@@ -118,7 +122,7 @@ export default async function Home() {
 
       <section id="ueber-mich" aria-labelledby="ueber-mich-titel" className="mt-16 scroll-mt-24">
         <h2 id="ueber-mich-titel" className="titel-buendig text-title-mobile sm:text-subtitle">
-          Über mich
+          Über Mich
         </h2>
         <div className="mt-8 grid gap-10 sm:grid-cols-[1fr_minmax(0,20rem)]">
           <div className="max-w-xl">

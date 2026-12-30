@@ -53,7 +53,7 @@ export default function ProjektstandVerwaltung({ kundinId, stand }: { kundinId: 
       <button
         type="submit"
         disabled={laeuft}
-        className="min-h-11 rounded-full bg-foreground px-8 text-body text-background disabled:opacity-60"
+        className="min-h-11 rounded-full bg-accent px-8 text-body text-background disabled:opacity-60"
       >
         {laeuft ? "Wird gespeichert …" : "Speichern"}
       </button>

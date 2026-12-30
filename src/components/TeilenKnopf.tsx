@@ -54,7 +54,7 @@ export default function TeilenKnopf({ designId, raum, stilName }: Props) {
       <button
         type="button"
         onClick={teilen}
-        className="inline-flex min-h-11 items-center gap-2 border border-foreground bg-background px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background"
+        className="inline-flex min-h-11 items-center gap-2 bg-accent text-background px-4 text-body leading-none whitespace-nowrap hover:opacity-90"
       >
         <Share aria-hidden="true" size={18} strokeWidth={1.25} />
         Teilen

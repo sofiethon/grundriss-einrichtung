@@ -337,7 +337,7 @@ function FotoBereich({
               type="button"
               onClick={onFehlende}
               disabled={gesperrt}
-              className="min-h-11 rounded-full bg-foreground px-6 text-body text-background disabled:opacity-60"
+              className="min-h-11 rounded-full bg-accent px-6 text-body text-background disabled:opacity-60"
             >
               {lauf?.laeuft ? `${lauf.aktuell} von ${lauf.gesamt} …` : "Fehlende Stile erzeugen"}
             </button>
@@ -542,7 +542,7 @@ function Grossansicht({
                     type="button"
                     disabled={beschaeftigt || gesperrt}
                     onClick={() => neuErzeugen(design)}
-                    className="min-h-11 rounded-full bg-foreground px-5 text-body text-background disabled:opacity-60"
+                    className="min-h-11 rounded-full bg-accent px-5 text-body text-background disabled:opacity-60"
                   >
                     Neu erzeugen
                   </button>
@@ -554,7 +554,7 @@ function Grossansicht({
                   type="button"
                   disabled={beschaeftigt}
                   onClick={() => ausfuehren(() => designZeigen(design.id))}
-                  className="min-h-11 rounded-full bg-foreground px-5 text-body text-background disabled:opacity-60"
+                  className="min-h-11 rounded-full bg-accent px-5 text-body text-background disabled:opacity-60"
                 >
                   {laeuft && !loeschenFragen ? "Einen Moment …" : "Wieder zeigen"}
                 </button>

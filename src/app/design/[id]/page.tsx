@@ -38,7 +38,7 @@ export default async function DesignSeite(props: Props) {
         <h1 className="text-subtitle-mobile leading-snug">Dieses Design gibt es nicht mehr.</h1>
         <Link
           href="/"
-          className="mt-8 inline-flex h-11 items-center gap-2 border border-foreground px-4 text-body leading-none whitespace-nowrap hover:bg-foreground hover:text-background"
+          className="mt-8 inline-flex h-11 items-center gap-2 bg-accent text-background px-4 text-body leading-none whitespace-nowrap hover:opacity-90"
         >
           Zur Website
           <ArrowRight aria-hidden="true" size={18} strokeWidth={1.25} />
@@ -76,7 +76,7 @@ export default async function DesignSeite(props: Props) {
       <div className="mt-8 flex flex-col gap-3">
         <Link
           href={`/wohnung/${design.wohnung.id}`}
-          className="inline-flex min-h-11 items-center justify-center gap-2 border border-foreground px-5 text-body leading-none hover:bg-foreground hover:text-background"
+          className="inline-flex min-h-11 items-center justify-center gap-2 bg-accent text-background px-5 text-body leading-none hover:opacity-90"
         >
           Diese Wohnung ansehen
           <ArrowRight aria-hidden="true" size={18} strokeWidth={1.25} />
@@ -84,7 +84,7 @@ export default async function DesignSeite(props: Props) {
         {/* Mit Stil: Beratung zu diesem Stil (INN-24). Nach „Raum leeren“ bleibt die Beratung ohne Design. */}
         <Link
           href={design.stil === "leer" ? "/beratung" : `/beratung?design=${design.id}`}
-          className="inline-flex min-h-11 items-center justify-center rounded-full bg-foreground px-5 text-body leading-none text-background"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-body leading-none text-background"
         >
           {design.stil === "leer" ? "Beratung buchen" : "Beratung zu diesem Stil buchen"}
         </Link>

@@ -63,7 +63,7 @@ export default function WunschFeld({ onAbschicken, gesperrt, grenzeSatz, meldung
           type="submit"
           disabled={gesperrt}
           aria-label="Wunsch abschicken"
-          className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-foreground text-background disabled:opacity-40"
+          className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-background disabled:opacity-40"
         >
           <ArrowRight aria-hidden="true" size={20} strokeWidth={1.5} />
         </button>

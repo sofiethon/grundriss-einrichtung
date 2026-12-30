@@ -39,7 +39,7 @@ export default async function FertigSeite(props: PageProps<"/admin/wohnungen/[wo
       <div className="mt-10 flex flex-col gap-3">
         <Link
           href="/admin/wohnungen"
-          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-body text-background"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-6 text-body text-background"
         >
           <ArrowLeft aria-hidden="true" size={18} strokeWidth={1.5} />
           Zurück zu Wohnungen

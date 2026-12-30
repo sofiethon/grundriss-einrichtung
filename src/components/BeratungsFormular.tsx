@@ -132,7 +132,7 @@ export default function BeratungsFormular({ design }: { design: DesignKarte | nu
             type="submit"
             disabled={sendet}
             aria-label="Anfrage abschicken"
-            className="absolute top-1/2 right-1.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-foreground text-background disabled:opacity-60"
+            className="absolute top-1/2 right-1.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-background disabled:opacity-60"
           >
             <ArrowRight aria-hidden="true" size={22} strokeWidth={1.5} />
           </button>
