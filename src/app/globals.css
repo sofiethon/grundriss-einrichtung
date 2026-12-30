@@ -23,8 +23,8 @@
 
   /* Schrift: Montserrat Light (300), geladen in layout.tsx */
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-  /* Headline der Website: Domine Medium (500), freie Alternative zu Superclarendon (INN-2) */
-  --font-display: var(--font-domine), ui-serif, Georgia, serif;
+  /* Headline der Website: Cormorant Garamond (400), nach Sofies Vorlage */
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
 
   /* Schriftgrößen aus Figma, Zeilenhöhe 100 % */
   --text-heading: 90px; /* Heading01 – nur Desktop */
@@ -43,6 +43,10 @@
   --text-caption--line-height: 1;
 
   /* Am Handy (375 px), festgelegt in INN-9 */
+  --text-aufmacher-mobile: 76px; /* Headline im Aufmacher (Cormorant wirkt klein, daher größer) */
+  --text-aufmacher-mobile--line-height: 0.95;
+  --text-aufmacher: 128px;
+  --text-aufmacher--line-height: 0.95;
   --text-title-mobile: 30px;
   --text-title-mobile--line-height: 1;
   --text-subtitle-mobile: 20px;

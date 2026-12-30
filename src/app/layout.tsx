@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Domine, Montserrat } from "next/font/google";
+import { Cormorant_Garamond, Montserrat } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -11,11 +11,11 @@ const montserrat = Montserrat({
   variable: "--font-montserrat",
 });
 
-// Schrift für die Headline der Website: Domine Medium (500) – freie Schrift im Stil von Superclarendon
-const domine = Domine({
+// Schrift für die Headline der Website: Cormorant Garamond (400) – feine Serifenschrift nach Sofies Vorlage
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500"],
-  variable: "--font-domine",
+  weight: ["400"],
+  variable: "--font-cormorant",
 });
 
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${montserrat.variable} ${domine.variable} h-full antialiased`}>
+    <html lang="de" className={`${montserrat.variable} ${cormorant.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Header />
         {children}

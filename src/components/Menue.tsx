@@ -40,13 +40,17 @@ export default function Menue() {
       .then(({ data }) => setAngemeldet(Boolean(data?.claims)));
   }, []);
 
-  // Solange das Menü offen ist, springt die Markierung beim Scrollen mit
+  // Die Markierung springt beim Scrollen mit, auch bei geschlossenem Menü (dort steht der Abschnitt neben „Menü“).
+  // Der erste Aufruf gilt für Seiten, die schon weiter unten öffnen (neu laden, Link mit #).
   useEffect(() => {
-    if (!offen) return;
     const pruefen = () => setAktuell(aktuellerAbschnitt());
+    const erstesBild = requestAnimationFrame(pruefen);
     window.addEventListener("scroll", pruefen, { passive: true });
-    return () => window.removeEventListener("scroll", pruefen);
-  }, [offen]);
+    return () => {
+      cancelAnimationFrame(erstesBild);
+      window.removeEventListener("scroll", pruefen);
+    };
+  }, []);
 
   useEffect(() => {
     if (!offen) return;
@@ -67,18 +71,18 @@ export default function Menue() {
     };
   }, [offen]);
 
+  const abschnitt = punkte.find((p) => p.href === aktuell)?.text;
+
   return (
-    <nav aria-label="Abschnitte" className="flex h-11 shrink-0 items-start justify-end">
+    <nav aria-label="Abschnitte" className="flex h-11 shrink-0 items-center justify-end gap-4">
+      {abschnitt && <span className="text-body leading-none font-semibold">{abschnitt}.</span>}
       <div ref={bereich} className="relative">
         <button
           ref={knopf}
           type="button"
           aria-expanded={offen}
           aria-controls="menue-liste"
-          onClick={() => {
-            setAktuell(aktuellerAbschnitt());
-            setOffen((o) => !o);
-          }}
+          onClick={() => setOffen((o) => !o)}
           className="flex h-11 items-center gap-1 p-0 text-body leading-none text-muted hover:text-foreground"
         >
           Menü
