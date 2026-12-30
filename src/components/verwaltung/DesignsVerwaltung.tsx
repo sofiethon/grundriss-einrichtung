@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import Vergleich from "@/components/Vergleich";
 import { designAusblenden, designLoeschen, designZeigen, type AktionsErgebnis } from "@/app/admin/designs/actions";
-import { stilName, type RedesignAntwort, type Stil } from "@/lib/redesign";
+import type { RedesignAntwort } from "@/lib/redesign";
 import type { DesignKarte, FotoReihe, Nutzung, WohnungGruppe } from "@/lib/designs-verwaltung";
 
 // Designs prüfen (INN-29): je Wohnung und Foto alle KI-Bilder im Raster wie die Fotos in INN-27.
@@ -22,39 +22,9 @@ const TEXT = {
   pausiert: "Das Erzeugen neuer Bilder ist gerade ausgeschaltet.",
   // Die 5er-Grenze gilt für Sofie nicht – kommt sie trotzdem, ist die Anmeldung abgelaufen
   abgemeldet: "Ihre Anmeldung ist abgelaufen. Bitte laden Sie die Seite neu und melden Sie sich wieder an.",
-  nichtGeklappt: "hat nicht geklappt",
 } as const;
 
-type Lauf = {
-  /** Gerade in Arbeit: das wievielte von wie vielen */
-  aktuell: number;
-  gesamt: number;
-  erzeugt: number;
-  laeuft: boolean;
-  /** Stile, die gerade entstehen oder gescheitert sind – sie stehen als leere Kachel in der Reihe */
-  stile: Partial<Record<Stil, "laeuft" | "fehler">>;
-  meldung: string | null;
-};
-
 type Offen = { fotoId: string; designId: string };
-
-async function erzeugen(fotoId: string, stil: Stil): Promise<RedesignAntwort["status"]> {
-  try {
-    const antwort = await fetch("/api/redesign", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ foto_id: fotoId, stil }),
-    });
-    const inhalt = (await antwort.json()) as RedesignAntwort;
-    return inhalt.status;
-  } catch {
-    return "fehler";
-  }
-}
-
-function grenzeText(grenze: number, erzeugt: number, gesamt: number) {
-  return `Für heute ist die Grenze von ${grenze} Bildern erreicht. ${erzeugt} von ${gesamt} erzeugt.`;
-}
 
 /** Adresse für die Wahl: ohne Raum heißt „Alle Räume“ */
 function filterHref(slug: string, raum?: string) {
@@ -75,10 +45,7 @@ export default function DesignsVerwaltung({
   wohnungWahl?: string;
   raumWahl?: string;
 }) {
-  const router = useRouter();
-  const [laeufe, setLaeufe] = useState<Record<string, Lauf>>({});
   const [offen, setOffen] = useState<Offen | null>(null);
-  const irgendeinLauf = Object.values(laeufe).some((l) => l.laeuft);
 
   const alleFotos = wohnungen.flatMap((w) => w.fotos);
   // INN-60: nur eine Wohnung und – wenn gewählt – nur ein Raum
@@ -88,56 +55,6 @@ export default function DesignsVerwaltung({
   const fotos = wohnung ? wohnung.fotos.filter((f) => !raum || f.raum === raum) : [];
   const offenesFoto = offen ? alleFotos.find((f) => f.id === offen.fotoId) : undefined;
   const offenesDesign = offen ? offenesFoto?.designs.find((d) => d.id === offen.designId) : undefined;
-
-  function lauf(fotoId: string, aendern: (l: Lauf) => Lauf) {
-    setLaeufe((alt) => ({ ...alt, [fotoId]: aendern(alt[fotoId]) }));
-  }
-
-  /** „Fehlende Stile erzeugen“: nacheinander, ein Fehler hält die übrigen nicht auf, die Tagesgrenze schon */
-  async function fehlendeErzeugen(foto: FotoReihe) {
-    const liste = [...foto.fehlend];
-    const gesamt = liste.length;
-    let erzeugt = 0;
-    setLaeufe((alt) => ({
-      ...alt,
-      [foto.id]: { aktuell: 0, gesamt, erzeugt: 0, laeuft: true, stile: {}, meldung: null },
-    }));
-
-    for (const [i, stil] of liste.entries()) {
-      lauf(foto.id, (l) => ({ ...l, aktuell: i + 1, stile: { ...l.stile, [stil]: "laeuft" } }));
-      const status = await erzeugen(foto.id, stil);
-
-      if (status === "neu" || status === "fertig") {
-        erzeugt += 1;
-        lauf(foto.id, (l) => {
-          const stile = { ...l.stile };
-          delete stile[stil];
-          return { ...l, erzeugt, stile };
-        });
-        router.refresh();
-        continue;
-      }
-      if (status === "limit_tag" || status === "limit_besucher" || status === "pausiert") {
-        const meldung =
-          status === "pausiert"
-            ? `${TEXT.pausiert} ${erzeugt} von ${gesamt} erzeugt.`
-            : status === "limit_besucher"
-              ? `${TEXT.abgemeldet} ${erzeugt} von ${gesamt} erzeugt.`
-              : grenzeText(nutzung?.grenzeTag ?? 30, erzeugt, gesamt);
-        lauf(foto.id, (l) => {
-          const stile = { ...l.stile };
-          delete stile[stil];
-          return { ...l, laeuft: false, stile, meldung };
-        });
-        router.refresh();
-        return;
-      }
-      // fehler, zeit, abgelehnt: an diesem Stil „hat nicht geklappt“, weiter mit dem nächsten
-      lauf(foto.id, (l) => ({ ...l, stile: { ...l.stile, [stil]: "fehler" } }));
-    }
-    lauf(foto.id, (l) => ({ ...l, laeuft: false, meldung: `${erzeugt} von ${gesamt} erzeugt.` }));
-    router.refresh();
-  }
 
   if (!wohnung) {
     return (
@@ -204,10 +121,7 @@ export default function DesignsVerwaltung({
                   foto={f}
                   nr={wohnung.fotos.indexOf(f) + 1}
                   erstes={i === 0}
-                  lauf={laeufe[f.id]}
-                  gesperrt={irgendeinLauf}
                   onOeffnen={(d) => setOffen({ fotoId: f.id, designId: d.id })}
-                  onFehlende={() => fehlendeErzeugen(f)}
                 />
               </li>
             ))}
@@ -220,7 +134,6 @@ export default function DesignsVerwaltung({
           key={offen.designId}
           foto={offenesFoto}
           design={offenesDesign}
-          gesperrt={irgendeinLauf}
           onSchliessen={() => setOffen(null)}
           onNeu={(id) => setOffen({ fotoId: offenesFoto.id, designId: id })}
         />
@@ -241,8 +154,8 @@ function FilterReihe({ label, eintraege }: { label: string; eintraege: FilterEin
             href={e.href}
             scroll={false}
             aria-current={e.gewaehlt ? "true" : undefined}
-            className={`flex min-h-11 items-center rounded-full border border-foreground px-5 text-body whitespace-nowrap ${
-              e.gewaehlt ? "bg-foreground text-background" : "hover:bg-surface"
+            className={`flex min-h-11 items-center rounded-full border px-5 text-body whitespace-nowrap ${
+              e.gewaehlt ? "border-accent bg-accent text-background" : "border-foreground hover:bg-surface"
             }`}
           >
             {e.text}
@@ -273,24 +186,14 @@ function FotoBereich({
   foto,
   nr,
   erstes,
-  lauf,
-  gesperrt,
   onOeffnen,
-  onFehlende,
 }: {
   foto: FotoReihe;
   nr: number;
   /** Erstes Foto der Seite: Bilder sofort laden (erstes sichtbares Bild) */
   erstes: boolean;
-  lauf: Lauf | undefined;
-  gesperrt: boolean;
   onOeffnen: (d: DesignKarte) => void;
-  onFehlende: () => void;
 }) {
-  // Stile, die gerade entstehen oder gescheitert sind und noch kein sichtbares Bild haben
-  const offeneStile = Object.entries(lauf?.stile ?? {}).filter(
-    ([stil]) => !foto.designs.some((d) => d.sichtbar && d.stil === stil && !d.wunsch),
-  ) as [Stil, "laeuft" | "fehler"][];
   const sichtbare = foto.designs.filter((d) => d.sichtbar);
   const ausgeblendete = foto.designs.filter((d) => !d.sichtbar);
 
@@ -305,21 +208,13 @@ function FotoBereich({
         </h3>
       </div>
 
-      {foto.designs.length === 0 && offeneStile.length === 0 ? (
+      {foto.designs.length === 0 ? (
         <p className="mt-4 text-body leading-snug text-muted">Noch keine Bilder zu diesem Foto.</p>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
           {sichtbare.map((d, i) => (
             <li key={d.id}>
               <DesignKachel design={d} preload={erstes && i < 2} onOeffnen={() => onOeffnen(d)} />
-            </li>
-          ))}
-          {offeneStile.map(([stil, zustand]) => (
-            <li key={`offen-${stil}`}>
-              <div className="flex aspect-[3/2] items-center justify-center bg-surface px-3 text-center text-small leading-snug text-muted">
-                {zustand === "laeuft" ? "wird erzeugt …" : TEXT.nichtGeklappt}
-              </div>
-              <p className="mt-2 text-small leading-snug">{stilName(stil)}</p>
             </li>
           ))}
           {ausgeblendete.map((d) => (
@@ -330,23 +225,6 @@ function FotoBereich({
         </ul>
       )}
 
-      {foto.kannErzeugen && (foto.fehlend.length > 0 || lauf) && (
-        <div className="mt-5">
-          {foto.fehlend.length > 0 && (
-            <button
-              type="button"
-              onClick={onFehlende}
-              disabled={gesperrt}
-              className="min-h-11 rounded-full bg-accent px-6 text-body text-background disabled:opacity-60"
-            >
-              {lauf?.laeuft ? `${lauf.aktuell} von ${lauf.gesamt} …` : "Fehlende Stile erzeugen"}
-            </button>
-          )}
-          <p className="mt-3 text-body leading-snug" aria-live="polite">
-            {lauf?.meldung ?? (foto.fehlend.length === 0 ? "Alle 8 Stile haben ein Bild." : "")}
-          </p>
-        </div>
-      )}
     </section>
   );
 }
@@ -414,14 +292,12 @@ function DesignKachel({
 function Grossansicht({
   foto,
   design,
-  gesperrt,
   onSchliessen,
   onNeu,
 }: {
   foto: FotoReihe;
   /** Fehlt kurz, solange die Seite ein gerade erzeugtes Bild noch nachlädt */
   design: DesignKarte | undefined;
-  gesperrt: boolean;
   onSchliessen: () => void;
   onNeu: (id: string) => void;
 }) {
@@ -540,7 +416,7 @@ function Grossansicht({
                 {foto.kannErzeugen && !design.wunsch && (
                   <button
                     type="button"
-                    disabled={beschaeftigt || gesperrt}
+                    disabled={beschaeftigt}
                     onClick={() => neuErzeugen(design)}
                     className="min-h-11 rounded-full bg-accent px-5 text-body text-background disabled:opacity-60"
                   >

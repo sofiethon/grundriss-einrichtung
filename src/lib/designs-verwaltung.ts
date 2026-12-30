@@ -1,5 +1,5 @@
 import "server-only";
-import { istStil, stilIds, stilName, type EinrichtungsStil, type Stil } from "@/lib/redesign";
+import { istStil, stilName, type Stil } from "@/lib/redesign";
 import { grenzen } from "@/lib/kostenbremse";
 import type { pruefeAdmin } from "@/lib/admin";
 
@@ -30,8 +30,6 @@ export type FotoReihe = {
   kannErzeugen: boolean;
   /** Sichtbare Bilder zuerst (neueste zuerst), ausgeblendete am Ende */
   designs: DesignKarte[];
-  /** Einrichtungsstile ohne sichtbares Bild – „Fehlende Stile erzeugen“ füllt sie (ohne „Raum leeren“) */
-  fehlend: EinrichtungsStil[];
 };
 
 export type WohnungGruppe = { slug: string; titel: string; veroeffentlicht: boolean; fotos: FotoReihe[] };
@@ -100,14 +98,12 @@ export async function ladeDesignUebersicht(supabase: Zugang): Promise<WohnungGru
             sichtbar: d.sichtbar,
             wunsch: d.wunsch,
           }));
-        const sichtbareStile = new Set(karten.filter((k) => k.sichtbar && !k.wunsch).map((k) => k.stil));
         return {
           id: f.id,
           raum: f.raum,
           datei: supabase.storage.from(FOTOS).getPublicUrl(f.pfad).data.publicUrl,
           kannErzeugen: w.veroeffentlicht && f.redesign && !!f.raumtyp && !!f.keep,
           designs: [...karten.filter((k) => k.sichtbar), ...karten.filter((k) => !k.sichtbar)],
-          fehlend: stilIds.filter((s) => !sichtbareStile.has(s)),
         };
       }),
   }));

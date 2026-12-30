@@ -3,7 +3,7 @@ import DesignsVerwaltung from "@/components/verwaltung/DesignsVerwaltung";
 import { pruefeAdmin } from "@/lib/admin";
 import { ladeDesignUebersicht, ladeNutzung } from "@/lib/designs-verwaltung";
 
-// /admin/designs (INN-29): alle KI-Bilder je Wohnung und Foto, ausblenden, fehlende Stile erzeugen, Zahlen der Nutzung.
+// /admin/designs (INN-29): alle KI-Bilder je Wohnung und Foto, ausblenden, Zahlen der Nutzung.
 // Ohne Anmeldung als Sofie geht es weiter zu /anmelden.
 // INN-60: ?wohnung=<slug>&raum=<Raumname> wählt Wohnung und Raum – so bleibt die Wahl beim Neuladen erhalten.
 export const metadata: Metadata = {
