@@ -100,6 +100,16 @@ export function kommenderTermin(t: Termin, jetzt = Date.now()) {
 
 export const ohneSteuerzeichen = (text: string) => text.replace(/[\u0000-\u001f\u007f]/g, "");
 
+/** Alle kommenden Termine: der im Admin eingetragene und die aus dem Kalender, ohne doppelte Zeiten */
+export function alleTermine(admin: Termin, ausKalender: { beginn: string; ort: string }[]) {
+  const eingetragen = kommenderTermin(admin);
+  const je = new Map<number, { beginn: string; ort: string }>();
+  for (const t of [...ausKalender, ...(eingetragen ? [eingetragen] : [])]) {
+    je.set(new Date(t.beginn).getTime(), t);
+  }
+  return [...je.entries()].sort(([a], [b]) => a - b).map(([, t]) => t);
+}
+
 // ——— Kalender-Datei (iCalendar, RFC 5545) ———
 
 const icsZeit = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");

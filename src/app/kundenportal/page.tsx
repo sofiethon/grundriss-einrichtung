@@ -6,13 +6,14 @@ import GrundrissHochladen from "@/components/GrundrissHochladen";
 import KundenportalReiter from "@/components/KundenportalReiter";
 import Schrittleiste from "@/components/Schrittleiste";
 import { hochgeladenAm } from "@/lib/grundriss-hochladen";
+import { kundinTermine } from "@/lib/freie-termine";
 import { bereichAusAdresse, bereichHref, type Bereich } from "@/lib/kundenportal-bereiche";
 import { kundinZugang, type Kundin } from "@/lib/kundinnen";
-import { kommenderTermin, terminText } from "@/lib/termin";
+import { alleTermine, TERMIN_DAUER_MS, terminText } from "@/lib/termin";
 
 // /kundenportal (INN-63): nur für eingeladene Kund*innen.
-// Vier Reiter (INN-69), es ist immer nur einer offen; nach dem Anmelden „Beratungstermin“:
-// „Ihr Beratungstermin“ (INN-67): der nächste Termin mit „In meinen Kalender“.
+// Vier Reiter (INN-69), es ist immer nur einer offen; nach dem Anmelden „Termine“:
+// „Ihre Termine“ (INN-67): alle kommenden Termine (Apple-Kalender und Admin), je mit „In meinen Kalender“.
 // „Ihr Projektstand“ (INN-66): Schrittleiste Anfrage → Beratung → Entwurf → Einkauf → Fertig.
 // „Meine Unterlagen“ (INN-65): was Sofie bereitstellt, mit Titel und Datum, die neueste oben.
 // „Ihr Grundriss“ (INN-64): hochladen und die eigenen Grundrisse sehen, der neueste oben.
@@ -55,7 +56,7 @@ export default async function KundenportalSeite(props: PageProps<"/kundenportal"
 function BereichInhalt({ bereich, zugang }: { bereich: Bereich; zugang: Zugang }) {
   switch (bereich) {
     case "termin":
-      return <Termin kundin={zugang.kundin} />;
+      return <Termine kundin={zugang.kundin} />;
     case "projektstand":
       return (
         <section aria-labelledby="projektstand-titel">
@@ -72,33 +73,46 @@ function BereichInhalt({ bereich, zugang }: { bereich: Bereich; zugang: Zugang }
   }
 }
 
-function Termin({ kundin }: { kundin: Kundin }) {
-  // INN-67: Ein vergangener Termin zählt wie kein Termin
-  const termin = kommenderTermin(kundin);
+async function Termine({ kundin }: { kundin: Kundin }) {
+  const ausKalender = await kundinTermine(kundin.email, TERMIN_DAUER_MS);
+  const termine = alleTermine(kundin, ausKalender ?? []);
   return (
     <section aria-labelledby="termin-titel">
       <h2 id="termin-titel" className="mb-3 text-lead">
-        Ihr Beratungstermin
+        Ihre Termine
       </h2>
-      {termin ? (
-        <article className="bg-surface p-4">
-          <p className="text-body leading-snug">{terminText(termin.beginn)}</p>
-          <p className="mt-2 text-body leading-snug text-muted">{termin.ort}</p>
-          <a
-            href="/kundenportal/termin"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 text-body text-background"
-          >
-            <CalendarPlus size={18} strokeWidth={1.5} aria-hidden="true" />
-            In meinen Kalender
-          </a>
-        </article>
-      ) : (
-        <p className="text-body leading-snug text-muted">
-          Sobald wir einen Termin vereinbart haben, finden Sie ihn hier.{" "}
-          <Link href={bereichHref("unterlagen")} scroll={false} className="text-foreground underline underline-offset-2">
-            Meine Unterlagen
-          </Link>
+      {ausKalender === null && (
+        <p className="mb-3 text-body leading-snug">
+          Ihre Termine konnten gerade nicht vollständig geladen werden. Bitte laden Sie die Seite neu.
         </p>
+      )}
+      {termine.length > 0 ? (
+        <ul className="space-y-3">
+          {termine.map((t) => (
+            <li key={t.beginn}>
+              <article className="bg-surface p-4">
+                <h3 className="text-body leading-snug">{terminText(t.beginn)}</h3>
+                {t.ort && <p className="mt-2 text-body leading-snug text-muted">{t.ort}</p>}
+                <a
+                  href={`/kundenportal/termin?beginn=${encodeURIComponent(t.beginn)}`}
+                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 text-body text-background"
+                >
+                  <CalendarPlus size={18} strokeWidth={1.5} aria-hidden="true" />
+                  In meinen Kalender
+                </a>
+              </article>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        ausKalender !== null && (
+          <p className="text-body leading-snug text-muted">
+            Sobald wir einen Termin vereinbart haben, finden Sie ihn hier.{" "}
+            <Link href={bereichHref("unterlagen")} scroll={false} className="text-foreground underline underline-offset-2">
+              Meine Unterlagen
+            </Link>
+          </p>
+        )
       )}
     </section>
   );
