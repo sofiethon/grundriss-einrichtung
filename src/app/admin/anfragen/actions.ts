@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { kennungSchema } from "@/lib/beratung";
 import { pruefeAdmin } from "@/lib/admin";
-import { freieTermine } from "@/lib/freie-termine";
-import { serverZugang } from "@/lib/kundinnen";
-import { terminMail, type MailErgebnis } from "@/lib/termin-mail";
+import { freieTermine, kundinTermine } from "@/lib/freie-termine";
+import { aktuelleAdresse, serverZugang } from "@/lib/kundinnen";
+import { alleTermine, TERMIN_DAUER_MS, terminText } from "@/lib/termin";
+import { erinnerungsMail, terminMail, type MailErgebnis } from "@/lib/termin-mail";
 
 // „Erledigt“ (INN-25): setzt erledigt = ja. Die Datenbank erlaubt das nur Sofie und nur für diese eine Spalte.
 export async function alsErledigtMarkieren(id: string) {
@@ -104,6 +105,33 @@ export async function mailErneutSenden(id: string) {
       : { email: data.email, alterTermin: data.verschoben_von, neuerTermin: data.termin },
   );
   return zurueck("erneut", mail);
+}
+
+// „Per E-Mail erinnern“: nur an eingeladene, aktive Kund*innen und nur zu einem ihrer kommenden Termine
+export async function erinnern(userId: string, beginn: string) {
+  await pruefeAdmin();
+  const kennung = kennungSchema.safeParse(userId);
+  const server = serverZugang();
+  if (!kennung.success || !server) return zurueck("nicht-gespeichert");
+
+  const { data: kundin } = await server
+    .from("kundinnen")
+    .select("email, aktiv_seit, termin_beginn, termin_ort")
+    .eq("user_id", kennung.data)
+    .maybeSingle();
+  if (!kundin?.aktiv_seit) return zurueck("nicht-gespeichert");
+
+  const ausKalender = (await kundinTermine(kundin.email, TERMIN_DAUER_MS)) ?? [];
+  const termin = alleTermine(kundin, ausKalender).find((t) => t.beginn === beginn);
+  if (!termin) return zurueck(ausKalender.length === 0 && (await kundinTermine(kundin.email, TERMIN_DAUER_MS)) === null ? "kalender" : "kein-termin");
+
+  const mail = await erinnerungsMail(
+    kundin.email,
+    terminText(termin.beginn),
+    termin.ort,
+    `${await aktuelleAdresse()}/kundenportal`,
+  );
+  return zurueck("erinnert", mail);
 }
 
 function zurueck(was: string, mail?: MailErgebnis): never {

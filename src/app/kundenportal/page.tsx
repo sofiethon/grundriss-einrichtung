@@ -7,8 +7,9 @@ import KundenportalReiter from "@/components/KundenportalReiter";
 import Schrittleiste from "@/components/Schrittleiste";
 import { hochgeladenAm } from "@/lib/grundriss-hochladen";
 import { kundinTermine } from "@/lib/freie-termine";
+import { terminBeantworten } from "./actions";
 import { bereichAusAdresse, bereichHref, type Bereich } from "@/lib/kundenportal-bereiche";
-import { kundinZugang, type Kundin } from "@/lib/kundinnen";
+import { kundinZugang } from "@/lib/kundinnen";
 import { alleTermine, TERMIN_DAUER_MS, terminText } from "@/lib/termin";
 
 // /kundenportal (INN-63): nur für eingeladene Kund*innen.
@@ -32,7 +33,8 @@ export default async function KundenportalSeite(props: PageProps<"/kundenportal"
   if (!zugang) redirect("/anmelden");
   if (!zugang.kundin.aktiv_seit) redirect("/kundenportal/passwort");
 
-  const bereich = bereichAusAdresse((await props.searchParams).bereich);
+  const { bereich: gesucht, antwort } = await props.searchParams;
+  const bereich = bereichAusAdresse(gesucht);
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-12">
@@ -47,6 +49,11 @@ export default async function KundenportalSeite(props: PageProps<"/kundenportal"
       <KundenportalReiter aktiv={bereich} />
 
       <div className="mt-8">
+        {antwort === "fehler" && (
+          <p role="status" className="mb-4 bg-surface p-4 text-base">
+            Ihre Antwort konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.
+          </p>
+        )}
         <BereichInhalt bereich={bereich} zugang={zugang} />
       </div>
     </main>
@@ -56,7 +63,7 @@ export default async function KundenportalSeite(props: PageProps<"/kundenportal"
 function BereichInhalt({ bereich, zugang }: { bereich: Bereich; zugang: Zugang }) {
   switch (bereich) {
     case "termin":
-      return <Termine kundin={zugang.kundin} />;
+      return <Termine zugang={zugang} />;
     case "projektstand":
       return (
         <section aria-labelledby="projektstand-titel">
@@ -73,7 +80,15 @@ function BereichInhalt({ bereich, zugang }: { bereich: Bereich; zugang: Zugang }
   }
 }
 
-async function Termine({ kundin }: { kundin: Kundin }) {
+async function Termine({ zugang }: { zugang: Zugang }) {
+  const { kundin } = zugang;
+  // Die Regel der Tabelle termin_antworten lässt eine Kundin nur ihre eigenen Antworten lesen
+  const { data: antworten } = await zugang.supabase
+    .from("termin_antworten")
+    .select("beginn, angenommen")
+    .eq("user_id", kundin.user_id)
+    .returns<{ beginn: string; angenommen: boolean }[]>();
+  const antwortZu = new Map((antworten ?? []).map((a) => [new Date(a.beginn).getTime(), a.angenommen]));
   const ausKalender = await kundinTermine(kundin.email, TERMIN_DAUER_MS);
   const termine = alleTermine(kundin, ausKalender ?? []);
   return (
@@ -88,11 +103,36 @@ async function Termine({ kundin }: { kundin: Kundin }) {
       )}
       {termine.length > 0 ? (
         <ul className="space-y-3">
-          {termine.map((t) => (
+          {termine.map((t) => {
+            const angenommen = antwortZu.get(new Date(t.beginn).getTime());
+            return (
             <li key={t.beginn}>
               <article className="bg-surface p-4">
                 <h3 className="text-body leading-snug">{terminText(t.beginn)}</h3>
                 {t.ort && <p className="mt-2 text-body leading-snug text-muted">{t.ort}</p>}
+                <p className="mt-3 text-base">
+                  {angenommen === undefined
+                    ? "Passt Ihnen dieser Termin?"
+                    : angenommen
+                      ? "Sie haben diesen Termin angenommen."
+                      : "Sie haben angegeben, dass dieser Termin nicht passt. Ich melde mich bei Ihnen."}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {angenommen !== true && (
+                    <form action={terminBeantworten.bind(null, t.beginn, true)}>
+                      <button type="submit" className="min-h-11 rounded-full bg-foreground px-6 text-body text-background">
+                        Annehmen
+                      </button>
+                    </form>
+                  )}
+                  {angenommen !== false && (
+                    <form action={terminBeantworten.bind(null, t.beginn, false)}>
+                      <button type="submit" className="min-h-11 rounded-full border border-foreground px-6 text-body">
+                        Passt nicht
+                      </button>
+                    </form>
+                  )}
+                </div>
                 <a
                   href={`/kundenportal/termin?beginn=${encodeURIComponent(t.beginn)}`}
                   className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 text-body text-background"
@@ -102,7 +142,8 @@ async function Termine({ kundin }: { kundin: Kundin }) {
                 </a>
               </article>
             </li>
-          ))}
+            );
+          })}
         </ul>
       ) : (
         ausKalender !== null && (
