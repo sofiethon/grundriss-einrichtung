@@ -28,6 +28,7 @@ export function bestaetigung(termin: string, design?: Pick<DesignKarte, "raum" |
 // Grenzen wie in der Datenbank – die Datenbank prüft sie zusätzlich selbst.
 export const NAME_MAX = 80;
 export const TELEFON_MAX = 30;
+export const EMAIL_MAX = 254;
 const TELEFON_ZEICHEN = /^[0-9 +/-]+$/;
 
 // Die Felder des Formulars, geprüft mit zod (Version 4). Leerzeichen am Anfang und Ende werden entfernt.
@@ -39,6 +40,12 @@ const anfrageSchema = z.object({
     .trim()
     .min(1, { error: "Bitte tragen Sie Ihren Namen ein." })
     .max(NAME_MAX, { error: `Bitte kürzen Sie Ihren Namen auf ${NAME_MAX} Zeichen.` }),
+  email: z
+    .string()
+    .trim()
+    .min(1, { error: "Bitte tragen Sie Ihre E-Mail ein." })
+    .max(EMAIL_MAX, { error: "Die E-Mail ist zu lang." })
+    .pipe(z.email("Bitte prüfen Sie die E-Mail.")),
   telefon: z
     .string()
     .trim()
@@ -56,12 +63,12 @@ export const kennungSchema = z.uuid();
 // Prüft die Angaben im Browser (vor dem Abschicken) und noch einmal auf dem Server.
 export function pruefen(formData: FormData): { anfrage: Anfrage; fehler: null } | { anfrage: null; fehler: Fehler } {
   const text = (feld: string) => String(formData.get(feld) ?? "");
-  const ergebnis = anfrageSchema.safeParse({ termin: text("termin"), name: text("name"), telefon: text("telefon") });
+  const ergebnis = anfrageSchema.safeParse({ termin: text("termin"), name: text("name"), email: text("email"), telefon: text("telefon") });
   if (ergebnis.success) return { anfrage: ergebnis.data, fehler: null };
 
   const jeFeld = z.flattenError(ergebnis.error).fieldErrors;
   const fehler: Fehler = {};
-  for (const feld of ["termin", "name", "telefon"] as const) {
+  for (const feld of ["termin", "name", "email", "telefon"] as const) {
     const meldung = jeFeld[feld]?.[0];
     if (meldung) fehler[feld] = meldung;
   }
