@@ -81,6 +81,7 @@ export async function freieTermine(): Promise<string[] | null> {
       server
         .from("beratungsanfragen")
         .select("termin")
+        .eq("storniert", false)
         .gte("erstellt_am", new Date(jetzt - SPERRE_TAGE * TAG).toISOString()),
     ]);
     if (!antwort.ok || angefragt.error) {
