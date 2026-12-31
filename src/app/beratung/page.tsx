@@ -22,7 +22,7 @@ export default async function Beratung(props: PageProps<"/beratung">) {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-6 pb-10">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-10">
       <h1 className="titel-buendig text-title-mobile">Beratung buchen</h1>
       {/* key: Beim Wechsel zu „Ohne Design anfragen“ beginnt das Formular frisch */}
       <BeratungsFormular key={karte?.id ?? "ohne-design"} design={karte} />

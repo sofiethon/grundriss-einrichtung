@@ -16,6 +16,8 @@ type Zeile = {
   id: string;
   termin: string;
   name: string;
+  /** Leer bei Anfragen aus der Zeit vor dem E-Mail-Feld */
+  email: string | null;
   telefon: string;
   wohnung: string;
   raum: string | null;
@@ -31,7 +33,7 @@ export default async function AnfragenSeite() {
   const [{ data, error }, { data: wohnungen }] = await Promise.all([
     supabase
       .from("beratungsanfragen")
-      .select("id, termin, name, telefon, wohnung, raum, stil, erledigt, designs(id, bild_pfad, wunsch)")
+      .select("id, termin, name, email, telefon, wohnung, raum, stil, erledigt, designs(id, bild_pfad, wunsch)")
       .order("erstellt_am", { ascending: false })
       .returns<Zeile[]>(),
     // Titel der Wohnungen aus der Datenbank (INN-26) – als Admin auch unveröffentlichte
@@ -113,6 +115,11 @@ function AnfrageKarte({
           {a.termin}
         </Titel>
         <p className="mt-2 truncate text-base">{a.name}</p>
+        {a.email && (
+          <a href={`mailto:${a.email}`} className="flex min-h-11 items-center text-base break-all underline underline-offset-2">
+            {a.email}
+          </a>
+        )}
         <a href={`tel:${a.telefon.replace(/[^0-9+]/g, "")}`} className="inline-flex min-h-11 items-center text-base underline underline-offset-2">
           {a.telefon}
         </a>

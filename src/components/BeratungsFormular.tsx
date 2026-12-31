@@ -5,11 +5,11 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { anfrageSenden, type Ergebnis } from "@/app/beratung/actions";
-import { bestaetigung, NAME_MAX, pruefen, TELEFON_MAX, termine, type DesignKarte, type Fehler } from "@/lib/beratung";
+import { bestaetigung, EMAIL_MAX, NAME_MAX, pruefen, TELEFON_MAX, termine, type DesignKarte, type Fehler } from "@/lib/beratung";
 
 const start: Ergebnis = { status: "offen", fehler: {} };
 
-// Beratung buchen: Termin wählen, Name und Telefonnummer eintragen, abschicken – danach die Bestätigung.
+// Beratung buchen: Termin wählen, Name, E-Mail und Telefonnummer eintragen, abschicken – danach die Bestätigung.
 // Muster aus Figma: Termine als Zeilen mit Trennlinie („My Projects“), Pill-Felder mit rundem Pfeil-Knopf („Login“).
 // Aus einem Design heraus (INN-24): oben eine Karte mit dem KI-Bild; mitgeschickt wird nur die Kennung des Designs.
 export default function BeratungsFormular({ design }: { design: DesignKarte | null }) {
@@ -36,7 +36,7 @@ export default function BeratungsFormular({ design }: { design: DesignKarte | nu
     setFehlerHier(fehler);
     if (Object.keys(fehler).length > 0) {
       // Fokus auf das erste Feld, an dem etwas fehlt
-      const erstes = (["termin", "name", "telefon"] as const).find((f) => fehler[f]);
+      const erstes = (["termin", "name", "email", "telefon"] as const).find((f) => fehler[f]);
       e.currentTarget.querySelector<HTMLInputElement>(`[name="${erstes}"]`)?.focus();
       return;
     }
@@ -54,9 +54,9 @@ export default function BeratungsFormular({ design }: { design: DesignKarte | nu
     <>
     {design && <Karte design={design} />}
     <p className="mt-3 text-base text-muted">
-      Wählen Sie einen Termin und hinterlassen Sie Ihre Telefonnummer. Wir rufen Sie an, um den Termin zu bestätigen.
+      Wählen Sie einen Termin und hinterlassen Sie Ihre E-Mail und Telefonnummer. Wir rufen Sie an, um den Termin zu bestätigen.
     </p>
-    <form onSubmit={abschicken} noValidate className="mt-6">
+    <form onSubmit={abschicken} noValidate className="mt-6 md:grid md:grid-cols-2 md:items-start md:gap-12">
       {design && <input type="hidden" name="design" value={design.id} />}
       <fieldset aria-describedby={fehler.termin ? "fehler-termin" : undefined}>
         <legend className="text-small text-muted">Termin</legend>
@@ -93,56 +93,78 @@ export default function BeratungsFormular({ design }: { design: DesignKarte | nu
         </ul>
       </fieldset>
 
-      <div className="mt-6">
-        <label htmlFor="name" className="sr-only">
-          Name
-        </label>
-        <input
-          id="name"
-          name="name"
-          type="text"
-          autoComplete="name"
-          maxLength={NAME_MAX}
-          placeholder="Name"
-          aria-invalid={fehler.name ? true : undefined}
-          aria-describedby={fehler.name ? "fehler-name" : undefined}
-          className="h-14 w-full rounded-full bg-surface px-6 text-body placeholder:text-muted"
-        />
-        {fehler.name && <Meldung id="fehler-name">{fehler.name}</Meldung>}
-      </div>
-
-      <div className="mt-3">
-        <label htmlFor="telefon" className="sr-only">
-          Telefonnummer
-        </label>
-        <div className="relative">
+      <div className="mt-6 md:mt-0">
+        {/* Rechte Spalte am Laptop: die Daten */}
+        <div>
+          <label htmlFor="name" className="sr-only">
+            Name
+          </label>
           <input
-            id="telefon"
-            name="telefon"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            maxLength={TELEFON_MAX}
-            placeholder="Telefonnummer"
-            aria-invalid={fehler.telefon ? true : undefined}
-            aria-describedby={fehler.telefon ? "fehler-telefon" : undefined}
-            className="h-14 w-full rounded-full bg-surface pr-16 pl-6 text-body placeholder:text-muted"
+            id="name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            maxLength={NAME_MAX}
+            placeholder="Name"
+            aria-invalid={fehler.name ? true : undefined}
+            aria-describedby={fehler.name ? "fehler-name" : undefined}
+            className="h-14 w-full rounded-full bg-surface px-6 text-body placeholder:text-muted"
           />
-          <button
-            type="submit"
-            disabled={sendet}
-            aria-label="Anfrage abschicken"
-            className="absolute top-1/2 right-1.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-background disabled:opacity-60"
-          >
-            <ArrowRight aria-hidden="true" size={22} strokeWidth={1.5} />
-          </button>
+          {fehler.name && <Meldung id="fehler-name">{fehler.name}</Meldung>}
         </div>
-        {fehler.telefon && <Meldung id="fehler-telefon">{fehler.telefon}</Meldung>}
-      </div>
 
-      <p aria-live="polite" className="mt-4 text-sm text-muted">
-        {sendet ? "Ihre Anfrage wird gesendet …" : ergebnis.meldung}
-      </p>
+        <div className="mt-3">
+          <label htmlFor="email" className="sr-only">
+            E-Mail
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            maxLength={EMAIL_MAX}
+            placeholder="E-Mail"
+            required
+            aria-invalid={fehler.email ? true : undefined}
+            aria-describedby={fehler.email ? "fehler-email" : undefined}
+            className="h-14 w-full rounded-full bg-surface px-6 text-body placeholder:text-muted"
+          />
+          {fehler.email && <Meldung id="fehler-email">{fehler.email}</Meldung>}
+        </div>
+
+        <div className="mt-3">
+          <label htmlFor="telefon" className="sr-only">
+            Telefonnummer
+          </label>
+          <div className="relative">
+            <input
+              id="telefon"
+              name="telefon"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={TELEFON_MAX}
+              placeholder="Telefonnummer"
+              aria-invalid={fehler.telefon ? true : undefined}
+              aria-describedby={fehler.telefon ? "fehler-telefon" : undefined}
+              className="h-14 w-full rounded-full bg-surface pr-16 pl-6 text-body placeholder:text-muted"
+            />
+            <button
+              type="submit"
+              disabled={sendet}
+              aria-label="Anfrage abschicken"
+              className="absolute top-1/2 right-1.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-background disabled:opacity-60"
+            >
+              <ArrowRight aria-hidden="true" size={22} strokeWidth={1.5} />
+            </button>
+          </div>
+          {fehler.telefon && <Meldung id="fehler-telefon">{fehler.telefon}</Meldung>}
+        </div>
+
+        <p aria-live="polite" className="mt-4 text-sm text-muted">
+          {sendet ? "Ihre Anfrage wird gesendet …" : ergebnis.meldung}
+        </p>
+      </div>
     </form>
     </>
   );
@@ -159,7 +181,7 @@ function Meldung({ id, children }: { id: string; children: string }) {
 // Kleine Karte über dem Formular: KI-Bild (96 px breit), daneben Raum · Stil und die Wohnung
 function Karte({ design }: { design: DesignKarte }) {
   return (
-    <article className="mt-4 flex items-center gap-4 bg-surface p-3">
+    <article className="mt-4 flex max-w-md items-center gap-4 bg-surface p-3">
       <div className="relative aspect-[3/2] w-24 shrink-0 overflow-hidden">
         <Image src={design.bild} alt="" fill sizes="96px" className="object-cover" />
       </div>
@@ -182,7 +204,7 @@ function Bestaetigung({ termin, design }: { termin: string; design: DesignKarte 
   useEffect(() => text.current?.focus(), []);
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 max-w-md">
       <p ref={text} tabIndex={-1} role="status" className="text-body leading-snug">
         {bestaetigung(termin, design)}
       </p>
