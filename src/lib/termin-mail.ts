@@ -1,0 +1,52 @@
+import "server-only";
+import nodemailer from "nodemailer";
+import { z } from "zod";
+
+// E-Mail an Kund*innen, wenn Sofie einen Termin storniert oder verschiebt.
+// Versand über ihr iCloud-Postfach (App-Passwort von Apple), nur am Server.
+
+export type MailErgebnis = "gesendet" | "ohne-email" | "fehler";
+
+export async function terminMail(anfrage: {
+  email: string | null;
+  alterTermin: string;
+  /** Leer = storniert */
+  neuerTermin?: string;
+}): Promise<MailErgebnis> {
+  if (!anfrage.email) return "ohne-email";
+  const an = z.email().safeParse(anfrage.email);
+  const absender = process.env.MAIL_ABSENDER?.trim();
+  const passwort = process.env.MAIL_APP_PASSWORT?.trim();
+  if (!an.success || !absender || !passwort) {
+    console.error("Termin-Mail: Adresse ungültig oder MAIL_ABSENDER / MAIL_APP_PASSWORT fehlt.");
+    return "fehler";
+  }
+
+  const { alterTermin, neuerTermin } = anfrage;
+  const inhalt = neuerTermin
+    ? `Ihr Beratungstermin am ${alterTermin} wurde verschoben.\nIhr neuer Termin ist ${neuerTermin}.\n\nPasst Ihnen die neue Zeit nicht, antworten Sie bitte auf diese E-Mail.`
+    : `Ihr Beratungstermin am ${alterTermin} wurde leider storniert.\n\nFür einen neuen Termin antworten Sie bitte auf diese E-Mail.`;
+
+  try {
+    const post = nodemailer.createTransport({
+      host: "smtp.mail.me.com",
+      port: 587,
+      requireTLS: true,
+      auth: { user: absender, pass: passwort },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
+    });
+    await post.sendMail({
+      from: { name: "SoTho Interiors", address: absender },
+      to: { name: "", address: an.data },
+      subject: neuerTermin ? "Ihr Beratungstermin wurde verschoben" : "Ihr Beratungstermin wurde storniert",
+      text: `Guten Tag,\n\n${inhalt}\n\nFreundliche Grüße\nSoTho Interiors\n`,
+    });
+    return "gesendet";
+  } catch (fehler) {
+    // Nur der Fehlercode: Die Meldung des Servers kann Adressen enthalten
+    console.error("Termin-Mail nicht gesendet:", (fehler as { code?: string }).code ?? "unbekannt");
+    return "fehler";
+  }
+}

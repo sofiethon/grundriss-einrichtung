@@ -3,8 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { pruefeAdmin } from "@/lib/admin";
 import { wohnungName } from "@/lib/design";
+import { freieTermine } from "@/lib/freie-termine";
 import { istStil, stilName } from "@/lib/redesign";
-import { alsErledigtMarkieren } from "./actions";
+import { alsErledigtMarkieren, mailErneutSenden, stornieren, verschieben } from "./actions";
 
 // /admin/anfragen (INN-25): alle Beratungsanfragen, offene oben, erledigte blasser darunter – jeweils neueste zuerst.
 export const metadata: Metadata = {
@@ -23,33 +24,57 @@ type Zeile = {
   raum: string | null;
   stil: string | null;
   erledigt: boolean;
+  storniert: boolean;
+  verschoben_von: string | null;
   // Nur sichtbare Designs kommen mit (Regel „Sichtbare Designs lesen“) – ausgeblendet: kein Bild
   designs: { id: string; bild_pfad: string; wunsch: string | null } | null;
 };
 
-export default async function AnfragenSeite() {
-  const supabase = await pruefeAdmin();
+const MELDUNGEN: Record<string, string> = {
+  storniert: "Der Termin ist storniert.",
+  verschoben: "Der Termin ist verschoben.",
+  kalender: "Der Kalender ist gerade nicht lesbar. Es wurde nichts geändert.",
+  "nicht-frei": "Diese Zeit ist nicht mehr frei. Es wurde nichts geändert.",
+  "nicht-gespeichert": "Die Änderung konnte nicht gespeichert werden. Bitte laden Sie die Seite neu.",
+};
+const MAIL_MELDUNGEN: Record<string, string> = {
+  gesendet: "Die E-Mail ist verschickt.",
+  "ohne-email": "Es ist keine E-Mail-Adresse hinterlegt – bitte rufen Sie an.",
+  fehler: "Die E-Mail konnte nicht verschickt werden – bitte informieren Sie die Person selbst.",
+};
 
-  const [{ data, error }, { data: wohnungen }] = await Promise.all([
+export default async function AnfragenSeite(props: PageProps<"/admin/anfragen">) {
+  const supabase = await pruefeAdmin();
+  const { meldung, mail } = await props.searchParams;
+  const hinweis = [MELDUNGEN[String(meldung)], MAIL_MELDUNGEN[String(mail)]].filter(Boolean).join(" ");
+
+  const [{ data, error }, { data: wohnungen }, frei] = await Promise.all([
     supabase
       .from("beratungsanfragen")
-      .select("id, termin, name, email, telefon, wohnung, raum, stil, erledigt, designs(id, bild_pfad, wunsch)")
+      .select("id, termin, name, email, telefon, wohnung, raum, stil, erledigt, storniert, verschoben_von, designs(id, bild_pfad, wunsch)")
       .order("erstellt_am", { ascending: false })
       .returns<Zeile[]>(),
     // Titel der Wohnungen aus der Datenbank (INN-26) – als Admin auch unveröffentlichte
     supabase.from("wohnungen").select("slug, titel").returns<{ slug: string; titel: string }[]>(),
+    freieTermine(),
   ]);
   const titel = new Map((wohnungen ?? []).map((w) => [w.slug, w.titel]));
 
   if (error) console.error("Anfragen nicht lesbar:", error.code, error.message);
   const anfragen = data ?? [];
-  const offen = anfragen.filter((a) => !a.erledigt);
-  const erledigt = anfragen.filter((a) => a.erledigt);
+  const offen = anfragen.filter((a) => !a.erledigt && !a.storniert);
+  const erledigt = anfragen.filter((a) => a.erledigt && !a.storniert);
+  const storniert = anfragen.filter((a) => a.storniert);
   const bildUrl = (pfad: string) => supabase.storage.from("designs").getPublicUrl(pfad).data.publicUrl;
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-12">
       <h1 className="titel-buendig text-title-mobile">Anfragen</h1>
+      {hinweis && (
+        <p role="status" className="mt-4 bg-surface p-4 text-base">
+          {hinweis}
+        </p>
+      )}
 
       {error ? (
         <p className="mt-6 text-body leading-snug">Die Anfragen konnten gerade nicht geladen werden. Bitte laden Sie die Seite neu.</p>
@@ -65,7 +90,7 @@ export default async function AnfragenSeite() {
           <ul className="mt-6 space-y-3">
             {offen.map((a) => (
               <li key={a.id}>
-                <AnfrageKarte anfrage={a} bildUrl={bildUrl} wohnungTitel={titel.get(a.wohnung)} ebene="h2" />
+                <AnfrageKarte anfrage={a} bildUrl={bildUrl} wohnungTitel={titel.get(a.wohnung)} ebene="h2" frei={frei} />
               </li>
             ))}
           </ul>
@@ -76,7 +101,20 @@ export default async function AnfragenSeite() {
               <ul className="mt-3 space-y-3 opacity-50">
                 {erledigt.map((a) => (
                   <li key={a.id}>
-                    <AnfrageKarte anfrage={a} bildUrl={bildUrl} wohnungTitel={titel.get(a.wohnung)} ebene="h3" />
+                    <AnfrageKarte anfrage={a} bildUrl={bildUrl} wohnungTitel={titel.get(a.wohnung)} ebene="h3" frei={frei} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {storniert.length > 0 && (
+            <section className="mt-10">
+              <h2 className="border-b border-line pb-2 text-small text-muted">Storniert</h2>
+              <ul className="mt-3 space-y-3 opacity-50">
+                {storniert.map((a) => (
+                  <li key={a.id}>
+                    <AnfrageKarte anfrage={a} bildUrl={bildUrl} wohnungTitel={titel.get(a.wohnung)} ebene="h3" frei={frei} />
                   </li>
                 ))}
               </ul>
@@ -93,12 +131,15 @@ function AnfrageKarte({
   bildUrl,
   wohnungTitel,
   ebene: Titel,
+  frei,
 }: {
   anfrage: Zeile;
   bildUrl: (pfad: string) => string;
   wohnungTitel: string | undefined;
   /** Überschrift ohne Lücke: offene Karten unter „Anfragen“ (h1) → h2, erledigte unter „Erledigt“ (h2) → h3 */
   ebene: "h2" | "h3";
+  /** Freie Zeiten aus dem Kalender – null, wenn er gerade nicht lesbar ist */
+  frei: string[] | null;
 }) {
   // „Wohnzimmer · Japandi · Top 7“ – nur bei Anfragen aus einem Design
   const designZeile =
@@ -110,10 +151,11 @@ function AnfrageKarte({
     <article className="flex gap-3 bg-surface p-4">
       <div className="min-w-0 flex-1">
         <Titel className="flex items-center gap-2 text-body leading-snug">
-          {!a.erledigt && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />}
-          {!a.erledigt && <span className="sr-only">Offen: </span>}
+          {!a.erledigt && !a.storniert && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />}
+          {!a.erledigt && !a.storniert && <span className="sr-only">Offen: </span>}
           {a.termin}
         </Titel>
+        {a.verschoben_von && <p className="mt-1 text-sm text-muted">Verschoben, vorher {a.verschoben_von}</p>}
         <p className="mt-2 truncate text-base">{a.name}</p>
         {a.email && (
           <a href={`mailto:${a.email}`} className="flex min-h-11 items-center text-base break-all underline underline-offset-2">
@@ -136,9 +178,70 @@ function AnfrageKarte({
             <Image src={bildUrl(a.designs.bild_pfad)} alt="" fill sizes="96px" className="object-cover" />
           </Link>
         )}
+
+        {a.email && (a.storniert || a.verschoben_von) && (
+          <form action={mailErneutSenden.bind(null, a.id)}>
+            <button type="submit" className="min-h-11 text-sm underline underline-offset-2">
+              E-Mail erneut senden
+            </button>
+          </form>
+        )}
+
+        {!a.storniert && (
+          <div className="mt-2 flex flex-col items-start">
+            <details>
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-2">
+                Verschieben
+              </summary>
+              {frei?.length ? (
+                <form action={verschieben.bind(null, a.id)} className="flex flex-wrap gap-2 pb-2">
+                  <label className="sr-only" htmlFor={`termin-${a.id}`}>
+                    Neuer Termin
+                  </label>
+                  <select
+                    id={`termin-${a.id}`}
+                    name="termin"
+                    required
+                    defaultValue=""
+                    className="min-h-11 rounded-full bg-background px-4 text-base"
+                  >
+                    <option value="" disabled>
+                      Neuen Termin wählen
+                    </option>
+                    {frei.map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                  <button type="submit" className="min-h-11 rounded-full bg-accent px-4 text-sm text-background">
+                    Verschieben und E-Mail senden
+                  </button>
+                </form>
+              ) : (
+                <p className="pb-2 text-sm text-muted">
+                  {frei ? "Im Kalender ist gerade keine Zeit frei." : "Der Kalender ist gerade nicht lesbar."}
+                </p>
+              )}
+            </details>
+            <details>
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-2">
+                Stornieren
+              </summary>
+              <form action={stornieren.bind(null, a.id, false)} className="pb-2">
+                <button type="submit" className="min-h-11 rounded-full border border-foreground px-4 text-sm">
+                  Stornieren ohne E-Mail (z. B. Spam)
+                </button>
+              </form>
+              <form action={stornieren.bind(null, a.id, true)} className="pb-2">
+                <button type="submit" className="min-h-11 rounded-full bg-accent px-4 text-sm text-background">
+                  Ja, stornieren und E-Mail senden
+                </button>
+              </form>
+            </details>
+          </div>
+        )}
       </div>
 
-      {!a.erledigt && (
+      {!a.erledigt && !a.storniert && (
         <form action={alsErledigtMarkieren.bind(null, a.id)} className="shrink-0">
           <button
             type="submit"
