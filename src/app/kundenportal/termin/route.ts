@@ -1,15 +1,20 @@
+import type { NextRequest } from "next/server";
+import { kundinTermine } from "@/lib/freie-termine";
 import { kundinZugang } from "@/lib/kundinnen";
-import { kalenderDatei, kommenderTermin } from "@/lib/termin";
+import { alleTermine, kalenderDatei, TERMIN_DAUER_MS } from "@/lib/termin";
 
-// „In meinen Kalender“ (INN-67): die Kalender-Datei zum eigenen Beratungstermin.
+// „In meinen Kalender“ (INN-67): die Kalender-Datei zu einem eigenen Termin (?beginn=…).
 // Ohne Anmeldung geht es vorher schon nach /anmelden (proxy.ts); hier zählt nur die angemeldete Kundin –
 // die Regel der Tabelle kundinnen lässt sie nur ihre eigene Zeile lesen. Ohne kommenden Termin: nicht gefunden.
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const zugang = await kundinZugang();
   if (!zugang) return new Response("Nicht gefunden.", { status: 404 });
 
-  const termin = kommenderTermin(zugang.kundin);
+  // Die Adresse wählt nur unter den eigenen Terminen aus
+  const beginn = request.nextUrl.searchParams.get("beginn");
+  const ausKalender = (await kundinTermine(zugang.kundin.email, TERMIN_DAUER_MS)) ?? [];
+  const termin = alleTermine(zugang.kundin, ausKalender).find((t) => t.beginn === beginn);
   if (!termin) return new Response("Nicht gefunden.", { status: 404 });
 
   const inhalt = kalenderDatei({

@@ -5,6 +5,7 @@ import { kennungSchema, pruefen, type DesignKarte, type Fehler } from "@/lib/ber
 import { designFuerBeratung, wohnungName } from "@/lib/design";
 import { freieTermine } from "@/lib/freie-termine";
 import { serverZugang } from "@/lib/kundinnen";
+import { schonGebucht } from "@/lib/schon-gebucht";
 
 export type Ergebnis =
   | { status: "offen"; fehler: Fehler; meldung?: string }
@@ -28,6 +29,16 @@ export async function anfrageSenden(_vorher: Ergebnis, formData: FormData): Prom
 
   const supabase = serverZugang();
   if (!supabase) return fehlgeschlagen();
+
+  const gebucht = await schonGebucht(supabase, id.data, anfrage.email, anfrage.telefon);
+  if (gebucht === null) return fehlgeschlagen();
+  if (gebucht) {
+    return {
+      status: "offen",
+      fehler: {},
+      meldung: "Sie haben bereits einen Termin angefragt. Folgetermine vereinbaren wir persönlich.",
+    };
+  }
 
   const frei = await freieTermine();
   if (!frei) return fehlgeschlagen();

@@ -54,7 +54,8 @@ const anfrageSchema = z.object({
     .trim()
     .min(1, { error: "Bitte tragen Sie Ihre Telefonnummer ein." })
     .max(TELEFON_MAX, { error: `Bitte kürzen Sie Ihre Telefonnummer auf ${TELEFON_MAX} Zeichen.` })
-    .regex(TELEFON_ZEICHEN, { error: "Bitte verwenden Sie für die Telefonnummer nur Ziffern, Leerzeichen und + / -." }),
+    .regex(TELEFON_ZEICHEN, { error: "Bitte verwenden Sie für die Telefonnummer nur Ziffern, Leerzeichen und + / -." })
+    .refine((t) => t.replace(/[^0-9]/g, "").length >= 6, { error: "Bitte tragen Sie Ihre vollständige Telefonnummer ein." }),
 });
 
 export type Anfrage = z.infer<typeof anfrageSchema>;

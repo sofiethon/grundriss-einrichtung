@@ -1,8 +1,8 @@
 // Die vier Bereiche des Kundenportals (INN-69). Der offene Bereich steht in der Adresse,
 // z. B. /kundenportal?bereich=unterlagen – so öffnet ein Link genau diesen Reiter.
-// Ohne (oder mit unbekannter) Angabe ist „Beratungstermin“ offen.
+// Ohne (oder mit unbekannter) Angabe ist „Termine“ offen.
 export const BEREICHE = [
-  { id: "termin", text: "Beratungstermin" },
+  { id: "termin", text: "Termine" },
   { id: "projektstand", text: "Projektstand" },
   { id: "unterlagen", text: "Unterlagen" },
   { id: "grundriss", text: "Grundriss" },
