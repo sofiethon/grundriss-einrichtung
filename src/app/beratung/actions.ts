@@ -1,15 +1,17 @@
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
+import { revalidatePath } from "next/cache";
 import { kennungSchema, pruefen, type DesignKarte, type Fehler } from "@/lib/beratung";
 import { designFuerBeratung, wohnungName } from "@/lib/design";
+import { freieTermine } from "@/lib/freie-termine";
+import { serverZugang } from "@/lib/kundinnen";
 
 export type Ergebnis =
   | { status: "offen"; fehler: Fehler; meldung?: string }
   | { status: "gesendet"; termin: string; design: DesignKarte | null };
 
 // Speichert eine Beratungsanfrage in Supabase (Tabelle beratungsanfragen).
-// Ohne Login, mit dem Publishable Key: Die Regeln der Datenbank erlauben damit nur das Hinzufügen.
+// Speichern darf nur der Server (SUPABASE_SECRET_KEY), und nur Zeiten, die im Kalender noch frei sind.
 // Aus einem Design heraus (INN-24) kommt aus dem Browser nur die Kennung des Designs –
 // Wohnung, Foto, Raum und Stil schlägt der Server selbst nach. Gibt es das Design nicht, geht die Anfrage ohne Design.
 export async function anfrageSenden(_vorher: Ergebnis, formData: FormData): Promise<Ergebnis> {
@@ -24,11 +26,22 @@ export async function anfrageSenden(_vorher: Ergebnis, formData: FormData): Prom
   const designId = kennungSchema.safeParse(formData.get("design"));
   const design = designId.success ? await designFuerBeratung(designId.data) : null;
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { persistSession: false } },
-  );
+  const supabase = serverZugang();
+  if (!supabase) return fehlgeschlagen();
+
+  const frei = await freieTermine();
+  if (!frei) return fehlgeschlagen();
+  if (!frei.includes(anfrage.termin)) {
+    // Kam genau diese Anfrage schon an (zweimal abgeschickt), ist ihre Zeit zu Recht vergeben
+    const { data: schonDa } = await supabase.from("beratungsanfragen").select("id").eq("id", id.data).maybeSingle();
+    if (!schonDa) {
+      revalidatePath("/beratung");
+      return {
+        status: "offen",
+        fehler: { termin: "Dieser Termin ist leider nicht mehr frei. Bitte wählen Sie einen anderen." },
+      };
+    }
+  }
 
   const { error } = await supabase.from("beratungsanfragen").insert({
     id: id.data,

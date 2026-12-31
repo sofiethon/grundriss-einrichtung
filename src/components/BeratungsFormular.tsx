@@ -5,14 +5,21 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { anfrageSenden, type Ergebnis } from "@/app/beratung/actions";
-import { bestaetigung, EMAIL_MAX, NAME_MAX, pruefen, TELEFON_MAX, termine, type DesignKarte, type Fehler } from "@/lib/beratung";
+import { bestaetigung, EMAIL_MAX, NAME_MAX, pruefen, TELEFON_MAX, type DesignKarte, type Fehler } from "@/lib/beratung";
 
 const start: Ergebnis = { status: "offen", fehler: {} };
 
 // Beratung buchen: Termin wählen, Name, E-Mail und Telefonnummer eintragen, abschicken – danach die Bestätigung.
 // Muster aus Figma: Termine als Zeilen mit Trennlinie („My Projects“), Pill-Felder mit rundem Pfeil-Knopf („Login“).
 // Aus einem Design heraus (INN-24): oben eine Karte mit dem KI-Bild; mitgeschickt wird nur die Kennung des Designs.
-export default function BeratungsFormular({ design }: { design: DesignKarte | null }) {
+export default function BeratungsFormular({
+  design,
+  termine,
+}: {
+  design: DesignKarte | null;
+  /** Freie Zeiten aus dem Kalender – null, wenn sie gerade nicht geladen werden konnten */
+  termine: string[] | null;
+}) {
   const [ergebnis, senden, sendet] = useActionState(anfrageSenden, start);
   const [termin, setTermin] = useState("");
   const [fehlerHier, setFehlerHier] = useState<Fehler>({});
@@ -26,6 +33,21 @@ export default function BeratungsFormular({ design }: { design: DesignKarte | nu
   }, [ergebnis]);
 
   if (ergebnis.status === "gesendet") return <Bestaetigung termin={ergebnis.termin} design={ergebnis.design} />;
+
+  if (!termine?.length) {
+    return (
+      <div className="mt-3">
+        <p className="text-body leading-snug">
+          {termine
+            ? "Gerade sind keine Termine frei. Bitte schauen Sie bald wieder vorbei."
+            : "Die Termine konnten gerade nicht geladen werden. Bitte laden Sie die Seite neu."}
+        </p>
+        <Link href="/" className="mt-4 inline-flex min-h-11 items-center text-body underline underline-offset-2">
+          Zur Startseite
+        </Link>
+      </div>
+    );
+  }
 
   function abschicken(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
