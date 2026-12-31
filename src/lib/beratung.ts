@@ -1,9 +1,8 @@
 import { z } from "zod";
 import beratung from "@/data/beratung.json";
 
-// Termine und Bestätigungstext aus den Beispieldaten (beispieldaten/produkt-1/wohnung.json, Abschnitt „beratung“).
-// Dieselben 4 Termine stehen als erlaubte Werte auch in der Datenbank (Tabelle beratungsanfragen).
-export const termine: readonly string[] = beratung.termine;
+// Bestätigungstext aus den Beispieldaten (beispieldaten/produkt-1/wohnung.json, Abschnitt „beratung“).
+// Die freien Termine kommen aus dem Apple-Kalender (src/lib/freie-termine.ts).
 
 /** Design, zu dem die Anfrage gehört (INN-24) – für Karte und Bestätigung */
 export type DesignKarte = {
@@ -34,7 +33,11 @@ const TELEFON_ZEICHEN = /^[0-9 +/-]+$/;
 // Die Felder des Formulars, geprüft mit zod (Version 4). Leerzeichen am Anfang und Ende werden entfernt.
 // Die Reihenfolge der Prüfungen zählt: Pro Feld wird nur die erste Meldung gezeigt.
 const anfrageSchema = z.object({
-  termin: z.string().refine((t) => termine.includes(t), { error: "Bitte wählen Sie einen Termin." }),
+  // Ob die Zeit wirklich frei ist, prüft zusätzlich der Server gegen den Kalender
+  termin: z
+    .string()
+    .min(1, { error: "Bitte wählen Sie einen Termin." })
+    .max(40, { error: "Bitte wählen Sie einen Termin." }),
   name: z
     .string()
     .trim()
