@@ -1,8 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { kundinZugang, serverZugang } from "@/lib/kundinnen";
+import { kundinTermine } from "@/lib/freie-termine";
+import { alleTermine, TERMIN_DAUER_MS } from "@/lib/termin";
 import { GRUNDRISS_ARTEN, GRUNDRISS_BUCKET, GRUNDRISS_MAX_BYTES } from "@/lib/grundriss-hochladen";
 
 // „Passwort festlegen“ (INN-63): nach dem Link aus der Einladungs-Mail ist die Kundin schon angemeldet.
@@ -106,4 +109,27 @@ export async function grundrissEintragen(eingabe: { pfad: string; dateiname: str
     return { ok: false };
   }
   return { ok: true };
+}
+
+// „Annehmen“ / „Passt nicht“ bei einem Termin. Gespeichert wird nur zu einem eigenen, kommenden Termin.
+export async function terminBeantworten(beginn: string, angenommen: boolean) {
+  const zugang = await kundinZugang();
+  if (!zugang) redirect("/anmelden");
+  const server = serverZugang();
+  const ausKalender = (await kundinTermine(zugang.kundin.email, TERMIN_DAUER_MS)) ?? [];
+  const termin = alleTermine(zugang.kundin, ausKalender).find((t) => t.beginn === beginn);
+  if (!server || !termin) redirect("/kundenportal?antwort=fehler");
+
+  const { error } = await server.from("termin_antworten").upsert({
+    user_id: zugang.kundin.user_id,
+    beginn: termin.beginn,
+    angenommen: angenommen === true,
+    beantwortet_am: new Date().toISOString(),
+  });
+  if (error) {
+    console.error("Antwort nicht gespeichert:", error.code, error.message);
+    redirect("/kundenportal?antwort=fehler");
+  }
+  revalidatePath("/kundenportal");
+  redirect("/kundenportal");
 }

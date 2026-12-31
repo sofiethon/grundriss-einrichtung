@@ -14,18 +14,27 @@ export async function terminMail(anfrage: {
   neuerTermin?: string;
 }): Promise<MailErgebnis> {
   if (!anfrage.email) return "ohne-email";
-  const an = z.email().safeParse(anfrage.email);
+  const { alterTermin, neuerTermin } = anfrage;
+  const inhalt = neuerTermin
+    ? `Ihr Beratungstermin am ${alterTermin} wurde verschoben.\nIhr neuer Termin ist ${neuerTermin}.\n\nPasst Ihnen die neue Zeit nicht, antworten Sie bitte auf diese E-Mail.`
+    : `Ihr Beratungstermin am ${alterTermin} wurde leider storniert.\n\nFür einen neuen Termin antworten Sie bitte auf diese E-Mail.`;
+  return senden(anfrage.email, neuerTermin ? "Ihr Beratungstermin wurde verschoben" : "Ihr Beratungstermin wurde storniert", inhalt);
+}
+
+/** Erinnerung, einen Termin im Kundenportal anzunehmen */
+export function erinnerungsMail(email: string, termin: string, ort: string, portal: string) {
+  const inhalt = `wir haben einen Termin für Sie eingetragen: ${termin}${ort ? `, ${ort}` : ""}.\n\nBitte sagen Sie im Kundenportal, ob er Ihnen passt:\n${portal}`;
+  return senden(email, "Bitte bestätigen Sie Ihren Termin", inhalt);
+}
+
+async function senden(email: string, betreff: string, inhalt: string): Promise<MailErgebnis> {
+  const an = z.email().safeParse(email);
   const absender = process.env.MAIL_ABSENDER?.trim();
   const passwort = process.env.MAIL_APP_PASSWORT?.trim();
   if (!an.success || !absender || !passwort) {
     console.error("Termin-Mail: Adresse ungültig oder MAIL_ABSENDER / MAIL_APP_PASSWORT fehlt.");
     return "fehler";
   }
-
-  const { alterTermin, neuerTermin } = anfrage;
-  const inhalt = neuerTermin
-    ? `Ihr Beratungstermin am ${alterTermin} wurde verschoben.\nIhr neuer Termin ist ${neuerTermin}.\n\nPasst Ihnen die neue Zeit nicht, antworten Sie bitte auf diese E-Mail.`
-    : `Ihr Beratungstermin am ${alterTermin} wurde leider storniert.\n\nFür einen neuen Termin antworten Sie bitte auf diese E-Mail.`;
 
   try {
     const post = nodemailer.createTransport({
@@ -40,7 +49,7 @@ export async function terminMail(anfrage: {
     await post.sendMail({
       from: { name: "SoTho Interiors", address: absender },
       to: { name: "", address: an.data },
-      subject: neuerTermin ? "Ihr Beratungstermin wurde verschoben" : "Ihr Beratungstermin wurde storniert",
+      subject: betreff,
       text: `Guten Tag,\n\n${inhalt}\n\nFreundliche Grüße\nSoTho Interiors\n`,
     });
     return "gesendet";

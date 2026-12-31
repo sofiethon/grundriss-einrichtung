@@ -79,21 +79,28 @@ async function kalenderLesen(): Promise<string | null> {
   return antwort.text();
 }
 
-/** Kommende Termine einer Kundin (Titel = ihre E-Mail) – null, wenn der Kalender gerade nicht lesbar ist. */
-export async function kundinTermine(email: string, dauer: number): Promise<{ beginn: string; ort: string }[] | null> {
+export type KalenderTermin = { email: string; beginn: string; ort: string };
+
+/** Alle kommenden Kundentermine (Titel = E-Mail) – null, wenn der Kalender gerade nicht lesbar ist. */
+export async function kalenderTermine(dauer: number): Promise<KalenderTermin[] | null> {
   try {
     const ics = await kalenderLesen();
     if (ics === null) return null;
     const jetzt = Date.now();
-    const gesucht = email.trim().toLowerCase();
     // Ein laufender Termin bleibt bis zu seinem Ende sichtbar
     return eintraege(ics, jetzt - dauer, jetzt + TAGE_VORAUS_PORTAL * TAG)
-      .filter((e) => e.titel === gesucht)
-      .map((e) => ({ beginn: e.beginn.toISOString(), ort: e.ort }));
+      .filter((e) => e.titel.includes("@"))
+      .map((e) => ({ email: e.titel, beginn: e.beginn.toISOString(), ort: e.ort }));
   } catch (fehler) {
     console.error("Kundentermine nicht lesbar:", fehler instanceof Error ? fehler.name : "unbekannt");
     return null;
   }
+}
+
+/** Kommende Termine einer Kundin – null, wenn der Kalender gerade nicht lesbar ist. */
+export async function kundinTermine(email: string, dauer: number) {
+  const gesucht = email.trim().toLowerCase();
+  return (await kalenderTermine(dauer))?.filter((t) => t.email === gesucht) ?? null;
 }
 
 /** Die freien Termine, ohne schon angefragte – null, wenn Kalender oder Datenbank gerade nicht lesbar sind. */

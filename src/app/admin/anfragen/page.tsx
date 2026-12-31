@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import TermineUebersicht from "@/components/verwaltung/TermineUebersicht";
 import { pruefeAdmin } from "@/lib/admin";
 import { wohnungName } from "@/lib/design";
 import { freieTermine } from "@/lib/freie-termine";
@@ -34,6 +35,7 @@ const MELDUNGEN: Record<string, string> = {
   storniert: "Der Termin ist storniert.",
   verschoben: "Der Termin ist verschoben.",
   kalender: "Der Kalender ist gerade nicht lesbar. Es wurde nichts geändert.",
+  "kein-termin": "Diesen Termin gibt es nicht mehr. Es wurde nichts verschickt.",
   "nicht-frei": "Diese Zeit ist nicht mehr frei. Es wurde nichts geändert.",
   "nicht-gespeichert": "Die Änderung konnte nicht gespeichert werden. Bitte laden Sie die Seite neu.",
 };
@@ -76,6 +78,10 @@ export default async function AnfragenSeite(props: PageProps<"/admin/anfragen">)
         </p>
       )}
 
+      <TermineUebersicht supabase={supabase} />
+
+      <h2 className="mt-10 border-b border-line pb-2 text-small text-muted">Buchungsanfragen</h2>
+
       {error ? (
         <p className="mt-6 text-body leading-snug">Die Anfragen konnten gerade nicht geladen werden. Bitte laden Sie die Seite neu.</p>
       ) : anfragen.length === 0 ? (
@@ -90,7 +96,7 @@ export default async function AnfragenSeite(props: PageProps<"/admin/anfragen">)
           <ul className="mt-6 space-y-3">
             {offen.map((a) => (
               <li key={a.id}>
-                <AnfrageKarte anfrage={a} bildUrl={bildUrl} wohnungTitel={titel.get(a.wohnung)} ebene="h2" frei={frei} />
+                <AnfrageKarte anfrage={a} bildUrl={bildUrl} wohnungTitel={titel.get(a.wohnung)} ebene="h3" frei={frei} />
               </li>
             ))}
           </ul>
@@ -136,8 +142,8 @@ function AnfrageKarte({
   anfrage: Zeile;
   bildUrl: (pfad: string) => string;
   wohnungTitel: string | undefined;
-  /** Überschrift ohne Lücke: offene Karten unter „Anfragen“ (h1) → h2, erledigte unter „Erledigt“ (h2) → h3 */
-  ebene: "h2" | "h3";
+  /** Überschrift ohne Lücke: alle Karten stehen unter einer h2 */
+  ebene: "h3";
   /** Freie Zeiten aus dem Kalender – null, wenn er gerade nicht lesbar ist */
   frei: string[] | null;
 }) {
