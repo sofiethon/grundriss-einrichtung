@@ -1,15 +1,17 @@
 "use server";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { kennungSchema, pruefen, type DesignKarte, type Fehler } from "@/lib/beratung";
 import { designFuerBeratung, wohnungName } from "@/lib/design";
 import { freieTermine } from "@/lib/freie-termine";
 import { serverZugang } from "@/lib/kundinnen";
 import { schonGebucht } from "@/lib/schon-gebucht";
+import { buchungsMail } from "@/lib/termin-mail";
 
 export type Ergebnis =
   | { status: "offen"; fehler: Fehler; meldung?: string }
-  | { status: "gesendet"; termin: string; design: DesignKarte | null };
+  | { status: "gesendet"; termin: string; design: DesignKarte | null; mailFehlt: boolean };
 
 // Speichert eine Beratungsanfrage in Supabase (Tabelle beratungsanfragen).
 // Speichern darf nur der Server (SUPABASE_SECRET_KEY), und nur Zeiten, die im Kalender noch frei sind.
@@ -71,8 +73,15 @@ export async function anfrageSenden(_vorher: Ergebnis, formData: FormData): Prom
     console.error("Beratungsanfrage nicht gespeichert:", error.code, error.message);
     return fehlgeschlagen();
   }
+  // Nur beim ersten Speichern, sonst käme die E-Mail bei doppeltem Abschicken zweimal.
+  // Scheitert der Versand, bleibt die Buchung bestehen; die Bestätigung auf der Seite verspricht dann keine E-Mail.
+  const mailFehlt =
+    !error &&
+    (!(await mailErlaubt(supabase, anfrage.email)) ||
+      (await buchungsMail(anfrage.email, anfrage.termin)) !== "gesendet");
   return {
     status: "gesendet",
+    mailFehlt,
     termin: anfrage.termin,
     design: design && {
       id: design.id,
@@ -83,6 +92,21 @@ export async function anfrageSenden(_vorher: Ergebnis, formData: FormData): Prom
       wohnungId: design.wohnung.id,
     },
   };
+}
+
+// Bremse gegen Missbrauch: höchstens eine Bestätigung je Adresse und MAILS_JE_TAG in 24 Stunden.
+// Gezählt wird nach dem Speichern, die eigene Anfrage eingeschlossen – so gilt die Grenze auch,
+// wenn viele Anfragen gleichzeitig ankommen. Lässt sich nicht zählen, geht keine E-Mail raus.
+const MAILS_JE_TAG = 10;
+
+async function mailErlaubt(server: SupabaseClient, email: string) {
+  const zaehlen = () => server.from("beratungsanfragen").select("id", { count: "exact", head: true });
+  const [heute, adresse] = await Promise.all([
+    zaehlen().gte("erstellt_am", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
+    // % und _ wörtlich nehmen, nur Groß-/Kleinschreibung ist egal
+    zaehlen().eq("storniert", false).ilike("email", email.replace(/[\\%_]/g, "\\$&")),
+  ]);
+  return heute.count !== null && adresse.count !== null && heute.count <= MAILS_JE_TAG && adresse.count <= 1;
 }
 
 function fehlgeschlagen(): Ergebnis {

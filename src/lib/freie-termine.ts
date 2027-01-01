@@ -4,9 +4,10 @@ import { serverZugang } from "@/lib/kundinnen";
 import { TERMIN_ZEITZONE } from "@/lib/termin";
 
 // Termine aus dem veröffentlichten Apple-Kalender „Beratung“ (iCloud). Der Titel eines Eintrags entscheidet:
-// „frei“ = öffentlich buchbar, die E-Mail einer Kundin = ihr Termin im Kundenportal, alles andere zählt nicht.
+// „frei“ oder „Beratung frei“ = öffentlich buchbar, die E-Mail einer Kundin = ihr Termin im Kundenportal, alles andere zählt nicht.
 // Titel und Notizen verlassen den Server nie.
 
+const FREI_TITEL = ["frei", "beratung frei"];
 const TAGE_VORAUS = 28;
 const TAGE_VORAUS_PORTAL = 365;
 const TAG = 24 * 60 * 60 * 1000;
@@ -128,7 +129,7 @@ export async function freieTermine(): Promise<string[] | null> {
       ...angefragt.data.map((a) => a.termin as string),
       ...alle.filter((e) => e.titel.includes("@")).map((e) => beschriftung(e.beginn)),
     ]);
-    const frei = alle.filter((e) => e.titel === "frei").map((e) => beschriftung(e.beginn));
+    const frei = alle.filter((e) => FREI_TITEL.includes(e.titel)).map((e) => beschriftung(e.beginn));
     return [...new Set(frei)].filter((t) => !belegt.has(t));
   } catch (fehler) {
     // Nur die Art des Fehlers: Die Meldung könnte den Kalender-Link enthalten

@@ -3,14 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import TerminKalender from "@/components/TerminKalender";
 import { anfrageSenden, type Ergebnis } from "@/app/beratung/actions";
 import { bestaetigung, EMAIL_MAX, NAME_MAX, pruefen, TELEFON_MAX, type DesignKarte, type Fehler } from "@/lib/beratung";
 
 const start: Ergebnis = { status: "offen", fehler: {} };
 
 // Beratung buchen: Termin wählen, Name, E-Mail und Telefonnummer eintragen, abschicken – danach die Bestätigung.
-// Muster aus Figma: Termine als Zeilen mit Trennlinie („My Projects“), Pill-Felder mit rundem Pfeil-Knopf („Login“).
+// Termine als Monatskalender (TerminKalender), Muster aus Figma: Pill-Felder mit rundem Pfeil-Knopf („Login“).
 // Aus einem Design heraus (INN-24): oben eine Karte mit dem KI-Bild; mitgeschickt wird nur die Kennung des Designs.
 export default function BeratungsFormular({
   design,
@@ -32,7 +33,7 @@ export default function BeratungsFormular({
     unterwegs.current = false;
   }, [ergebnis]);
 
-  if (ergebnis.status === "gesendet") return <Bestaetigung termin={ergebnis.termin} design={ergebnis.design} />;
+  if (ergebnis.status === "gesendet") return <Bestaetigung termin={ergebnis.termin} design={ergebnis.design} mailFehlt={ergebnis.mailFehlt} />;
 
   if (!termine?.length) {
     return (
@@ -76,46 +77,16 @@ export default function BeratungsFormular({
     <>
     {design && <Karte design={design} />}
     <p className="mt-3 text-base text-muted">
-      Wählen Sie einen Termin und hinterlassen Sie Ihre E-Mail und Telefonnummer. Wir rufen Sie an, um den Termin zu bestätigen.
+      Wählen Sie einen Termin und hinterlassen Sie Ihre E-Mail und Telefonnummer. Sie bekommen eine Bestätigungs-E-Mail von uns.
     </p>
-    <form onSubmit={abschicken} noValidate className="mt-6 md:grid md:grid-cols-2 md:items-start md:gap-12">
+    <form onSubmit={abschicken} noValidate className="mt-6">
       {design && <input type="hidden" name="design" value={design.id} />}
-      <fieldset aria-describedby={fehler.termin ? "fehler-termin" : undefined}>
-        <legend className="text-small text-muted">Termin</legend>
-        {fehler.termin && <Meldung id="fehler-termin">{fehler.termin}</Meldung>}
-        <ul className="mt-2 border-t border-line">
-          {termine.map((t) => {
-            const gewaehlt = t === termin;
-            return (
-              <li key={t} className="border-b border-line">
-                <label className="flex min-h-14 cursor-pointer items-center justify-between gap-4">
-                  <input
-                    type="radio"
-                    name="termin"
-                    value={t}
-                    checked={gewaehlt}
-                    onChange={() => setTermin(t)}
-                    className="sr-only"
-                  />
-                  <span className="text-body">{t}</span>
-                  <span
-                    aria-hidden="true"
-                    className={
-                      gewaehlt
-                        ? "flex size-6 items-center justify-center rounded-full bg-foreground text-background"
-                        : "size-6 rounded-full border border-line"
-                    }
-                  >
-                    {gewaehlt && <Check size={14} strokeWidth={2} />}
-                  </span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
-      </fieldset>
-
-      <div className="mt-6 md:mt-0">
+      <TerminKalender
+        termine={termine}
+        termin={termin}
+        waehlen={setTermin}
+        fehler={fehler.termin && <Meldung id="fehler-termin">{fehler.termin}</Meldung>}
+      >
         {/* Rechte Spalte am Laptop: die Daten */}
         <div>
           <label htmlFor="name" className="sr-only">
@@ -183,10 +154,10 @@ export default function BeratungsFormular({
           {fehler.telefon && <Meldung id="fehler-telefon">{fehler.telefon}</Meldung>}
         </div>
 
-        <p aria-live="polite" className="mt-4 text-sm text-muted">
+        <p aria-live="polite" className="mt-4 text-sm text-muted empty:mt-0">
           {sendet ? "Ihre Anfrage wird gesendet …" : ergebnis.meldung}
         </p>
-      </div>
+      </TerminKalender>
     </form>
     </>
   );
@@ -220,7 +191,7 @@ function Karte({ design }: { design: DesignKarte }) {
   );
 }
 
-function Bestaetigung({ termin, design }: { termin: string; design: DesignKarte | null }) {
+function Bestaetigung({ termin, design, mailFehlt }: { termin: string; design: DesignKarte | null; mailFehlt: boolean }) {
   const text = useRef<HTMLParagraphElement>(null);
   // Fokus auf die Bestätigung, damit auch Screenreader sie sofort vorlesen
   useEffect(() => text.current?.focus(), []);
@@ -228,7 +199,7 @@ function Bestaetigung({ termin, design }: { termin: string; design: DesignKarte 
   return (
     <div className="mt-6 max-w-md">
       <p ref={text} tabIndex={-1} role="status" className="text-body leading-snug">
-        {bestaetigung(termin, design)}
+        {bestaetigung(termin, design, mailFehlt)}
       </p>
       {design && (
         <div className="relative mt-6 aspect-[3/2] w-40 overflow-hidden bg-surface">
