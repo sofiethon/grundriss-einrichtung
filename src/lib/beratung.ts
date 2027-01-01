@@ -19,9 +19,10 @@ export type DesignKarte = {
 };
 
 /** „Danke! Ihre Anfrage für Mi 13.01., 11:00 zum Stil ‚Japandi‘ im Wohnzimmer ist angekommen. …“ */
-export function bestaetigung(termin: string, design?: Pick<DesignKarte, "raum" | "stilName"> | null) {
+export function bestaetigung(termin: string, design?: Pick<DesignKarte, "raum" | "stilName"> | null, mailFehlt = false) {
   const wofuer = design ? `${termin} zum Stil ‚${design.stilName}‘ im ${design.raum}` : termin;
-  return beratung.bestaetigung.replace("{termin}", wofuer);
+  const text = beratung.bestaetigung.replace("{termin}", wofuer);
+  return mailFehlt ? text.replace("Sie bekommen eine Bestätigungs-E-Mail von uns.", "Wir melden uns bei Ihnen.") : text;
 }
 
 // Grenzen wie in der Datenbank – die Datenbank prüft sie zusätzlich selbst.

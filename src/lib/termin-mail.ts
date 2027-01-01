@@ -2,7 +2,7 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { z } from "zod";
 
-// E-Mail an Kund*innen, wenn Sofie einen Termin storniert oder verschiebt.
+// E-Mail an Kund*innen nach dem Buchen und wenn Sofie einen Termin storniert oder verschiebt.
 // Versand über ihr iCloud-Postfach (App-Passwort von Apple), nur am Server.
 
 export type MailErgebnis = "gesendet" | "ohne-email" | "fehler";
@@ -19,6 +19,12 @@ export async function terminMail(anfrage: {
     ? `Ihr Beratungstermin am ${alterTermin} wurde verschoben.\nIhr neuer Termin ist ${neuerTermin}.\n\nPasst Ihnen die neue Zeit nicht, antworten Sie bitte auf diese E-Mail.`
     : `Ihr Beratungstermin am ${alterTermin} wurde leider storniert.\n\nFür einen neuen Termin antworten Sie bitte auf diese E-Mail.`;
   return senden(anfrage.email, neuerTermin ? "Ihr Beratungstermin wurde verschoben" : "Ihr Beratungstermin wurde storniert", inhalt);
+}
+
+/** Bestätigung direkt nach dem Buchen. Bewusst ohne Eingaben aus dem Formular, damit niemand fremden Text verschicken kann. */
+export function buchungsMail(email: string, termin: string) {
+  const inhalt = `vielen Dank für Ihre Buchung. Ihr Beratungstermin am ${termin} ist bei uns eingetragen.\n\nPasst Ihnen die Zeit doch nicht, antworten Sie bitte auf diese E-Mail.`;
+  return senden(email, "Ihr Beratungstermin bei SoTho Interiors", inhalt);
 }
 
 /** Erinnerung, einen Termin im Kundenportal anzunehmen */

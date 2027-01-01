@@ -9,5 +9,5 @@
     "Name",
     "Telefonnummer"
   ],
-  "bestaetigung": "Danke! Ihre Anfrage für {termin} ist angekommen. Wir rufen Sie an, um den Termin zu bestätigen."
+  "bestaetigung": "Danke! Ihre Anfrage für {termin} ist angekommen. Sie bekommen eine Bestätigungs-E-Mail von uns."
 }
